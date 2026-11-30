@@ -354,14 +354,14 @@ function buildFullDXF() {   // v6.5：參數 opt.only＝只輸出部分（plan�
       D.beginBlock('PLAN_ALIGNMENT' + sfx);
       D.poly(state.axisNodes.map(n => [n.x, n.y]), 'IP_TANGENTS', 30);
       const centerPts = [], leftEdgePts = [], rightEdgePts = [];
-      const halfRoadW = (parseFloat(clEl('corridorWidth').value) || 14.0) / 2, step = Math.max(1.0, align.totalLength / 240);
+      const halfRoadW = (v => Number.isFinite(v) && v >= 0 ? v : 14.0)(parseFloat(clEl('corridorWidth').value)) / 2, step = Math.max(1.0, align.totalLength / 240);
       for (let s = align.startSta; s <= align.endSta + 1e-4; s += step) {
         const g = getPointAndNormalAtStation(Math.min(s, align.endSta)); if (!g) continue;
         centerPts.push([g.x, g.y]); leftEdgePts.push([g.x - g.nx * halfRoadW, g.y - g.ny * halfRoadW]); rightEdgePts.push([g.x + g.nx * halfRoadW, g.y + g.ny * halfRoadW]);
       }
       { const g = getPointAndNormalAtStation(align.endSta); if (g) centerPts.push([g.x, g.y]); }
       D.poly(centerPts, 'CENTERLINE_CURVE', 1);
-      D.poly(leftEdgePts, 'ROAD_EDGE', 5); D.poly(rightEdgePts, 'ROAD_EDGE', 5);
+      if (halfRoadW > 0.1) { D.poly(leftEdgePts, 'ROAD_EDGE', 5); D.poly(rightEdgePts, 'ROAD_EDGE', 5); }   // v9.3：設計寬 0 不畫路寬邊線
       for (const sec of state.sections) D.line(sec.lx, sec.ly, 0, sec.rx, sec.ry, 0, 'CROSS_STATIONS', sec.ptName ? 6 : 2);
       const thL = Math.max(1.6, Math.min(6, Math.max(bb.x1 - bb.x0, bb.y1 - bb.y0) / 220)), cwL = thL * 0.62;
       layoutStationLabelsWorld(state.sections.map(s => ({ sec: s, prio: s.ptName ? 2 : 1 })), thL, cwL, s => s.staLabel).forEach(L => {

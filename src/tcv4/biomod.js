@@ -167,13 +167,13 @@ function bioSheet() {
   return { name: '生物通道', cols: [14, 14, 22, 20, 10, 6, 70], rows, freeze: 2, merges: ['A1:G1'] };
 }
 /* ---- 面板（附在護岸面板下方） ---- */
-let BIO_SIG = '';
+let BIO_SIG = ''; let BIO_OPEN = false;   // v9.1：預設摺疊、記住開合
 function bioUI() {
   const box = document.getElementById('rvBox'); if (!box) return; let d = document.getElementById('bioBox');
   const sig = JSON.stringify([BIO_SEL, bioAll().map(({ rv, b }) => [rv.id, rv.side, b, rv.p.H])]); if (d && sig === BIO_SIG) return; if (d && d.contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName) && sig === BIO_SIG) return; BIO_SIG = sig;
   if (!d) { d = document.createElement('div'); d.id = 'bioBox'; box.parentNode.insertBefore(d, box.nextSibling); }
   const L = bioAll(), sel = L.find(x => x.b.id === BIO_SEL) || L[0], inp = (k, v, w, st) => `<input type="number" class="input-num" style="width:${w || 64}px;" step="${st || 1}" value="${v}" onchange="bioSet('${k}',this.value)">`;
-  let h = `<details class="rvacc" open><summary>🦎 生物通道<span class="sm">${L.length} 處（附掛於護岸，順著護岸頂線；範圍內平面護岸線刪除）</span></summary><div class="rvab" style="font-size:11px;">`;
+  let h = `<details class="rvacc"${BIO_OPEN ? ' open' : ''} ontoggle="BIO_OPEN=this.open"><summary>🦎 生物通道<span class="sm">${L.length} 處（附掛於護岸，順著護岸頂線；範圍內平面護岸線刪除）</span></summary><div class="rvab" style="font-size:11px;">`;
   h += `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px;"><button class="btn magenta" onclick="bioPick('new')" title="在平面圖點護岸位置（自動吸附最近的護岸頂線，決定岸別與起點樁號），或在橫斷面圖點左／右岸護岸頂">📍 圖面點擊新增</button>${sel ? '<button class="btn" onclick="bioPick(\'move\')" title="在平面圖或橫斷面圖點一下，把選取的通道移到該處；平面圖上也可直接拖曳通道框">📍 點擊移動</button>' : ''}<button class="btn" onclick="bioAdd('L')">＋左岸</button><button class="btn" onclick="bioAdd('R')">＋右岸</button>${sel ? `<button class="btn" onclick="bioStdOpen()">📐 標準圖</button><button class="btn" onclick="bioDel()">刪除</button>` : ''}</div>`;
   if (L.length) h += `<select class="input-select" style="width:100%;margin-bottom:4px;" onchange="BIO_SEL=this.value;bioUI();requestRedraw();">${L.map(({ rv, b }) => `<option value="${b.id}"${sel && sel.b.id === b.id ? ' selected' : ''}>${b.name}（${rv.side === 'L' ? '左岸' : '右岸'} ${formatStation(b.sta)}）</option>`).join('')}</select>`;
   if (sel) { const { rv, b } = sel, g = bioGeo(rv, b);

@@ -989,13 +989,13 @@ function stRenderUI() {
         <td>${s.par ? `<span style="font-size:10.5px;color:var(--text-muted);" title="跟隨主壩（距離於主壩「④ 附屬構造」設定）">${(+s.sta).toFixed(2)}</span>` : `<input type="number" class="input-num" style="width:66px;" step="0.5" value="${s.sta}" onclick="event.stopPropagation()" onchange="stEditField(${i},'sta',this)">`}</td>
         <td><select class="input-select" style="width:54px;" ${s.par ? 'disabled' : ''} onclick="event.stopPropagation()" onchange="stEditField(${i},'dir',this)"><option value="1"${s.dir > 0 ? ' selected' : ''}>增→</option><option value="-1"${s.dir < 0 ? ' selected' : ''}>←減</option></select></td>
         <td id="stV_${i}"></td><td id="stE_${i}"></td>
-        <td><button class="btn" style="padding:1px 6px;" onclick="event.stopPropagation();stDel(${i})">✕</button></td></tr>` +
+        <td><button class="btn" style="padding:1px 6px;" onclick="event.stopPropagation();stDel(${i})" title="刪除">${v88Ic('x')}</button></td></tr>` +
         stAccList(s).map(k => { const r = stAccRange(s, k); return `<tr onclick="stSelectAcc(${i},'${k}')" style="${i === state.structSel && AK === k ? 'background:rgba(14,116,144,.12);' : ''}cursor:pointer;" title="${stAccLabel(s, k)}：獨立結構物（位置與高程依附 ${escAttr(s.name)}）">
           <td><span style="color:#0369a1;">└</span><input class="input-text" style="width:62px;" value="${escAttr(stAccName(s, k))}" onclick="event.stopPropagation()" onchange="stAccRename(${i},'${k}',this.value)"></td>
           <td><span style="font-size:10.5px;color:var(--text-muted);" title="依附主壩：壩趾起算">${r ? (s.sta + s.dir * r[0]).toFixed(2) : ''}</span></td>
           <td style="font-size:10.5px;color:var(--cad-amber);">${stAccLabel(s, k)}</td>
           <td id="stAV_${i}_${k}"></td><td id="stAE_${i}_${k}"></td>
-          <td><button class="btn" style="padding:1px 6px;" onclick="event.stopPropagation();stAccDel(${i},'${k}')">✕</button></td></tr>`; }).join('')).join('') + '</tbody></table></div>' : '<div style="color:var(--text-muted);font-size:11px;margin-top:6px;">尚未放置結構物。輸入樁號按「加入」，或按「圖面點擊放置」在平面圖中心線上點一下。</div>');
+          <td><button class="btn" style="padding:1px 6px;" onclick="event.stopPropagation();stAccDel(${i},'${k}')" title="刪除">${v88Ic('x')}</button></td></tr>`; }).join('')).join('') + '</tbody></table></div>' : '<div style="color:var(--text-muted);font-size:11px;margin-top:6px;">尚未放置結構物。輸入樁號按「加入」，或按「圖面點擊放置」在平面圖中心線上點一下。</div>');
     if (sel && AK) {   // v5.4：附屬構造卡片（獨立結构物）
       const i0 = state.structSel, r = stAccRange(sel, AK), lb = stAccLabel(sel, AK), nm = stAccName(sel, AK), S = u => formatStation(sel.sta + sel.dir * u);
       const help = { apron: `${lb}長 Lp＝cL×(h2＋hq)，自壩趾（主壩下游面與河床交點）起；左右兩側溪床半寬可分別設定（起點→末端漸變；預設使側牆頂內緣對齊溢洪口頂點 x2 外 0.5 m，往下以 1:si 內收；有尾檻時末端預設＝主壩溢洪口寬 w 的一半）。有側牆時底板延伸至牆背；末端設截水牆。附屬構造基坑開挖列於本項。`,
@@ -1015,12 +1015,13 @@ function stRenderUI() {
           <label style="display:flex;gap:4px;align-items:center;" title="連動：落差 ΔZ＝水流向×h2，壩底高程依固定側(上游/下游)設計線推得；改壩底、拖曳、改落差即轉獨立"><input type="checkbox" ${sel.link ? 'checked' : ''} onchange="stSetFlag('link',this.checked)"> 連動設計線</label>
           <span style="color:var(--text-muted);font-size:10.5px;" id="stLinkTxt"></span></div>
         <div style="display:grid;grid-template-columns:1fr;gap:2px;margin-top:4px;">${stFld('zB', '<b style="color:var(--cad-amber)">整座壩底部高程 zB（基礎底，不含 key）</b>', 0.05, 80)}</div>
+        <div style="display:flex;gap:4px;align-items:center;margin-top:3px;" title="v9.9：整座結構物沿壩軸左右平移（面向下游，＋＝右岸）；平面、縱橫斷面、3D、開挖、護岸截斷都跟著動"><div style="flex:1;">${stFld('p.off', '<b>左右偏移 off</b>（＋右岸，面向下游）', 0.1, 70)}</div><button class="btn" style="padding:0 6px;" onclick="stOffStep(-0.5)" title="往左岸 0.5 m">◀</button><button class="btn" style="padding:0 6px;" onclick="stOffStep(0.5)" title="往右岸 0.5 m">▶</button><button class="btn" style="padding:0 6px;" onclick="stOffStep(0)" title="回到中心線">置中</button></div>
         <div id="stElev" style="margin-top:4px;font-size:10.5px;line-height:1.7;background:rgba(3,105,161,.05);border:1px solid var(--border-dim);padding:4px 6px;border-radius:4px;"></div>
         <div style="margin-top:3px;"><button class="btn amber" onclick="stAlign()" title="縱斷面在壩址建立落差 ΔZ＝水流向×h2（＝連動）">設計線對齊壩(連動)</button> <button class="btn" onclick="stResetAll()">全部還原預設</button></div>
         <div style="margin-top:4px;"><button class="btn amber" style="width:100%;" onclick="stStdOpen()">📐 標準圖（平面／立面／各變化段剖面／數量）</button></div>` +
         (sltOn(sel) ? sltParamHTML(sel) + ' ' :
         hd('body', '② 壩體參數') + tip('輸入中的欄位，其對應圖線會在圖面變洋紅色；點圖面結構線可跳回對應欄位') +
-        `<div style="display:grid;grid-template-columns:1fr 1fr;gap:1px 10px;margin-top:4px;">` + ST_P.filter(q => q[0] !== 'wsp').map(q => stFld('p.' + q[0], q[1], q[5] ? 1 : (q[0].startsWith('s') || q[0] === 'kx' ? 0.05 : 0.1), 54)).join('') + '</div>' +
+        `<div style="display:grid;grid-template-columns:1fr 1fr;gap:1px 10px;margin-top:4px;">` + ST_P.filter(q => q[0] !== 'wsp' && q[0] !== 'off').map(q => stFld('p.' + q[0], q[1], q[5] ? 1 : (q[0].startsWith('s') || q[0] === 'kx' ? 0.05 : 0.1), 54)).join('') + '</div>' +
         hd('wing', isSill ? '③ 左右端面（梯形，左右各自）' : '③ 左右壩翼') + tip(isSill ? '面向下游；端面坡 1:ns＝自頂端往下以 1:ns 內收（梯形）；退階長 r5＝ns×(h2＋h3)，改任一個另一個自動跟著變' : '面向下游；溢洪口位置隨「中心偏移 off」左右移動') +
         `<label style="font-size:11px;color:var(--text-muted);display:flex;gap:6px;align-items:center;margin-top:3px;"><input type="checkbox" ${sel.eq ? 'checked' : ''} onchange="stSetFlag('eq',this.checked)"> 右翼＝左翼（全部參數同左）</label>` +
         `<label style="font-size:11px;display:flex;gap:6px;align-items:center;margin-top:3px;" title="預設以全段寬 w 調整（中心對稱）；勾選後以中心線為界，左、右半寬各自設定（頂部溢洪口線），w＝左＋右"><input type="checkbox" ${sel.p.wsp ? 'checked' : ''} onchange="stSetFlag('wsp',this.checked)"> ${isSill ? '頂寬 w' : '溢洪口'}左右分開（以中心線為界，調整頂部溢洪口線）</label>` +

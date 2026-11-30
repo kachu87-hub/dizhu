@@ -14,7 +14,7 @@ function staTickNorm(o) {
 state.staTick = staTickNorm(state.staTick);
 function staTickShort() { return state.staTick && state.staTick.mode !== 'full'; }
 function staTxtK() { return state.staTick ? state.staTick.tsz : 1; }
-function staHalfRoad() { const el = document.getElementById('corridorWidth'); return (parseFloat(el && el.value) || 14) / 2; }
+function staHalfRoad() { const el = document.getElementById('corridorWidth'); const v = parseFloat(el && el.value); return (Number.isFinite(v) && v >= 0 ? v : 14) / 2; }   // v9.3：0 為有效值
 function staTickHalf() { const T = state.staTick; if (T.mode === 'tick') return T.tk; if (T.mode === 'edge') return Math.max(T.len, staHalfRoad() + T.out); return T.len; }
 function staIsVip(sec) { return /VIP/.test(sec.ptName || ''); }
 function staText(sec) { return staIsVip(sec) && state.staTick.vip === 'sta' ? formatStation(sec.sta) : sec.staLabel; }

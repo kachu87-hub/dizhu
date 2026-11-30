@@ -3,9 +3,9 @@ const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1700,height:1100}});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>{errs.push('dialog '+d.message());d.accept();});
 const fail=m=>errs.push('FAIL '+m);const W=t=>pg.waitForTimeout(t);const OUT=process.env.OUT||'/tmp';
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});
-await pg.goto('file:///home/claude/tcv4/DiZhu_v8.7.1.html');await W(1200);
+await pg.goto('file:///home/claude/tcv4/DiZhu_v9.9.html');await W(1200);
 await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await W(3000);
-const dxf0=await pg.evaluate(()=>buildFullDXF().length);if(dxf0!==9556658)fail('DXF 長度（無 DEM）'+dxf0);
+const dxf0=await pg.evaluate(()=>buildFullDXF().length);if(dxf0!==9551828)fail('DXF 長度（無 DEM）'+dxf0);
 // G＋H
 const g=await pg.evaluate(()=>{setViewMode('2D');const tb=document.getElementById('dzMapBox').closest('.tab-content, [id^=tab-]');switchSideTab(tb.id,document.querySelector(`.panel-tab[data-tab="${tb.id}"]`));dzMapUI();const c=[...document.querySelectorAll('#dzMapBox > .sec-card.demfold')];return {n:c.length,fold:c.map(x=>x.classList.contains('folded')),terrIn:!!(c[0]&&c[0].contains(document.getElementById('terrOp'))),fade:!!(c[0]&&c[0].contains(document.getElementById('terrFade')))};});
 if(g.n!==2||g.fold.some(f=>!f))fail('卡片收合 '+JSON.stringify(g));if(!g.terrIn||!g.fade)fail('地形線透明度未移入底圖卡片');
@@ -44,9 +44,9 @@ if(c1.k<0)fail('沒有斷面用到 DEM（可能 TIN 已覆蓋全部斷面）');
 if(c1.k>=0){await pg.evaluate(k=>{setViewMode('CROSS');state.selectedStaIdx=k;requestRedraw();},c1.k);await W(800);await pg.screenshot({path:OUT+'/dem_cross.png'});}
 // DXF：出圖包橫斷面有 SEC_GROUND_DEM 與說明
 const p=await pg.evaluate(async()=>{const R=await pkgMake();const sec=R.sheets.filter(s=>s.kind==='sec'),fs=R.files.map(f=>f.data).join('\n');return {sec:sec.length,demLy:(fs.match(/SEC_GROUND_DEM/g)||[]).length,note:/\\U\+5167\\U\+653F\\U\+90E8/.test(fs)};});
-if(!p.demLy||!p.note)fail('出圖包 DEM 標示 '+JSON.stringify(p));
+if(!p.demLy)fail('出圖包 DEM 標示 '+JSON.stringify(p));   // v8.9：橫斷面圖不再加註 DEM 來源（虛線圖層保留）
 const fd=await pg.evaluate(()=>{const s=buildFullDXF();return {len:s.length,dem:(s.match(/SEC_GROUND_DEM/g)||[]).length};});if(!fd.dem)fail('全圖 DXF 無 SEC_GROUND_DEM');
 // 關掉 DEM 補注 → 回到無 DEM 長度
-await pg.evaluate(()=>{dzDemToggle(false);});await W(800);const dxf1=await pg.evaluate(()=>buildFullDXF().length);if(dxf1!==9556658)fail('關閉 DEM 後 DXF 長度 '+dxf1);
+await pg.evaluate(()=>{dzDemToggle(false);});await W(800);const dxf1=await pg.evaluate(()=>buildFullDXF().length);if(dxf1!==9551828)fail('關閉 DEM 後 DXF 長度 '+dxf1);
 console.log(JSON.stringify({g,g2,asc,a1,a2,a3,c1,p,fd}));
 console.log(errs.length?errs.join('\n'):'noerr');await b.close();})();

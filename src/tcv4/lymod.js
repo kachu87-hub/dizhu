@@ -73,7 +73,7 @@ function lyAllAlign(step) {   // 全部中心線取樣點：[{cl, name, pts:[[x,
   const out = []; clEach(i => { const al = state.alignment; if (!al.segments || !al.segments.length) return; const P = [], st = step || Math.max(2, al.totalLength / 300);
     for (let s = al.startSta; s <= al.endSta + 1e-6; s += st) { const g = getPointAndNormalAtStation(Math.min(s, al.endSta)); if (g) P.push([g.x, g.y, s, g.nx, g.ny]); }
     const g = getPointAndNormalAtStation(al.endSta); if (g) P.push([g.x, g.y, al.endSta, g.nx, g.ny]);
-    out.push({ cl: i, name: clName(i), pts: P, half: (parseFloat(clEl('corridorWidth').value) || 14) / 2 }); });
+    out.push({ cl: i, name: clName(i), pts: P, half: (v => Number.isFinite(v) && v >= 0 ? v : 14)(parseFloat(clEl('corridorWidth').value)) / 2 }); });   // v9.3：設計寬 0 為有效值
   return out;
 }
 

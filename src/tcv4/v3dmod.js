@@ -227,13 +227,13 @@ function v3dRevs(O, M, E) {
 /* ---- 水力水面（hymod）：改由 WebGL 以深度畫半透明水面 ---- */
 function v3dWater(O, M) {
   const R = state.hyRes; if (!R || !state.hy || !state.hy.show || !state.hy.show.v3d || typeof hyExtent !== 'function') return;
-  const C = { 25: [56, 189, 248, 158], 50: [167, 139, 250, 115], s25: [251, 146, 60, 158], s50: [244, 63, 94, 115] };
-  [50, 25].forEach(k => { const r = R.runs[k]; if (!r || !state.hy.show[k]) return; if (!r.ext) r.ext = R.nodes.map((nd, i) => (Number.isFinite(r.W[i]) ? hyExtent(nd.g, r.W[i]) : null));
+  const K = typeof hyKeys === 'function' ? hyKeys().slice().reverse() : ['50', '25'];
+  K.forEach(k => { const r = R.runs[k]; if (!r || !state.hy.show[k]) return; if (!r.ext) r.ext = R.nodes.map((nd, i) => (Number.isFinite(r.W[i]) ? hyExtent(nd.g, r.W[i]) : null));
     for (let i = 0; i < R.nodes.length - 1; i++) { const a = R.nodes[i], b = R.nodes[i + 1], ea = r.ext[i], eb = r.ext[i + 1]; if (!ea || !eb || Math.abs(a.sta - b.sta) < 1e-6) continue;
       const q = [hyNodePos(a, ea[0]), hyNodePos(a, ea[1]), hyNodePos(b, eb[1]), hyNodePos(b, eb[0])]; if (q.some(v => !v)) continue;
       const zz = [r.W[i], r.W[i], r.W[i + 1], r.W[i + 1]], w = q.map((v, j) => [v[0] - O[0], v[1] - O[1], zz[j] - O[2] + 0.02]);
       const sup = state.hy.show.flow && (r.reg[i] === 'sup' || r.reg[i] === 'crit' || r.reg[i + 1] === 'sup');
-      v3dQuad(M, w[0], w[1], w[2], w[3], C[(sup ? 's' : '') + k]); } });
+      v3dQuad(M, w[0], w[1], w[2], w[3], hy3DCol(k, sup)); } });
 }
 
 /* ---- B1 設計後地形：各橫斷面「開挖、回填後地面線」（samples 的 desZ）沿樁號相連；範圍內取代原地面三角網 ---- */
@@ -311,7 +311,7 @@ function v3dBuild() {
   else { if (old.water) v3dFree(old.water); const MW = v3dMesh(); try { v3dWater(O, MW); } catch (e) { console.error('v3dWater', e); } mesh.water = v3dPiece(MW, 'water'); mesh.wRef = state.hyRes; mesh.wK = v3dWaterKey(); }
   V3D.mesh = mesh; return mesh;
 }
-function v3dWaterKey() { const h = state.hy && state.hy.show; return h ? [h.v3d, h[25], h[50], h.flow, state.hyStale].join('|') : ''; }
+function v3dWaterKey() { const h = state.hy && state.hy.show; return h ? [h.v3d, (typeof hyKeys === 'function' ? hyKeys() : [25, 50]).map(k => k + ':' + !!h[k]).join(','), h.flow, state.hyStale].join('|') : ''; }
 
 /* ---- F0 WebGL ---- */
 function v3dGL() {
@@ -409,7 +409,7 @@ function v3dOverlay(C) {
     if (state.hy.show.plan && typeof hyBad === 'function') hyBad().forEach(b => { const nd = R.nodes[b.i], f = R.runs[b.k].fb[b.i][b.sd], o = b.sd === 'L' ? -(nd.g.a0[b.sd] ?? 0) : (nd.g.a0[b.sd] ?? 0), P = hyNodePos(nd, o); if (!P) return; const p = C.P(P[0], P[1], f.top + 0.3);
       ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(p.sx, p.sy, 5, 0, 6.2832); ctx.moveTo(p.sx - 3.5, p.sy - 3.5); ctx.lineTo(p.sx + 3.5, p.sy + 3.5); ctx.moveTo(p.sx + 3.5, p.sy - 3.5); ctx.lineTo(p.sx - 3.5, p.sy + 3.5); ctx.stroke(); });
     ctx.font = '11px "Noto Sans TC"'; ctx.textAlign = 'left'; let yy = C.h - 14;
-    [25, 50].forEach(k => { if (!R.runs[k] || !state.hy.show[k] || typeof HY_COL === 'undefined') return; ctx.fillStyle = HY_COL[k]; ctx.fillText(`■ Q${k} 水面${state.hyStale ? '（輸入已變更，請重算）' : ''}`, 14, yy); yy -= 15; });
+    hyKeys().forEach(k => { if (!R.runs[k] || !state.hy.show[k] || typeof HY_COL === 'undefined') return; ctx.fillStyle = hySty(k).col; ctx.fillText(`■ ${hyNm(k)} 水面${state.hyStale ? '（輸入已變更，請重算）' : ''}`, 14, yy); yy -= 15; });
     if (state.hy.show.flow) { ctx.fillStyle = '#fb923c'; ctx.fillText('■ 橘＝急流／臨界', 14, yy); }
   }
   // 指北

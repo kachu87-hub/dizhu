@@ -8,6 +8,8 @@
    ============================================================================ */
 const CHK = { items: [], open: false, flt: { err: true, warn: true, info: true }, flash: null, t: 0, sig: '' };
 const CHK_SEV = { err: ['✗', '#dc2626', '錯誤'], warn: ['⚠', '#d97706', '警告'], info: ['ℹ', '#64748b', '提示'] };
+const CHK_IC = { err: 'err', warn: 'warn', info: 'info' };   // v8.8：改內嵌 SVG（v88Ic），避免系統缺符號字型時顯示缺字框
+function chkIc(k, sz) { return typeof v88Ic === 'function' ? v88Ic(CHK_IC[k] || k, sz) : (CHK_SEV[k] ? CHK_SEV[k][0] : ''); }
 const CHK_CATS = ['基本資料', '縱斷面', '橫斷面', '結構物', '護岸', '排水', '水力', '整地', '崩塌地', '數量'];
 const chkF = (v, d = 2) => (Number.isFinite(+v) ? (+v).toFixed(d) : '—');
 const chkSta = s => (typeof formatStation === 'function' && Number.isFinite(s) ? formatStation(s) : chkF(s));
@@ -83,7 +85,7 @@ function chkCollect() {
   // 7 水力
   if (state.hyRes) {
     if (state.hyStale) add('warn', '水力', '水面線', '輸入或斷面已變更，水面線結果已過期，請重新「計算水面線」', { tab: 'tab-hy', view: 'PROFILE' });
-    try { (typeof hyBad === 'function' ? hyBad() : []).forEach(b => add('err', '水力', `Q${b.k} ${b.sd === 'L' ? '左' : '右'}岸`, `樁號 ${chkSta(b.sta)} 出水高不足（${chkF(b.fb)} m）`, { tab: 'tab-hy', view: 'CROSS', sta: b.sta })); } catch (e) { }
+    try { (typeof hyBad === 'function' ? hyBad() : []).forEach(b => add('err', '水力', `${typeof hyNm === 'function' ? hyNm(b.k) : 'Q' + b.k} ${b.sd === 'L' ? '左' : '右'}岸`, `樁號 ${chkSta(b.sta)} 出水高不足（${chkF(b.fb)} m）`, { tab: 'tab-hy', view: 'CROSS', sta: b.sta })); } catch (e) { }
   } else if ((state.revs || []).length || (state.structs || []).length) add('info', '水力', '水面線', '尚未計算水面線，護岸／壩體出水高未檢核', { tab: 'tab-hy', view: 'PROFILE' });
   // 8 整地
   (state.grades || []).forEach(G => {
@@ -111,7 +113,7 @@ function chkRun(bg) {
 function chkCount() { const n = { err: 0, warn: 0, info: 0 }; CHK.items.forEach(x => n[x.sev]++); return n; }
 function chkBadge() {
   const b = document.getElementById('btnChk'); if (!b) return; const n = chkCount();
-  b.innerHTML = `✔ 檢核${n.err ? ` <span class="chk-pill" style="background:#dc2626;">✗${n.err}</span>` : ''}${n.warn ? ` <span class="chk-pill" style="background:#d97706;">⚠${n.warn}</span>` : ''}${!n.err && !n.warn ? ' <span class="chk-pill" style="background:#16a34a;">OK</span>' : ''}`;
+  b.innerHTML = `✔ 檢核${n.err ? ` <span class="chk-pill" style="background:#dc2626;">${chkIc('err', 11)}${n.err}</span>` : ''}${n.warn ? ` <span class="chk-pill" style="background:#d97706;">${chkIc('warn', 11)}${n.warn}</span>` : ''}${!n.err && !n.warn ? ' <span class="chk-pill" style="background:#16a34a;">OK</span>' : ''}`;
   b.title = `全專案檢核：錯誤 ${n.err}、警告 ${n.warn}、提示 ${n.info}（點開清單，點任一列跳到位置）`;
 }
 function chkToggle(on) {
@@ -125,18 +127,18 @@ function chkRender() {
   const el = document.getElementById('chkPanel'); if (!el) return; const sb = el.querySelector('.chk-body'), sTop = sb ? sb.scrollTop : 0; const n = chkCount(), multi = typeof clMulti === 'function' && clMulti();
   const vis = CHK.items.map((x, i) => [x, i]).filter(([x]) => CHK.flt[x.sev]);
   const groups = CHK_CATS.map(c => [c, vis.filter(([x]) => x.cat === c)]).filter(g => g[1].length);
-  const fb = k => `<button class="btn chk-f${CHK.flt[k] ? ' on' : ''}" onclick="chkFlt('${k}')" style="--c:${CHK_SEV[k][1]}">${CHK_SEV[k][0]} ${CHK_SEV[k][2]} ${n[k]}</button>`;
-  el.innerHTML = `<div class="chk-hd"><b>✔ 全專案檢核清單</b><span style="flex:1"></span><button class="btn" onclick="chkRun()" title="重新執行全部檢核">↻ 重新檢核</button><button class="btn" onclick="chkToggle(false)" title="關閉">✕</button></div>
+  const fb = k => `<button class="btn chk-f${CHK.flt[k] ? ' on' : ''}" onclick="chkFlt('${k}')" style="--c:${CHK_SEV[k][1]}">${chkIc(k, 12)} ${CHK_SEV[k][2]} ${n[k]}</button>`;
+  el.innerHTML = `<div class="chk-hd"><b style="display:inline-flex;align-items:center;gap:5px;">${chkIc('ok', 15)}全專案檢核清單</b><span style="flex:1"></span><button class="btn" onclick="chkRun()" title="重新執行全部檢核">${chkIc('redo', 13)} 重新檢核</button><button class="btn" onclick="chkToggle(false)" title="關閉">${chkIc('x', 13)}</button></div>
     <div class="chk-fl">${fb('err')}${fb('warn')}${fb('info')}</div>
     <div class="chk-note">點任一列：切到相關視圖與頁籤、選取該物件，平面圖置中閃示位置。只提示、不擋輸入。${multi ? `<br>多中心線：本清單檢核目前中心線「${chkEsc(clName())}」，其他中心線請切換後再檢核。` : ''}</div>
-    <div class="chk-body">${groups.length ? groups.map(([c, L]) => `<div class="chk-g"><div class="chk-gt">${c}<span>${L.length}</span></div>${L.map(([x, i]) => `<div class="chk-row${x.go ? ' go' : ''}" ${x.go ? `onclick="chkGo(${i})"` : ''} title="${x.go ? '點一下跳到位置' : ''}"><span class="chk-ic" style="color:${CHK_SEV[x.sev][1]}">${CHK_SEV[x.sev][0]}</span><span class="chk-tx"><b>${chkEsc(x.obj)}</b>　${chkEsc(x.msg)}</span>${x.go ? '<span class="chk-ar">➜</span>' : ''}</div>`).join('')}</div>`).join('')
-      : `<div class="chk-ok">${CHK.items.length ? '目前篩選條件下沒有項目。' : '✔ 沒有發現問題。'}</div>`}</div>
+    <div class="chk-body">${groups.length ? groups.map(([c, L]) => `<div class="chk-g"><div class="chk-gt">${c}<span>${L.length}</span></div>${L.map(([x, i]) => `<div class="chk-row${x.go ? ' go' : ''}" ${x.go ? `onclick="chkGo(${i})"` : ''} title="${x.go ? '點一下跳到位置' : ''}"><span class="chk-ic" style="color:${CHK_SEV[x.sev][1]}">${chkIc(x.sev, 13)}</span><span class="chk-tx"><b>${chkEsc(x.obj)}</b>　${chkEsc(x.msg)}</span>${x.go ? (Number.isFinite(x.go.sta) ? `<span class="chk-vw"><button onclick="event.stopPropagation();v88ChkView(${i},'2D')" title="跳到平面圖並置中">${chkIc('plan', 13)}</button><button onclick="event.stopPropagation();v88ChkView(${i},'PROFILE')" title="跳到縱斷面並置中該樁號">${chkIc('prof', 13)}</button><button onclick="event.stopPropagation();v88ChkView(${i},'CROSS')" title="跳到該樁號橫斷面">${chkIc('cross', 13)}</button></span>` : `<span class="chk-ar">${chkIc('go', 13)}</span>`) : ''}</div>`).join('')}</div>`).join('')
+      : `<div class="chk-ok">${CHK.items.length ? '目前篩選條件下沒有項目。' : chkIc('ok', 14) + ' 沒有發現問題。'}</div>`}</div>
     <div class="chk-ft">檢核時間 ${new Date(CHK.t).toLocaleTimeString()}　共 ${CHK.items.length} 項</div>`;
   const nb = el.querySelector('.chk-body'); if (nb) nb.scrollTop = sTop;
 }
 function chkSecIdx(sta) { const S = state.sections || []; let k = -1, d = Infinity; S.forEach((s, i) => { const e = Math.abs(s.sta - sta); if (e < d) { d = e; k = i; } }); return k; }
-function chkGo(i) {
-  const x = CHK.items[i]; if (!x || !x.go) return; const g = x.go;
+function chkGo(i, vw) {
+  const x = CHK.items[i]; if (!x || !x.go) return; const g = vw ? Object.assign({}, x.go, { view: vw }) : x.go;
   try {
     if (g.view && state.viewMode !== g.view) setViewMode(g.view);
     if (g.tab) { const t = document.querySelector(`.panel-tab[data-tab="${g.tab}"]`) || [...document.querySelectorAll('.panel-tab')].find(e => (e.getAttribute('onclick') || '').includes(`'${g.tab}'`)); if (t && t.style.display !== 'none') t.click(); else if (typeof switchSideTab === 'function') switchSideTab(g.tab, t); }

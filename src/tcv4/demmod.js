@@ -160,7 +160,7 @@ function demStrokeGround(ctx, S, sx, sy) {   // 畫面：實測段沿用目前�
 }
 /* 畫面橫斷面：右下角說明 */
 { const _d = drawSingleCrossSectionBox; drawSingleCrossSectionBox = function (sec, bx, by, bw, bh, isLarge) { const r = _d.apply(this, arguments);
-    if (isLarge && sec && sec.demN > 0) { ctx.save(); ctx.font = '11px "Noto Sans TC"'; ctx.fillStyle = 'rgba(251,146,60,0.95)'; ctx.textAlign = 'right'; ctx.fillText(`橘色虛線＝無實測處取自 ${demInfo()}`, bx + bw - 10, by + bh - 10); ctx.restore(); }
+    // v8.9：使用者要求橫斷面不寫 DEM 資料來源橘字（橘色虛線保留）
     return r; }; }
 /* DXF：地面線 DEM 段改放 SEC_GROUND_DEM（DASHED2） */
 { const _cs = secCropSamples; secCropSamples = function () { const r = _cs.apply(this, arguments); DEM.lastSS = r; return r; }; }
@@ -178,7 +178,7 @@ function demStrokeGround(ctx, S, sx, sy) {   // 畫面：實測段沿用目前�
 function demNoteExtra(prev, txt, dy) {
   return (FD, FF) => { if (prev) prev(FD, FF); const q = lyPM(FD, FF), x = PKG_U.x0 + 4, y = PKG_U.y1 - 5 - (dy || 0); q.L(x, y + 1.2, x + 14, y + 1.2, 'SEC_GROUND_DEM', 'DASHED2'); q.T(x + 16, y, 2.8, txt, {}, 'PKG_LEGEND'); };
 }
-if (typeof lySecSheets === 'function') { const _s = lySecSheets; lySecSheets = function () { const r = _s.apply(this, arguments); if (demAnyOn()) r.forEach(s => { s.extra = demNoteExtra(s.extra, `地面線短虛線段：無實測處取自${demInfo()}；其餘為實測地形`, s.extra ? 15 : 0); }); return r; }; }
+// v8.9：出圖包橫斷面圖不再加註 DEM 來源（縱斷面圖保留）
 if (typeof lyProfSheets === 'function') { const _s = lyProfSheets; lyProfSheets = function () { const r = _s.apply(this, arguments); if (demAnyOn() && (state.sections || []).some(s => s.demC)) r.forEach(s => { const p = s.extra; s.extra = (FD, FF) => { if (p) p(FD, FF); lyPM(FD, FF).T(PKG_U.x0 + 4, PKG_U.y1 - 5, 2.8, `地面高程：無實測處取自${demInfo()}；其餘為實測地形`, {}, 'PKG_LEGEND'); }; }); return r; }; }
 
 /* ---------- G＋H：卡片收合、地形線透明度移入底圖卡片、記住 DEM 檔的按鈕 ---------- */

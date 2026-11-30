@@ -32,14 +32,14 @@ function rvNorm(o) {
   Object.keys(TC_COMMON_DEF).forEach(k => { if (k === 'sgH') { p.sgH = p.sgH === null || p.sgH === undefined || p.sgH === '' || !Number.isFinite(+p.sgH) ? null : +p.sgH; return; } p[k] = Number.isFinite(+p[k]) ? +p[k] : TC_COMMON_DEF[k]; });
   const num = v => (v === null || v === undefined || v === '' || !Number.isFinite(+v) ? null : +v);
   if (T.sync) { p.N_layer = Math.max(1, Math.min(6, Math.round(p.N_layer || 3))); T.sync(p); }   // v5.5 層數型式：H、D、n 由層數與原工具參數算出
-  return { id: o.id || ('rv' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36)), side: o.side === 'R' ? 'R' : 'L', type, s0: num(o.s0), s1: num(o.s1), e0: num(o.e0), e1: num(o.e1), p,
+  return { id: o.id || ('rv' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36)), side: o.side === 'R' ? 'R' : 'L', pos: ['auto', 'up', 'dn'].includes(o.pos) ? o.pos : '', type, s0: num(o.s0), s1: num(o.s1), e0: num(o.e0), e1: num(o.e1), p,
     pt: o.pt && typeof o.pt === 'object' ? JSON.parse(JSON.stringify(o.pt)) : {}, j0: { m: o.j0 && o.j0.m === 'taper' ? 'taper' : 'direct', L: Math.max(0.5, +(o.j0 && o.j0.L) || 10) },
     ign: !!o.ign, cap: { a: !!(o.cap && o.cap.a), b: !!(o.cap && o.cap.b), c: !!(o.cap && o.cap.c) },
     raises: (o.raises || []).map(r => ({ s0: +r.s0, s1: +r.s1, dh: +r.dh || 0, t0: Math.max(0, +r.t0 || 0), t1: Math.max(0, +r.t1 || 0) })).filter(r => Number.isFinite(r.s0) && Number.isFinite(r.s1)),
     wids: (o.wids || []).map(r => ({ s0: +r.s0, s1: +r.s1, de: +r.de || 0, t0: Math.max(0, +r.t0 || 0), t1: Math.max(0, +r.t1 || 0) })).filter(r => Number.isFinite(r.s0) && Number.isFinite(r.s1)),
     cps: (o.cps || []).map(c => ({ s: +c.s, e: +c.e })).filter(c => Number.isFinite(c.s) && Number.isFinite(c.e) && c.e > 0).sort((a, b) => a.s - b.s) };
 }
-function rvCleanArr(arr) { return (arr || []).map(r => ({ id: r.id, side: r.side, type: r.type, s0: r.s0, s1: r.s1, e0: r.e0, e1: r.e1, ign: !!r.ign, cap: Object.assign({ a: false, b: false, c: false }, r.cap), j0: Object.assign({ m: 'direct', L: 10 }, r.j0), pt: JSON.parse(JSON.stringify(r.pt || {})), p: Object.assign({}, r.p), raises: r.raises.map(q => Object.assign({}, q)), cps: (r.cps || []).map(c => ({ s: c.s, e: c.e })), wids: (r.wids || []).map(q => Object.assign({}, q)) })); }
+function rvCleanArr(arr) { return (arr || []).map(r => ({ id: r.id, side: r.side, pos: r.pos || '', type: r.type, s0: r.s0, s1: r.s1, e0: r.e0, e1: r.e1, ign: !!r.ign, cap: Object.assign({ a: false, b: false, c: false }, r.cap), j0: Object.assign({ m: 'direct', L: 10 }, r.j0), pt: JSON.parse(JSON.stringify(r.pt || {})), p: Object.assign({}, r.p), raises: r.raises.map(q => Object.assign({}, q)), cps: (r.cps || []).map(c => ({ s: c.s, e: c.e })), wids: (r.wids || []).map(q => Object.assign({}, q)) })); }
 function rvClean() { return rvCleanArr(state.revs); }
 function rvLoad(arr) { state.revs = (arr || []).map(rvNorm); state.rvSel = state.revs.length ? 0 : -1; RV_SIG = ''; }
 function rvMigrateFrom(ui) {   // 舊專案：全線護岸斷面樣板 → 兩岸各一段全線重力式護岸（頂寬 0、預留沉陷＝舊「護岸頂斜線」，維持原圖）
@@ -437,7 +437,7 @@ function rvRowFound(sec) {
 /* ---- 平面圖 ---- */
 const RV_COL = { L: '#22d3ee', R: '#f472b6' };
 const RV_PLAN_COL = '#ffffff', RV_HI = '#22d3ee';   // 平面圖護岸線：白色三條線、不填滿；選取／預覽以青色外框
-const rvEDefAt = s => { const sec = state.sections.find(x => Math.abs(x.sta - s) < 0.02); return sec && sec.params ? sec.params.W / 2 : (parseFloat(document.getElementById('desWidth').value) || 14) / 2; };
+const rvEDefAt = s => { const sec = state.sections.find(x => Math.abs(x.sta - s) < 0.02); return sec && sec.params ? sec.params.W / 2 : v90Num('desWidth', 14) / 2; };
 function rvPlanLines(rv, step) {   // → { pieces:[{toe,top,back,a,b}], wings:[[pt×4]], a, b }
   const al = state.alignment; if (!al.segments || !al.segments.length) return null;
   const sg = rvSg(rv), pieces = [];

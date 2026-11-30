@@ -159,7 +159,7 @@ function dnDrawCross(sec, sx, sy, isLarge) {
     ctx.save(); ctx.setLineDash([]);
     if (K.tr) { ctx.strokeStyle = '#ff4fd8'; ctx.lineWidth = isLarge ? 1 : 0.7; ctx.setLineDash([6, 4]); ctx.beginPath(); K.tr.forEach((p, i) => (i ? ctx.lineTo(sx(p[0]), sy(p[1])) : ctx.moveTo(sx(p[0]), sy(p[1])))); ctx.stroke(); ctx.setLineDash([]); }
     K.polys.forEach(P => { ctx.fillStyle = 'rgba(34,211,238,.18)'; ctx.strokeStyle = DN_COL; ctx.lineWidth = isLarge ? 1.6 : 1.1; ctx.beginPath(); P.forEach((p, i) => (i ? ctx.lineTo(sx(p[0]), sy(p[1])) : ctx.moveTo(sx(p[0]), sy(p[1])))); ctx.closePath(); ctx.fill(); ctx.stroke(); });
-    if (isLarge) { ctx.fillStyle = DN_COL; ctx.font = '11px "Noto Sans TC","JetBrains Mono"'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(`${K.d.name} 溝底 ${dnF(K.zi)}`, sx(K.a0), sy(K.top) - 4); }
+    if (isLarge) { ctx.fillStyle = DN_COL; ctx.font = '11px "Noto Sans TC","JetBrains Mono"'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(`${K.d.name} ${dnZTag(K.d)} ${dnF(dnIsRd(K.d) ? K.top : K.zi)}`, sx(K.a0), sy(K.top) - 4); }
     ctx.restore();
   });
 }
@@ -167,20 +167,23 @@ function dnDxfCross(D, sec, sx, sy, TH) {
   dnSecItems(sec).forEach(K => {
     if (K.tr) D.poly(K.tr.map(p => [sx(p[0]), sy(p[1])]), 'DN_EXC', 6, 0, false, 'DASHED');
     K.polys.forEach(P => D.poly(P.map(p => [sx(p[0]), sy(p[1])]), 'DN_DRAIN', 4, 0, true));
-    D.text(sx(K.a0), sy(K.top) + TH * 0.4, TH * 0.75, `${K.d.name} 溝底 ${dnF(K.zi)}`, 'DN_TEXT', 4, { align: 'c', valign: 'b' });
+    D.text(sx(K.a0), sy(K.top) + TH * 0.4, TH * 0.75, `${K.d.name} ${dnZTag(K.d)} ${dnF(dnIsRd(K.d) ? K.top : K.zi)}`, 'DN_TEXT', 4, { align: 'c', valign: 'b' });
   });
 }
-/* ---- 縱斷面（A：溝底線） ---- */
+/* v9.3：路面不標「溝底」— 路面標頂面（計畫路面高），排水溝維持溝底 */
+function dnIsRd(d) { return typeof dnIsRoad === 'function' && dnIsRoad(d); }
+function dnZTag(d) { return dnIsRd(d) ? '路面頂' : '溝底'; }
+/* ---- 縱斷面（A：溝底線；路面＝頂面線） ---- */
 function dnProfLines(minSta, maxSta) {
-  const out = []; state.dns.forEach(d => { if (d.mode !== 'A' || !dnOn(d)) return; const Q = dnSamples(d, Math.max(0.5, dnLen(d) / 300)).filter(q => q.s >= minSta - 1e-6 && q.s <= maxSta + 1e-6 && Number.isFinite(q.zi)); if (Q.length > 1) out.push({ d, pts: Q.map(q => [q.s, q.zi]) }); });
+  const out = []; state.dns.forEach(d => { if (d.mode !== 'A' || !dnOn(d)) return; const Q = dnSamples(d, Math.max(0.5, dnLen(d) / 300)).filter(q => q.s >= minSta - 1e-6 && q.s <= maxSta + 1e-6 && Number.isFinite(q.zi)); const dh = dnIsRd(d) ? dnSec(d).H : 0; if (Q.length > 1) out.push({ d, pts: Q.map(q => [q.s, q.zi + dh]) }); });
   return out;
 }
 function dnDrawProfile(sx, sy, minSta, maxSta) {
   dnProfLines(minSta, maxSta).forEach((l, k) => { ctx.save(); ctx.strokeStyle = DN_COL; ctx.lineWidth = 1.3; ctx.setLineDash([8, 3, 2, 3]); ctx.beginPath(); l.pts.forEach((p, i) => (i ? ctx.lineTo(sx(p[0]), sy(p[1])) : ctx.moveTo(sx(p[0]), sy(p[1])))); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = DN_COL; ctx.font = '10.5px "Noto Sans TC"'; ctx.textAlign = 'left'; ctx.fillText(`${l.d.name} 溝底（${l.d.side === 'L' ? '左' : '右'}側）`, sx(l.pts[0][0]) + 4, sy(l.pts[0][1]) + 12 + k * 11); ctx.restore(); });
+    ctx.fillStyle = DN_COL; ctx.font = '10.5px "Noto Sans TC"'; ctx.textAlign = 'left'; ctx.fillText(dnIsRd(l.d) ? `${l.d.name} 計畫路面${Math.abs(l.d.e || 0) > 0.05 ? `（${l.d.side === 'L' ? '左' : '右'}側）` : ''}` : `${l.d.name} 溝底（${l.d.side === 'L' ? '左' : '右'}側）`, sx(l.pts[0][0]) + 4, sy(l.pts[0][1]) + 12 + k * 11); ctx.restore(); });
 }
 function dnDxfProfile(D, X, Y, minSta, maxSta, th) {
-  dnProfLines(minSta, maxSta).forEach(l => { D.poly(l.pts.map(p => [X(p[0]), Y(p[1])]), 'DN_DRAIN', 4, 0, false, 'DASHED'); D.text(X(l.pts[0][0]) + th * 0.4, Y(l.pts[0][1]) - th * 1.2, th * 0.8, `${l.d.name} 溝底`, 'DN_TEXT', 4); });
+  dnProfLines(minSta, maxSta).forEach(l => { D.poly(l.pts.map(p => [X(p[0]), Y(p[1])]), 'DN_DRAIN', 4, 0, false, 'DASHED'); D.text(X(l.pts[0][0]) + th * 0.4, Y(l.pts[0][1]) - th * 1.2, th * 0.8, `${l.d.name} ${dnIsRd(l.d) ? '計畫路面' : '溝底'}`, 'DN_TEXT', 4); });
 }
 
 /* ---- 縱斷剖面圖（面板／B 用）：地面線、溝頂、溝底 ---- */
@@ -195,7 +198,7 @@ function dnProfDraw(cv, d) {
   const st = L > 200 ? 50 : L > 60 ? 10 : 5; for (let v = 0; v <= L + 1e-6; v += st) g.fillText(formatStation(a + v), X(a + v) - 14, H - 6);
   const line = (f, col, dash) => { g.strokeStyle = col; g.setLineDash(dash || []); g.lineWidth = 1.4; g.beginPath(); let on = false; Q.forEach(q => { const z = f(q); if (!Number.isFinite(z)) { on = false; return; } on ? g.lineTo(X(q.s), Y(z)) : g.moveTo(X(q.s), Y(z)); on = true; }); g.stroke(); g.setLineDash([]); };
   line(q => q.zg, '#e2e8f0'); line(q => q.zi + S.H, 'rgba(34,211,238,.6)', [4, 3]); line(q => q.zi, DN_COL);
-  g.fillStyle = '#7dd3fc'; g.font = 'bold 11px sans-serif'; g.fillText(`${d.name}　白＝地面　實線＝溝底　虛線＝溝頂`, ml + 4, 12);
+  g.fillStyle = '#7dd3fc'; g.font = 'bold 11px sans-serif'; g.fillText(dnIsRd(d) ? `${d.name}　白＝地面　實線＝路面底　虛線＝路面頂` : `${d.name}　白＝地面　實線＝溝底　虛線＝溝頂`, ml + 4, 12);
 }
 
 /* ---- 面板 ---- */
@@ -203,7 +206,7 @@ function dnAdd(mode, type) {
   type = DN_TYPES[type] ? type : (state.dnPickType || 'rect');
   if (mode === 'A' && !(state.alignment && state.alignment.segments && state.alignment.segments.length)) { alert('請先建立中心線。'); return; }
   pushUndoSnapshot(); let k = 1; while (state.dns.some(d => d.name === '排水溝' + k)) k++;
-  const al = state.alignment || {}, W = parseFloat((document.getElementById('desWidth') || {}).value) || 10;
+  const al = state.alignment || {}, W = v90Num('desWidth', 10);
   const d = dnNorm({ name: '排水溝' + k, mode, type, cl: dnClId(), side: 'L', s0: +(al.startSta || 0).toFixed(2), s1: +(al.endSta || 0).toFixed(2), e: +(W / 2 + 3).toFixed(2), ref: mode === 'A' ? 'design' : 'ground', dz: mode === 'A' ? 0 : 0 });
   if (mode === 'A') { d.ref = 'ground'; }
   state.dns.push(d); state.dnSel = state.dns.length - 1;
@@ -232,7 +235,7 @@ function dnPanelUI() {
   const box = document.getElementById('dnPanel'); if (!box) return;
   if (box.contains(document.activeElement) && ['INPUT', 'SELECT'].includes(document.activeElement.tagName) && document.activeElement.type !== 'checkbox') return;
   const D = state.dns, d = D[state.dnSel];
-  const rows = D.map((q, i) => { const c = dnOn(q) ? dnCalc(q) : null; return `<tr onclick="state.dnSel=${i};dnPanelUI();requestRedraw();" style="cursor:pointer;${i === state.dnSel ? 'background:rgba(34,211,238,.14);' : ''}${dnOn(q) ? '' : 'opacity:.5;'}"><td>${escAttr(q.name)}</td><td>${q.mode === 'A' ? '沿中心線' : '獨立基線'}</td><td>${DN_TYPES[q.type].label}</td><td style="text-align:right;">${c ? dnF(c.L, 1) : '其他中心線'}</td><td><button class="btn" style="padding:1px 6px;" onclick="event.stopPropagation();dnDel(${i})">✕</button></td></tr>`; }).join('');
+  const rows = D.map((q, i) => { const c = dnOn(q) ? dnCalc(q) : null; return `<tr onclick="state.dnSel=(state.dnSel===${i}?-1:${i});dnPanelUI();requestRedraw();" title="${i === state.dnSel ? '再點一次收合' : '點選展開編輯'}" style="cursor:pointer;${i === state.dnSel ? 'background:rgba(34,211,238,.14);' : ''}${dnOn(q) ? '' : 'opacity:.5;'}"><td><span style="color:var(--text-muted);">${i === state.dnSel ? '▾' : '▸'}</span> ${escAttr(q.name)}</td><td>${q.mode === 'A' ? '沿中心線' : '獨立基線'}</td><td>${DN_TYPES[q.type].label}</td><td style="text-align:right;">${c ? dnF(c.L, 1) : '其他中心線'}</td><td><button class="btn" style="padding:1px 6px;" onclick="event.stopPropagation();dnDel(${i})">✕</button></td></tr>`; }).join('');
   let det = '';
   if (d) {
     const c = dnOn(d) ? dnCalc(d) : null, p = d.p, cm = v => dnF(v * 100, 0), inp = (f, v, st, w) => `<input type="number" class="input-num" style="width:${w || 70}px;" step="${st}" value="${v}" onchange="dnSet('${f}',this.value)">`;

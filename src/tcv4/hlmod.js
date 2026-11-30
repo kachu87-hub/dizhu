@@ -34,11 +34,11 @@ function tcHLPaint(ctx, T, R, zc, k, X, Y, lab) {   // X(a)、Y(z)：幾何座�
   return tcHLDraw(ctx, D, X, Y, lab);
 }
 function tcHLDraw(ctx, D, X, Y, lab) {
-  ctx.save(); ctx.setLineDash([]); ctx.lineJoin = 'round'; ctx.strokeStyle = '#ff4fd8'; ctx.lineWidth = 3.4; ctx.shadowColor = '#ff4fd8'; ctx.shadowBlur = 6;
+  ctx.save(); ctx.setLineDash([]); ctx.lineJoin = 'round'; ctx.strokeStyle = '#ff4fd8'; ctx.lineWidth = 2; ctx.shadowColor = '#ff4fd8'; ctx.shadowBlur = 3;
   ctx.beginPath(); D.segs.forEach(s => { ctx.moveTo(X(s[0][0]), Y(s[0][1])); ctx.lineTo(X(s[1][0]), Y(s[1][1])); }); ctx.stroke(); ctx.shadowBlur = 0;
-  D.pts.forEach(p => { ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 4.5, 0, 7); ctx.fillStyle = '#ffe600'; ctx.fill(); ctx.strokeStyle = '#ff4fd8'; ctx.lineWidth = 1.4; ctx.stroke(); });
+  D.pts.forEach(p => { ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), D.pts.length > 12 ? 2.2 : 3, 0, 7); ctx.fillStyle = '#ffe600'; ctx.fill(); ctx.strokeStyle = '#ff4fd8'; ctx.lineWidth = 1; ctx.stroke(); });
   if (lab) { const s = D.segs[0], mx = (X(s[0][0]) + X(s[1][0])) / 2, my = (Y(s[0][1]) + Y(s[1][1])) / 2; ctx.font = 'bold 12px "Noto Sans TC"'; const w = ctx.measureText(lab).width; ctx.fillStyle = 'rgba(11,16,24,.88)'; ctx.fillRect(mx + 8, my - 22, w + 10, 18); ctx.fillStyle = '#ff4fd8'; ctx.textAlign = 'left'; ctx.fillText(lab, mx + 13, my - 9); }
-  return tcHLDraw(ctx, D, X, Y, lab);
+  ctx.restore(); return true;   // v8.9：原為自我遞迴（每次重繪漏約 5,000 個 save → 畫面越畫越大、線越粗）
 }
 function tcHLLabel(T, p, k) { const q = T.params.find(x => x.k === k); return q ? `${String(q.nm).replace(/[（(].*$/, '')} = ${rvF(p[k], 2)}${q.u && q.u !== 'm' ? ' ' + q.u : (q.u === 'm' ? ' m' : '')}` : ''; }
 function tcHLDrawWiz(c, T, R, G, focus, X, Y) { if (!focus) return; tcHLPaint(c, T, R, 0, focus, X, Y, tcHLLabel(T, R, focus)); }
@@ -65,3 +65,6 @@ var TC_DNHL = { focus: null, hover: null };
         if (!K1 || K1.polys.length !== K0.polys.length) return; K0.polys.forEach((P, j) => { const B = K1.polys[j]; if (B.length !== P.length) return; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], a1 = B[i], b1 = B[(i + 1) % P.length]; if (Math.abs(Math.hypot(b[0] - a[0], b[1] - a[1]) - Math.hypot(b1[0] - a1[0], b1[1] - a1[1])) > 1e-5) segs.push([a, b]); } }); });
       if (!segs.length) return; const seen = {}; segs.forEach(s => s.forEach(p => { const id = p[0].toFixed(4) + ',' + p[1].toFixed(4); if (!seen[id]) { seen[id] = 1; pts.push(p); } }));
       tcHLDraw(ctx, { segs, pts }, a => sx(a), z => sy(z), isLarge ? `${H.nm} = ${H.el.value}` : ''); } catch (e) { } }; }
+
+/* v8.9 防護：每次重繪前畫布變換歸零，任何模組漏 restore 也不會累積放大 */
+if (typeof renderLoop === 'function') { const _rl = renderLoop; renderLoop = function () { try { if (typeof ctx !== 'undefined' && ctx && ctx.setTransform) ctx.setTransform(1, 0, 0, 1, 0, 0); } catch (e) { } return _rl.apply(this, arguments); }; }
