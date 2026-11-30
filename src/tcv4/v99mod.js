@@ -8,7 +8,7 @@
 function stOffStep(d) {
   const st = state.structs && state.structs[state.structSel]; if (!st) return;
   const v = d === 0 ? 0 : +(((+st.p.off) || 0) + d).toFixed(2), el = document.querySelector('input[data-path="p.off"]');
-  if (el && typeof stCommit === 'function') { el.value = v; stCommit(el); return; }
+  if (el && typeof stCommit === 'function') { pushUndoSnapshot(); el.value = v; stCommit(el); return; }   // v10.0：按鈕也推復原（59 號第 5 項）
   pushUndoSnapshot(); st.p.off = v; st._gk = null; ST_SIG = ''; rebuildAlignmentAndSections();
 }
 
@@ -38,10 +38,17 @@ function v99Rv(a) { return (state.revs || []).find(r => r.id === a.hid) || null;
 function v99St(a) { return (state.structs || []).find(s => s.id === a.hid) || null; }
 function v99Sides(a) { if (a.host === 'rv') { const r = v99Rv(a); return r ? [r.side] : []; } return a.side === 'LR' ? ['L', 'R'] : [a.side]; }
 function v99Ranges(a) {   // 沿線樁號區間 [[a,b],...]
-  if (a.host === 'rv') { const r = v99Rv(a); if (!r) return []; const L = rvLim(r), s0 = Math.max(L.a, Math.min(a.s0, a.s1)), s1 = Math.min(L.b, Math.max(a.s0, a.s1)); return s1 > s0 + 1e-3 ? [[s0, s1]] : []; }
+  const al = state.alignment || {}, A0 = Number.isFinite(+al.startSta) ? +al.startSta : -1e9, A1 = Number.isFinite(+al.endSta) && +al.endSta > A0 ? +al.endSta : 1e9;
+  const clip = R => R.map(([x, y]) => [Math.max(A0, x), Math.min(A1, y)]).filter(([x, y]) => y > x + 1e-3);   // v10.0：超出中心線不計（59 號第 7 項）
+  if (a.host === 'rv') { const r = v99Rv(a); if (!r) return []; const L = rvLim(r), s0 = Math.max(L.a, Math.min(a.s0, a.s1)), s1 = Math.min(L.b, Math.max(a.s0, a.s1)); if (!(s1 > s0 + 1e-3)) return [];
+    // v10.0：與護岸實際連續段（扣結構物截斷區）取交集（59 號第 6 項）
+    let pcs = null; try { pcs = typeof rvPiecesInfo === 'function' ? rvPiecesInfo(r) : null; } catch (e) { pcs = null; }
+    if (!pcs || !pcs.length) return clip([[s0, s1]]);
+    return clip(pcs.map(pc => [Math.max(s0, pc.a), Math.min(s1, pc.b)]).filter(([x, y]) => y > x + 1e-3)); }
   if (a.host === 'st') { const st = v99St(a); if (!st) return []; const d = st.dir < 0 ? -1 : 1, s = st.sta, R = [];
-    if (a.at !== 'up') R.push([Math.min(s, s + d * a.L), Math.max(s, s + d * a.L)]); if (a.at !== 'dn') R.push([Math.min(s, s - d * a.L), Math.max(s, s - d * a.L)]); return R; }
-  const s0 = Math.min(a.s0, a.s1), s1 = Math.max(a.s0, a.s1); return s1 > s0 + 1e-3 ? [[s0, s1]] : [];
+    if (typeof v100StRanges === 'function') { const X = v100StRanges(a, st); if (X) return clip(X); }
+    if (a.at !== 'up') R.push([Math.min(s, s + d * a.L), Math.max(s, s + d * a.L)]); if (a.at !== 'dn') R.push([Math.min(s, s - d * a.L), Math.max(s, s - d * a.L)]); return clip(R); }
+  const s0 = Math.min(a.s0, a.s1), s1 = Math.max(a.s0, a.s1); return clip(s1 > s0 + 1e-3 ? [[s0, s1]] : []);
 }
 function v99Len(a) { return v99Ranges(a).reduce((t, r) => t + (r[1] - r[0]), 0) * v99Sides(a).length; }
 /* 單位斷面（局部座標 u＝自掛點往外、v＝自基面往上） */
@@ -184,13 +191,16 @@ function v99Set(i, k, el) {
   else if (k === 'hid') { a.hid = v; if (a.host === 'rv') { const r = v99Rv(a); if (r) { const L = rvLim(r); a.s0 = L.a; a.s1 = L.b; } } }
   else if (k === 'at' || k === 'side') a[k] = v;
   else if (k === 's0' || k === 's1') { const s = typeof rvParseSta === 'function' ? rvParseSta(v) : parseFloat(v); if (Number.isFinite(s)) a[k] = s; }
-  else if (k.startsWith('p.')) { const q = V99A.kinds[a.kind].P.find(x => x[0] === k.slice(2)); let x = parseFloat(v); if (q && Number.isFinite(x) && x >= 0) { if (q[4]) x = Math.max(1, Math.round(x)); a.p[q[0]] = x; } }
+  else if (k.startsWith('p.')) { const q = V99A.kinds[a.kind].P.find(x => x[0] === k.slice(2)); let x = parseFloat(v); const z0 = q && /^(u0|sb)$/.test(q[0]);   // v10.0：尺寸須 > 0（59 號第 11 項）
+    if (q && Number.isFinite(x) && !z0 && x < 0.01) { updateStatus('⚠ ' + q[1] + ' 須大於 0，已改為 0.01'); x = 0.01; }
+    if (q && Number.isFinite(x) && x >= 0) { if (q[4]) x = Math.max(1, Math.round(x)); a.p[q[0]] = x; } }
   else { const x = parseFloat(v); if (Number.isFinite(x)) a[k] = k === 'L' ? Math.max(0.5, x) : x; }
   rebuildAlignmentAndSections(); v99UI(true);
 }
 function v99UI(force) {
   let box = document.getElementById('v99Att');
-  if (!box) { const host = document.getElementById('tab-dn'); if (!host) return; box = document.createElement('div'); box.id = 'v99Att'; box.style.cssText = 'margin-top:8px;'; host.appendChild(box); }
+  const host = document.getElementById('rvCard') || document.getElementById('tab-dn');   // v10.0：附掛工移到護岸分頁（護岸卡片底部）
+  if (!box) { if (!host) return; box = document.createElement('div'); box.id = 'v99Att'; box.style.cssText = 'margin-top:8px;'; host.appendChild(box); } else if (host && box.parentElement !== host) host.appendChild(box);
   const act = document.activeElement; if (!force && act && box.contains(act) && (act.tagName === 'INPUT' || act.tagName === 'SELECT')) return;
   const sig = JSON.stringify([state.att, V99_SEL, (state.revs || []).map(r => [r.id, r.side, r.s0, r.s1]), (state.structs || []).map(s => [s.id, s.name])]); if (!force && sig === V99_SIG) return; V99_SIG = sig;
   const opt = (o, cur) => Object.keys(o).map(k => `<option value="${k}"${k === cur ? ' selected' : ''}>${o[k].name || o[k]}</option>`).join('');
@@ -208,10 +218,10 @@ function v99UI(force) {
       <div style="display:flex;gap:3px;align-items:center;flex-wrap:wrap;margin-top:3px;">${hostSel}${range}<span>高程微調</span>${inp(i, 'dz', a.dz, 36)}<span>m</span></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;margin-top:3px;">${ps}</div>
       <div style="color:var(--text-muted);margin-top:3px;">數量：${qt}</div></div>`; }).join('');
-  box.innerHTML = `<details class="rvacc"${V99_OPEN ? ' open' : ''} ontoggle="V99_OPEN=this.open"><summary>🧩 附掛工（試用，${(state.att || []).length}）<span class="sm">護岸上方／牆趾、壩兩側加木樁、石籠、土包袋、拋石</span></summary><div class="rvab">
+  box.innerHTML = `<details class="rvacc"${V99_OPEN ? ' open' : ''} ontoggle="V99_OPEN=this.open"><summary>🧩 附掛工（${(state.att || []).length}）<span class="sm">護岸牆頂／牆趾、壩翼端、側牆、副壩、中心線偏距：木樁、石籠、土包袋、拋石基礎保護</span></summary><div class="rvab">
     <button class="btn primary" onclick="v99Add()">＋ 新增附掛工</button>
     <div style="margin-top:4px;max-height:320px;overflow-y:auto;border:1px solid var(--border-dim);border-radius:4px;">${rows || '<div style="padding:8px;text-align:center;color:var(--text-muted);font-size:11px;">尚無附掛工</div>'}</div>
-    <div style="font-size:10.5px;color:var(--text-muted);margin-top:3px;">掛點跟著宿主走：護岸改高、搬動或改型式時自動更新。牆頂＝自牆頂前緣往岸側堆放；牆趾＝自牆趾往溪側（拋石埋入）；結構物＝沿兩岸自壩址往上／下游（有護岸取牆趾，無護岸取設計河寬邊）。件數取整數。DXF 圖層 SEC_ATTACH、ATTACH_PLAN。</div>
+    <div style="font-size:10.5px;color:var(--text-muted);margin-top:3px;">掛點跟著宿主走：護岸改高、搬動或改型式時自動更新。牆頂＝自牆頂前緣往岸側堆放；牆趾＝自牆趾往溪側（拋石埋入）；結構物＝壩翼端（以壩軸為中心沿岸長 L）、側牆（沿側牆內側往溪中）、副壩（下游最近副壩的翼端，沿岸長 L）、或自壩下游面（上游面）往下（上）游沿岸長 L（有護岸取牆趾，無護岸取設計河寬邊）；結構物面板也可按「＋ 附掛工」。件數取整數。DXF 圖層 SEC_ATTACH、ATTACH_PLAN。</div>
   </div></details>`;
 }
 setInterval(() => { try { v99UI(false); } catch (e) { } }, 800);

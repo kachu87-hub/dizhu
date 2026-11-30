@@ -4,7 +4,7 @@
    state.roadRule：'' | 'A' | 'B' | 'C' | 'W'（檢核用，預設無）                                                              */
 const V90P = {
   cls: { RC: { name: 'RC鋪面', short: 'RC', t: 20, sp: 0.35, ang: 45, col: '#f59e0b' }, GRAVEL: { name: '級配複式鋪面', short: '級配', t: 15, sp: 0.3, ang: -45, col: '#a3a3a3' } },
-  exK: { ditch: { name: '水溝', w: 0.3, h: 0.3 }, wall: { name: '擋土牆', w: 0.6, h: 2.0 }, culv: { name: '橫向排水', w: 0.6, h: 0.6 }, road: { name: '既有路面', w: 3.0, h: 0.2 } },
+  exK: { ditch: { name: '水溝', w: 0.3, h: 0.3 }, wall: { name: '擋土牆', w: 0.6, h: 2.0 }, culv: { name: '橫向排水', w: 0.6, h: 0.6 }, road: { name: '既有路面', w: 3.0, h: 0.2 }, dam: { name: '防砂壩', w: 2.0, h: 3.0 } },
   rules: { '': { name: '無' }, A: { name: '甲種林道', lane: 3.5, grade: 10, gradeMax: 12, rmin: 20 }, B: { name: '乙種林道', lane: 3.0, grade: 10, gradeMax: 12, rmin: 15 }, C: { name: '丙種林道', lane: 2.8, grade: 15, gradeMax: 15, rmin: 10 }, W: { name: '人工林作業道', lane: null, grade: 30, gradeMax: 30, rmin: 6.5 } }
 };
 state.paves = state.paves || []; state.exo = state.exo || []; state.roadRule = state.roadRule || '';
@@ -17,9 +17,12 @@ function v90PvNorm(o) {
 }
 function v90ExNorm(o) {
   o = o || {}; const kind = V90P.exK[o.kind] ? o.kind : 'ditch', K = V90P.exK[kind];
-  return { id: o.id || ('ex' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36)), kind, name: String(o.name || K.name), s0: v90n(o.s0, 0), s1: v90n(o.s1, 0), side: o.side === 'L' ? 'L' : (o.side === 'C' && kind === 'road' ? 'C' : 'R'), d: v90n(o.d, 3), w: Math.max(0.05, v90n(o.w, K.w)), h: Math.max(0.05, v90n(o.h, K.h)), wL: Math.max(0, v90n(o.wL, K.w / 2)), wR: Math.max(0, v90n(o.wR, K.w / 2)) };
+  return { id: o.id || ('ex' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36)), kind, name: String(o.name || K.name), s0: v90n(o.s0, 0), s1: v90n(o.s1, 0), side: o.side === 'L' ? 'L' : (o.side === 'C' && (kind === 'road' || kind === 'dam') ? 'C' : 'R'), d: v90n(o.d, 3), w: Math.max(0.05, v90n(o.w, K.w)), h: Math.max(0.05, v90n(o.h, K.h)), wL: Math.max(0, v90n(o.wL, K.w / 2)), wR: Math.max(0, v90n(o.wR, K.w / 2)), ...(Array.isArray(o.pr) && o.pr.length ? { pr: o.pr.map(r => r.map(Number)).filter(r => r.every(Number.isFinite)) } : {}), ...(o.src ? { src: String(o.src) } : {}) };
 }
-function v90ExOff(q) {   // v9.9 橫斷面偏距 [o0,o1]（左負右正）；中＝[−左寬, ＋右寬]
+function v90ExOff(q, s) {   // v9.9 橫斷面偏距 [o0,o1]（左負右正）；中＝[−左寬, ＋右寬]
+  // v10.0：平面指認的既有物帶逐樁偏距 q.pr＝[[樁號, o0, o1], …]（線彎曲、距中心不固定也畫得準）
+  if (Array.isArray(q.pr) && q.pr.length && Number.isFinite(s)) { const P = q.pr; if (s <= P[0][0]) return [P[0][1], P[0][2]]; if (s >= P[P.length - 1][0]) return [P[P.length - 1][1], P[P.length - 1][2]];
+    let i = 0; while (i < P.length - 2 && s > P[i + 1][0]) i++; const A = P[i], B = P[i + 1], t = (s - A[0]) / ((B[0] - A[0]) || 1); return [A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t]; }
   if (q.side === 'C') return [-(+q.wL || 0), +q.wR || 0];
   return q.side === 'L' ? [-(q.d + q.w), -q.d] : [q.d, q.d + q.w];
 }
@@ -36,11 +39,12 @@ function v90PvPoly(sec, p) {   // 鋪面帶：上緣取設計面，厚度往下
   const t = p.t / 100; return { top, poly: top.concat(top.slice().reverse().map(q => [q[0], q[1] - t])) };
 }
 function v90ExPoly(sec, q) {
-  const [o0, o1] = v90ExOff(q), g = o => secInterp(sec, o, 'groundZ');
+  const [o0, o1] = v90ExOff(q, sec.sta), g = o => secInterp(sec, o, 'groundZ');
   const z0 = g(o0), z1 = g(o1); if (!Number.isFinite(z0) || !Number.isFinite(z1)) return null;
   if (q.kind === 'ditch') { const t = Math.min(0.1, q.w / 3); return { poly: [[o0, z0], [o0, z0 - q.h], [o1, z1 - q.h], [o1, z1], [o1 - t, z1], [o1 - t, z1 - q.h + t], [o0 + t, z0 - q.h + t], [o0 + t, z0]], lab: [(o0 + o1) / 2, Math.max(z0, z1)] }; }
   if (q.kind === 'wall') { const near = q.side === 'L' ? o1 : o0, far = q.side === 'L' ? o0 : o1, zn = g(near), zb = Math.min(z0, z1) - 0.5, zt = zn + q.h, tw = Math.min(0.3, q.w) * (far > near ? 1 : -1); return { poly: [[near, zb], [far, zb], [near + tw, zt], [near, zt]], lab: [near, zt] }; }
   if (q.kind === 'road') { return { poly: [[o0, z0], [o1, z1], [o1, z1 - q.h], [o0, z0 - q.h]], lab: [(o0 + o1) / 2, Math.max(z0, z1)] }; }
+  if (q.kind === 'dam') { const zb = Math.min(z0, z1) - 0.5; return { poly: [[o0, zb], [o1, zb], [o1, Math.max(z1, zb) + q.h * 0.3], [o0, Math.max(z0, zb) + q.h * 0.3]], lab: [(o0 + o1) / 2, Math.max(z0, z1) + q.h * 0.3] }; }   // v10.0：既有防砂壩只畫示意
   const c = (o0 + o1) / 2, zc = g(c) - q.w / 2 - 0.3, R = q.w / 2, pts = []; for (let k = 0; k < 24; k++) pts.push([c + R * Math.cos(k * Math.PI / 12), zc + R * Math.sin(k * Math.PI / 12)]); return { poly: pts, lab: [c, zc + R] };
 }
 function v90Hatch(poly, sp, angDeg) {   // 多邊形內斜線段（世界座標）
@@ -53,7 +57,7 @@ function v90Hatch(poly, sp, angDeg) {   // 多邊形內斜線段（世界座標�
   }
   return out;
 }
-function v90PvLen(p) { return Math.abs(p.s1 - p.s0); }
+function v90PvLen(p) { const al = state.alignment || {}, A0 = Number.isFinite(+al.startSta) ? +al.startSta : -1e9, A1 = Number.isFinite(+al.endSta) && +al.endSta > A0 ? +al.endSta : 1e9; return Math.max(0, Math.min(A1, v90Hi(p)) - Math.max(A0, v90Lo(p))); }   // v10.0：超出中心線的部分不計（59 號第 7 項）
 function v90PvQty(p) { const L = v90PvLen(p), A = L * (p.wL + p.wR); return { L, A, V: A * p.t / 100 }; }
 
 /* ---- 橫斷面（畫面與 DXF 共用幾何） ---- */
@@ -230,8 +234,8 @@ function v90PvSel(i) { V90P_SEL = i; V90P_OPEN.pv = true; requestRedraw(); v90Pv
 function v90ExSet(i, k, el) {
   const q = state.exo[i]; if (!q) return; pushUndoSnapshot();
   if (k === 's0' || k === 's1') { const v = v90PvSta(el.value); if (!Number.isFinite(v)) { v90PvUI(true); return; } q[k] = v; }
-  else if (k === 'kind') { q.kind = el.value; const K = V90P.exK[q.kind]; q.name = K.name; q.w = K.w; q.h = K.h; q.wL = K.w / 2; q.wR = K.w / 2; if (q.kind !== 'road' && q.side === 'C') q.side = 'R'; }
-  else if (k === 'side') { const sd = el.value === 'L' ? 'L' : (el.value === 'C' && q.kind === 'road' ? 'C' : 'R'); if (sd === 'C' && q.side !== 'C') { q.wL = +(q.w / 2).toFixed(3); q.wR = +(q.w / 2).toFixed(3); } else if (sd !== 'C' && q.side === 'C') q.w = Math.max(0.05, (+q.wL || 0) + (+q.wR || 0)); q.side = sd; }
+  else if (k === 'kind') { q.kind = el.value; const K = V90P.exK[q.kind]; q.name = K.name; q.w = K.w; q.h = K.h; q.wL = K.w / 2; q.wR = K.w / 2; if (q.kind !== 'road' && q.kind !== 'dam' && q.side === 'C') q.side = 'R'; }
+  else if (k === 'side') { delete q.pr; const sd = el.value === 'L' ? 'L' : (el.value === 'C' && (q.kind === 'road' || q.kind === 'dam') ? 'C' : 'R'); if (sd === 'C' && q.side !== 'C') { q.wL = +(q.w / 2).toFixed(3); q.wR = +(q.w / 2).toFixed(3); } else if (sd !== 'C' && q.side === 'C') q.w = Math.max(0.05, (+q.wL || 0) + (+q.wR || 0)); q.side = sd; }
   else if (k === 'name') q.name = el.value;
   else { const v = parseFloat(el.value); if (Number.isFinite(v) && v >= 0) q[k] = v; }
   rebuildAlignmentAndSections(); v90PvUI(true);
@@ -259,7 +263,7 @@ function v90PvUI(force) {
   const T = {}; P.forEach(({ p }) => { const Q = v90PvQty(p), t = T[p.cls] = T[p.cls] || { L: 0, A: 0, V: 0 }; t.L += Q.L; t.A += Q.A; t.V += Q.V; });
   const sum = Object.keys(T).map(k => `${V90P.cls[k].name} L=${T[k].L.toFixed(1)} m、A=${T[k].A.toFixed(1)} m²、V=${T[k].V.toFixed(2)} m³`).join('<br>');
   const ex = (state.exo || []).map((q, i) => i !== V90X_SEL ? `<div class="v91-sumrow" onclick="V90X_SEL=${i};v90PvUI(true);" title="點選展開編輯" style="display:flex;gap:4px;align-items:center;padding:3px 6px;border-top:1px solid var(--border-dim);font-size:10.5px;cursor:pointer;"><span style="color:var(--text-muted);">▸</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><b>${(V90P.exK[q.kind] || {}).name || q.kind}</b> ${q.side === 'L' ? '左' : q.side === 'C' ? '中' : '右'} ${formatStation(v90Lo(q))}～${formatStation(v90Hi(q))}<span style="color:var(--text-muted);">${q.side === 'C' ? `　左寬 ${+(+q.wL).toFixed(2)}　右寬 ${+(+q.wR).toFixed(2)}` : `　距中心 ${+q.d.toFixed(2)}　寬 ${+q.w.toFixed(2)}`}　高 ${+q.h.toFixed(2)}</span></span><button class="btn" style="padding:0 7px;margin-left:auto;color:#dc2626;" onclick="event.stopPropagation();v90ExDel(${i})">✕</button></div>`
-    : `<div style="display:flex;gap:3px;align-items:center;flex-wrap:wrap;padding:3px 6px;border-top:1px solid var(--border-dim);font-size:10.5px;background:rgba(245,158,11,.10);"><span title="收合" style="color:var(--text-muted);cursor:pointer;" onclick="V90X_SEL=-1;v90PvUI(true);">▾</span><select class="input-select" style="width:78px;" onchange="v90ExSet(${i},'kind',this)">${opt(V90P.exK, q.kind)}</select>${inp(i, 's0', formatStation(v90Lo(q)), 66, 'v90ExSet')}<span>～</span>${inp(i, 's1', formatStation(v90Hi(q)), 66, 'v90ExSet')}<select class="input-select" style="width:50px;" onchange="v90ExSet(${i},'side',this)"><option value="L"${q.side === 'L' ? ' selected' : ''}>左</option>${q.kind === 'road' ? `<option value="C"${q.side === 'C' ? ' selected' : ''}>中</option>` : ''}<option value="R"${q.side === 'R' ? ' selected' : ''}>右</option></select>${q.side === 'C' ? `<span>左寬</span>${inp(i, 'wL', +(+q.wL).toFixed(2), 34, 'v90ExSet')}<span>右寬</span>${inp(i, 'wR', +(+q.wR).toFixed(2), 34, 'v90ExSet')}` : `<span>距中心</span>${inp(i, 'd', +q.d.toFixed(2), 34, 'v90ExSet')}<span>寬</span>${inp(i, 'w', +q.w.toFixed(2), 34, 'v90ExSet')}`}<span>高</span>${inp(i, 'h', +q.h.toFixed(2), 34, 'v90ExSet')}<button class="btn" style="padding:0 7px;margin-left:auto;color:#dc2626;" onclick="v90ExDel(${i})">✕</button></div>`).join('');
+    : `<div style="display:flex;gap:3px;align-items:center;flex-wrap:wrap;padding:3px 6px;border-top:1px solid var(--border-dim);font-size:10.5px;background:rgba(245,158,11,.10);"><span title="收合" style="color:var(--text-muted);cursor:pointer;" onclick="V90X_SEL=-1;v90PvUI(true);">▾</span><select class="input-select" style="width:78px;" onchange="v90ExSet(${i},'kind',this)">${opt(V90P.exK, q.kind)}</select>${inp(i, 's0', formatStation(v90Lo(q)), 66, 'v90ExSet')}<span>～</span>${inp(i, 's1', formatStation(v90Hi(q)), 66, 'v90ExSet')}<select class="input-select" style="width:50px;" onchange="v90ExSet(${i},'side',this)"><option value="L"${q.side === 'L' ? ' selected' : ''}>左</option>${(q.kind === 'road' || q.kind === 'dam') ? `<option value="C"${q.side === 'C' ? ' selected' : ''}>中</option>` : ''}<option value="R"${q.side === 'R' ? ' selected' : ''}>右</option></select>${q.side === 'C' ? `<span>左寬</span>${inp(i, 'wL', +(+q.wL).toFixed(2), 34, 'v90ExSet')}<span>右寬</span>${inp(i, 'wR', +(+q.wR).toFixed(2), 34, 'v90ExSet')}` : `<span>距中心</span>${inp(i, 'd', +q.d.toFixed(2), 34, 'v90ExSet')}<span>寬</span>${inp(i, 'w', +q.w.toFixed(2), 34, 'v90ExSet')}`}<span>高</span>${inp(i, 'h', +q.h.toFixed(2), 34, 'v90ExSet')}<button class="btn" style="padding:0 7px;margin-left:auto;color:#dc2626;" onclick="v90ExDel(${i})">✕</button></div>`).join('');
   const R = V90P.rules[state.roadRule];
   box.innerHTML = `<details class="rvacc"${V90P_OPEN.pv ? ' open' : ''} ontoggle="V90P_OPEN.pv=this.open"><summary>🛣 鋪面區間（${P.length}）<span class="sm">類別、厚度、左右路寬依樁號區間指定；工項數量自動帶出</span></summary><div class="rvab">
     <div style="display:flex;gap:6px;"><button class="btn primary" onclick="v90PvAdd()">＋ 新增鋪面區間</button><span style="font-size:10.5px;color:var(--text-muted);align-self:center;">起迄自動加斷面；斷面圖畫鋪面帶＋斜線，平面畫兩邊線</span></div>
@@ -269,7 +273,7 @@ function v90PvUI(force) {
     <div style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:11px;"><span>道路規範檢核</span><select class="input-select" onchange="v90RuleSet(this.value)">${opt(V90P.rules, state.roadRule)}</select></div>
     ${R && R.grade ? `<div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">${R.name}：${R.lane ? '路面寬 ' + R.lane + ' m；' : ''}縱坡一般 ≤ ${R.grade}%（不得已 ${R.gradeMax}%）；最小半徑 ${R.rmin} m。只做提醒，列入檢核。</div>` : '<div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">預設「無」：不做規範檢核。依甲乙丙種林道設計規範與人工林作業道原則列出。</div>'}
   </div></details>
-  <details class="rvacc" style="margin-top:6px;"${V90P_OPEN.ex ? ' open' : ''} ontoggle="V90P_OPEN.ex=this.open"><summary>🧱 既有物（${(state.exo || []).length}）<span class="sm">水溝、擋土牆、橫向排水、既有路面</span></summary><div class="rvab">
+  <details class="rvacc" style="margin-top:6px;"${V90P_OPEN.ex ? ' open' : ''} ontoggle="V90P_OPEN.ex=this.open"><summary>🧱 既有物（${(state.exo || []).length}）<span class="sm">水溝、擋土牆、橫向排水、既有路面、防砂壩</span></summary><div class="rvab">
     <button class="btn" onclick="v90ExAdd()">＋ 新增既有物</button>
     <div style="margin-top:4px;border:1px solid var(--border-dim);border-radius:4px;">${ex || '<div style="padding:8px;text-align:center;color:var(--text-muted);font-size:11px;">尚無既有物</div>'}</div>
     <div style="font-size:10.5px;color:var(--text-muted);margin-top:3px;">依種類畫示意斷面貼在地面線上並畫斜線：水溝 U 形、擋土牆（頂寬 0.3 m）、橫向排水（圓管）、既有路面（帶狀）。可改尺寸或刪除；DXF 圖層 SEC_EXIST、SEC_EXIST_HATCH。</div>

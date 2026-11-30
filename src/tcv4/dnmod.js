@@ -225,7 +225,9 @@ function dnSet(f, v) {
   if (f === 'name') d.name = String(v).trim() || d.name;
   else if (f === 'type') { d.type = DN_TYPES[v] ? v : d.type; d.p = Object.assign({}, DN_TYPES[d.type].p); }
   else if (f === 'side' || f === 'ref') d[f] = v;
-  else if (f.startsWith('p.')) { const k = f.slice(2); if (k === 'lm') d.p.lm = v; else { const x = parseFloat(v); if (Number.isFinite(x)) d.p[k] = Math.max(0, x) / (['B', 'H', 't', 'tb', 'pad'].includes(k) ? 100 : 1); } }
+  else if (f.startsWith('p.')) { const k = f.slice(2), q2 = (typeof DN2 !== 'undefined' && DN2[d.type] && DN2[d.type].PR || []).find(q => q[0] === k && q[5] === 'sel');
+    if (q2) { const o = (q2[6] || []).find(o => String(o[0]) === String(v)); if (o) d.p[k] = o[0]; }   // v10.0：下拉直接存選項值（−1、FULL 等；59 號第 3 項）
+    else if (k === 'lm') d.p.lm = v; else { const x = parseFloat(v); if (Number.isFinite(x)) d.p[k] = Math.max(0, x) / (['B', 'H', 't', 'tb', 'pad'].includes(k) ? 100 : 1); } }
   else { const x = parseFloat(v); if (Number.isFinite(x)) { d[f] = x; if (f === 's0' || f === 's1') { const al = state.alignment; d[f] = Math.max(al.startSta, Math.min(al.endSta, x)); } } }
   if (f === 'z0' && (v === '' || v === null)) d.z0 = null;
   if (f === 'q' || f === 'nv') { const x = parseFloat(v); d[f] = Number.isFinite(x) && x > 0 ? x : null; }

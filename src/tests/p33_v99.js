@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const fs=require('fs');const OUT='/home/c
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1600,height:950}});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>d.accept());
 pg.on('console',m=>{if(m.type()==='error')errs.push('console '+m.text().slice(0,200));});
 const fail=m=>errs.push('FAIL '+m);
-await pg.goto('file:///home/claude/tcv4/DiZhu_v9.9.html');await pg.waitForTimeout(1200);
+await pg.goto('file:///home/claude/tcv4/DiZhu_v10.0.html');await pg.waitForTimeout(1200);
 await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(2500);
 // 1. 鋪面：真的點進欄位打字
 await pg.evaluate(()=>{state.paves=[];v90PvAdd();V90P_OPEN.pv=true;v90PvUI(true);let e=document.getElementById('v90Pv');while(e){if(e.style)e.style.display='block';e=e.parentElement;}});

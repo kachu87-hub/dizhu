@@ -25,13 +25,13 @@ var TCO_D = window.TCO_D || (window.TCO_D = {});
   function __bb(O) { const b = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity }, t = (x, y) => { if (!Number.isFinite(x) || !Number.isFinite(y)) return; b.x0 = Math.min(b.x0, x); b.x1 = Math.max(b.x1, x); b.y0 = Math.min(b.y0, y); b.y1 = Math.max(b.y1, y); };
     O.forEach(o => { if (o.p) o.p.forEach(q => t(q[0], q[1])); else if (o.k === 'C') { t(o.x - o.r, o.y - o.r); t(o.x + o.r, o.y + o.r); } else if (o.k === 'T') { t(o.x, o.y); t(o.x + String(o.s).length * o.h, o.y + o.h); } }); return b; }
   function __tbl(O, x, y, rows, title, h) {   // 本系統數量表（項次、項目、單位、每m、本段合計、計算式），左上角 (x, y)
-    h = h || 7; const W = [12, 92, 14, 22, 26, 150].map(v => v * h / 7), RH = h * 1.9, X = [x]; W.forEach(w => X.push(X[X.length - 1] + w));
+    h = h || 7; const W = [12, 92, 14, 26, 34, 150].map(v => v * h / 7), RH = h * 1.9, X = [x]; W.forEach(w => X.push(X[X.length - 1] + w));
     const head = ['項次', '工程項目', '單位', '每m量', '本段合計', '計算式（依圖面幾何×長度）'], all = [head].concat(rows.map((r, i) => [String(i + 1), r.name, r.unit, r.perM === null || r.perM === undefined ? '—' : (+r.perM).toFixed(3), r.int ? String(Math.round(r.qty)) : (+r.qty).toFixed(2), r.formula || '']));
     O.push({ k: 'T', x, y: y + h * 1.2, s: title, h: h * 1.25, c: '#ffd08a', al: 'left', bl: 'bottom', rot: 0 });
     const y1 = y - RH * all.length; O.push({ k: 'P', p: [[x, y], [X[X.length - 1], y], [X[X.length - 1], y1], [x, y1]], c: '#94a3b8', w: 1, f: null, cl: true, d: [] });
     for (let i = 1; i < all.length; i++) O.push({ k: 'L', p: [[x, y - RH * i], [X[X.length - 1], y - RH * i]], c: '#94a3b8', w: i === 1 ? 1 : 0.5, d: [] });
     for (let j = 1; j < X.length - 1; j++) O.push({ k: 'L', p: [[X[j], y], [X[j], y1]], c: '#94a3b8', w: 0.5, d: [] });
-    all.forEach((r, i) => r.forEach((s, j) => { const sz = j === 5 ? h * 0.78 : h * 0.9, mx = Math.floor((W[j] - h * 0.4) / (sz * (j === 5 ? 0.62 : 0.92))), t = String(s).length > mx && mx > 3 ? String(s).slice(0, mx - 1) + '…' : String(s);
+    all.forEach((r, i) => r.forEach((s, j) => { const num = j !== 1 && j !== 5, sz0 = j === 5 ? h * 0.78 : h * 0.9, sz = num ? Math.min(sz0, (W[j] - h * 0.4) / Math.max(1, String(s).length * 0.6)) : sz0, mx = Math.floor((W[j] - h * 0.4) / (sz * (j === 5 ? 0.62 : 0.92))), t = !num && String(s).length > mx && mx > 3 ? String(s).slice(0, mx - 1) + '…' : String(s);   /* v10.0：數字欄不截斷，太長時縮字（59 號第 2 項） */
       O.push({ k: 'T', x: j >= 3 && j <= 4 ? X[j + 1] - h * 0.3 : X[j] + h * 0.3, y: y - RH * (i + 0.5), s: t, h: sz, c: i ? '#e2e8f0' : '#7dd3fc', al: j >= 3 && j <= 4 ? 'right' : 'left', bl: 'middle', rot: 0 }); }));
     return y1;
   }

@@ -58,13 +58,13 @@ if (typeof dxfProfile === 'function') {
 }
 
 /* ---------- 三、既有物：平面與縱斷面 ---------- */
-function v93ExOff(q) { return typeof v90ExOff === 'function' ? v90ExOff(q) : (q.side === 'L' ? [-(q.d + q.w), -q.d] : [q.d, q.d + q.w]); }   // 橫斷面偏距（左負右正），同 v90ExPoly
+function v93ExOff(q, s) { return typeof v90ExOff === 'function' ? v90ExOff(q, s) : (q.side === 'L' ? [-(q.d + q.w), -q.d] : [q.d, q.d + q.w]); }   // 橫斷面偏距（左負右正），同 v90ExPoly
 function v93ExRange(q) { if (q.kind === 'culv') { const s = v90Lo(q), h = Math.max(0.3, q.w / 2); return [s - h, s + h]; } return [v90Lo(q), v90Hi(q)]; }
 function v93ExPlan(q) {   // 平面幾何（世界座標）：沿線兩條偏距線＋中點與方向
   const al = state.alignment; if (!al || !al.segments || !al.segments.length) return null;
   let [a, b] = v93ExRange(q); a = Math.max(al.startSta, a); b = Math.min(al.endSta, b); if (!(b > a + 1e-3)) return null;
-  const [o0, o1] = v93ExOff(q), n = Math.max(2, Math.ceil((b - a) / 1)), L0 = [], L1 = [], C = [];
-  for (let k = 0; k <= n; k++) { const s = a + (b - a) * k / n, g = getPointAndNormalAtStation(s); if (!g) continue; const P = o => [g.x - g.nx * o, g.y - g.ny * o]; L0.push(P(o0)); L1.push(P(o1)); C.push([g.x, g.y, g.nx, g.ny]); }
+  let [o0, o1] = v93ExOff(q, (a + b) / 2); const n = Math.max(2, Math.ceil((b - a) / 1)), L0 = [], L1 = [], C = [];
+  for (let k = 0; k <= n; k++) { const s = a + (b - a) * k / n, g = getPointAndNormalAtStation(s); if (!g) continue; const [p0, p1] = v93ExOff(q, s), P = o => [g.x - g.nx * o, g.y - g.ny * o]; L0.push(P(p0)); L1.push(P(p1)); C.push([g.x, g.y, g.nx, g.ny]); }
   if (L0.length < 2) return null;
   const m = C[Math.floor(C.length / 2)], m2 = C[Math.min(C.length - 1, Math.floor(C.length / 2) + 1)], m1 = C[Math.max(0, Math.floor(C.length / 2) - 1)];
   const far = q.side === 'L' ? o0 : o1, lo = far + (q.side === 'L' ? -1 : 1) * 1.0;   // 標註放在外側 1 m

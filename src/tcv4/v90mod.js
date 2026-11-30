@@ -143,8 +143,12 @@ function v90Reverse() {
   (state.tfrs || []).forEach(t => { R(t, 's0', 's1'); side(t); });
   // 縱斷面
   const P = state.profile;
-  (P.vips || []).forEach(v => { v.sta = M(v.sta); }); P.vips.sort((a, b) => a.sta - b.sta);
-  (P.drops || []).forEach(d => { if (v90Fin(d.sta)) d.sta = M(d.sta); });
+  // v10.0：反向後落差方向相反，VIP 高程要扣掉全部落差總和 ΣΔZ，同一實際位置的設計高才不變（59 號第 1 項）
+  if (!P.vips || P.vips.length < 2) { try { const a0 = +al.startSta, a1 = +al.endSta; P.vips = [{ sta: a0, z: +evalProfileLine(a0).toFixed(4), L: 0 }, { sta: a1, z: +evalProfileLine(a1).toFixed(4), L: 0 }]; } catch (e) { } }
+  const T = (P.drops || []).reduce((t, d) => t + (+d.dz || 0), 0);
+  (P.vips || []).forEach(v => { v.sta = M(v.sta); v.z = +(+v.z - T).toFixed(4); }); P.vips.sort((a, b) => a.sta - b.sta);
+  (P.drops || []).forEach(d => { if (v90Fin(d.sta)) d.sta = M(d.sta); if (!d.sid && v90Fin(d.dz)) d.dz = -d.dz; });
+  (state.structs || []).forEach(s => { if (!s.link && v90Fin(s.dz)) s.dz = -s.dz; });
   (state.pf.lines || []).forEach(ln => { Object.keys(ln).forEach(k => { if (Array.isArray(ln[k]) && ln[k].length && ln[k][0] && v90Fin(ln[k][0].sta)) { ln[k].forEach(q => { q.sta = M(q.sta); }); ln[k].sort((a, b) => a.sta - b.sta); } }); });
   // 加樁、上下斷面、各斷面個別設定
   (state.customStations || []).forEach(c => { c.s = M(c.s); });
@@ -154,7 +158,8 @@ function v90Reverse() {
   const nG = {}; Object.keys(state.secGround || {}).forEach(k => { const a = state.secGround[k]; nG[v90Key(S, k)] = Array.isArray(a) ? a.map(v => ({ ...v, o: -v.o })).sort((x, y) => x.o - y.o) : a; }); state.secGround = nG;
   const nD = {}; Object.keys(state.pf.sideData || {}).forEach(k => { const o = Object.assign({}, state.pf.sideData[k]); if (o.l !== undefined || o.r !== undefined) { const l = o.l, r = o.r; delete o.l; delete o.r; if (r !== undefined) o.l = r; if (l !== undefined) o.r = l; } nD[v90Key(S, k)] = o; }); state.pf.sideData = nD;
   // 既有物、鋪面區間（v90 區間資料）
-  (state.exo || []).forEach(q => { R(q, 's0', 's1'); side(q); if (q.side === 'C') { const t = q.wL; q.wL = q.wR; q.wR = t; } if (v90Fin(q.o0) && v90Fin(q.o1)) { const a = -q.o1, b = -q.o0; q.o0 = a; q.o1 = b; } });
+  (state.att || []).forEach(q => { R(q, 's0', 's1'); side(q); });   // v10.0：附掛工跟著鏡射（59 號第 8 項）
+  (state.exo || []).forEach(q => { R(q, 's0', 's1'); side(q); if (q.side === 'C') { const t = q.wL; q.wL = q.wR; q.wR = t; } if (v90Fin(q.o0) && v90Fin(q.o1)) { const a = -q.o1, b = -q.o0; q.o0 = a; q.o1 = b; } if (Array.isArray(q.pr)) q.pr = q.pr.map(r => [+(S - r[0]).toFixed(3), -r[2], -r[1]]).reverse(); });
   state.selectedStaIdx = 0;
   if (typeof RV_SIG !== 'undefined') RV_SIG = ''; if (typeof ST_SIG !== 'undefined') ST_SIG = '';
   rebuildAlignmentAndSections(); try { if (typeof v86Snap === 'function') v86Snap(); } catch (e) { }
