@@ -200,7 +200,7 @@ function lyPlanSheet(P, PX) {
     // 工程內容
     if (works.length) { pm.T(x0, y, 5.5, '工程內容：', { valign: 't' }, 'PKG_NOTE'); y -= 9; works.forEach(t => lyWrap(t, 3.2, leftW - 4).forEach((s, i) => { pm.T(x0 + (i ? 4 : 1), y, 3.2, s.trim(), { valign: 't' }, 'PKG_NOTE'); y -= 5.2; })); y -= 3; }
     // 圖例
-    const LG = [['cont', '地形等高線'], ['cl', '中心線'], ['rv', '護岸'], ['st', '結構物（壩、固床工）'], ['sta', '橫斷面樁號線']], lw1 = 26, lw2 = 46;
+    const LG = [['cont', '地形等高線'], ['cl', '中心線'], ['rv', '護岸'], ['st', '結構物（壩、固床工）'], ['sta', '橫斷面樁號線']].concat(typeof v101LegPkg === 'function' ? v101LegPkg() : []), lw1 = 26, lw2 = 46;   // v10.1：共用圖例清單
     pm.T(x0, y, 3.5, '圖例', { valign: 't' }, 'PKG_LEGEND'); y -= 6;
     const yl = y; pm.P([[x0, yl], [x0 + lw1 + lw2, yl], [x0 + lw1 + lw2, yl - LG.length * 5], [x0, yl - LG.length * 5]], 'PKG_LEGEND', true); pm.L(x0 + lw1, yl, x0 + lw1, yl - LG.length * 5, 'PKG_LEGEND');
     LG.forEach(([kd, t], i) => { const ym = yl - (i + 0.5) * 5, xa = x0 + 3, xb = x0 + lw1 - 3; if (i) pm.L(x0, yl - i * 5, x0 + lw1 + lw2, yl - i * 5, 'PKG_LEGEND');
@@ -208,6 +208,7 @@ function lyPlanSheet(P, PX) {
       else if (kd === 'cl') { pm.L(xa, ym, xa + 6, ym, 'PKG_LEGEND'); pm.L(xa + 7.5, ym, xa + 8.5, ym, 'PKG_LEGEND'); pm.L(xa + 10, ym, xb, ym, 'PKG_LEGEND'); }
       else if (kd === 'rv') { pm.L(xa, ym + 1, xb, ym + 1, 'PKG_LEGEND'); pm.L(xa, ym - 1, xb, ym - 1, 'PKG_LEGEND'); for (let q = xa; q < xb; q += 2) pm.L(q, ym - 1, q + 1, ym + 1, 'PKG_LEGEND'); }
       else if (kd === 'st') { pm.P([[xa, ym - 1.2], [xb, ym - 1.2], [xb, ym + 1.2], [xa, ym + 1.2]], 'PKG_LEGEND', true); }
+      else if (kd.startsWith('x:')) { const k = kd.slice(2); if (/^(att|bio|tfr|dz)$/.test(k)) pm.P([[xa, ym - 1.2], [xb, ym - 1.2], [xb, ym + 1.2], [xa, ym + 1.2]], 'PKG_LEGEND', true); else if (k === 'dn') { pm.L(xa, ym + 1, xb, ym + 1, 'PKG_LEGEND'); pm.L(xa, ym - 1, xb, ym - 1, 'PKG_LEGEND', 'DASHED'); } else if (k === 'exo') pm.L(xa, ym, xb, ym, 'PKG_LEGEND', 'DASHED'); else pm.L(xa, ym, xb, ym, 'PKG_LEGEND'); }
       else { pm.L((xa + xb) / 2, ym - 2, (xa + xb) / 2, ym + 2, 'PKG_LEGEND'); pm.L(xa, ym, xb, ym, 'PKG_LEGEND', 'DASHED'); }
       pm.T(x0 + lw1 + 2, ym, 2.8, t, { valign: 'm' }, 'PKG_LEGEND'); });
     y = yl - LG.length * 5 - 6;

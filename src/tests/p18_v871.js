@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1920,height:1100}});pg.on('dialog',d=>d.accept());
 const errs=[];pg.on('pageerror',e=>errs.push(e.message));const fail=m=>errs.push('FAIL '+m);
-await pg.goto('file:///home/claude/tcv4/DiZhu_v10.0.html');await pg.waitForTimeout(2500);
+await pg.goto('file:///home/claude/tcv4/DiZhu_v10.1.html');await pg.waitForTimeout(2500);
 await pg.evaluate(()=>{setViewMode('2D');setTool('DRAW_AXIS');});
 const bx=await pg.evaluate(()=>{const r=cadCanvas.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2};});
 await pg.mouse.click(bx.x-200,bx.y);await pg.waitForTimeout(300);await pg.mouse.click(bx.x,bx.y-100);await pg.waitForTimeout(300);
@@ -18,7 +18,7 @@ const r=await pg.evaluate(()=>{const E=[];
  const L=[...document.querySelectorAll('#planToolsGroup .v871-more button')].map(b=>b.textContent.trim()).join('|');if(!/補高程點/.test(L)||!/翻網格/.test(L)||!/尋找地形/.test(L)||!/純折線/.test(L))E.push('left tools '+L);
  if(document.querySelectorAll('#hudLegend .v871-lg').length!==3)E.push('legend');
  const miss=catItems().filter(it=>!catThumb(it)).map(it=>it.id);if(miss.length)E.push('no thumb '+miss.join(','));
- ['sl:steel','sl:rockc','sl:stepgs','sl:tgb','rv:rcbox','dn:gvrd','dn:rcrd','sl:gsp','sl:comb','tfr:1','bio:1'].forEach(k=>{if(catThumb(catItems().find(i=>i.id===k))!==V871_TH[k])E.push('orig thumb '+k);});
+ ['sl:steel','sl:rockc','sl:stepgs','sl:tgb','rv:rcbox','dn:gvrd','sl:gsp','sl:comb','tfr:1','bio:1'].forEach(k=>{if(catThumb(catItems().find(i=>i.id===k))!==V871_TH[k])E.push('orig thumb '+k);});
  return E;});
 r.forEach(fail);
 await pg.evaluate(()=>loadDemoTerrain());await pg.waitForTimeout(800);await pg.evaluate(()=>{rvAdd('L',0,167,'rcbox');});await pg.waitForTimeout(2000);

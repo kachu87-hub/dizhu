@@ -5,7 +5,7 @@ const errs=[];pg.on('pageerror',e=>errs.push(e.message));const fail=m=>errs.push
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
 // A3：字型延遲 3 秒，工具列高度從第一個畫面起就不變
 await pg.route(/fonts\.(googleapis|gstatic)\.com/,async r=>{await new Promise(z=>setTimeout(z,3000));try{await r.continue()}catch(e){}});
-await pg.goto('file:///home/claude/tcv4/DiZhu_v10.0.html',{waitUntil:'commit'});
+await pg.goto('file:///home/claude/tcv4/DiZhu_v10.1.html',{waitUntil:'commit'});
 const hs=[];for(let i=0;i<14;i++){hs.push(await pg.evaluate(()=>{const r=document.querySelector('.top-ribbon');return r?Math.round(r.getBoundingClientRect().height):0}).catch(()=>0));await pg.waitForTimeout(250);}
 const hv=hs.filter(h=>h>0);if(!hv.length||Math.max(...hv)-Math.min(...hv)>2)fail('ribbon jump '+hs.join(','));
 await pg.waitForTimeout(1500);

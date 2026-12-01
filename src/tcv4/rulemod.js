@@ -4,8 +4,13 @@
    ============================================================================ */
 function ruleStruct(st) {
   const w = [], p = st.p || {}, A = st.a || {}, num = v => Number.isFinite(+v), add = (m, ref) => w.push(`${m}（${ref}）`);
-  if (st.type === 'sill') {
-    if (num(p.h2) && p.h2 > 1.0 + 1e-9) add(`固床工有效高度 ${(+p.h2).toFixed(2)} m 超過 1.0 m，應改用防砂壩`, '手冊2.3');
+  const cls = typeof stCls === 'function' ? stCls(st) : st.type, slt = typeof sltOn === 'function' && sltOn(st);   // v10.1：依類別判斷（73 號）
+  if (cls === 'sill') {
+    if (!slt && num(p.h2) && p.h2 > 1.0 + 1e-9) add(`固床工有效高度 ${(+p.h2).toFixed(2)} m 超過 1.0 m，應改用防砂壩`, '手冊2.3');   // 原圖固床工型式依標準圖高度，豁免
+    return w;
+  }
+  if (slt) {   // 原圖移植的防砂壩類（梳子壩等）：通用參數是外包斷面，只檢有意義的項目；其餘見安定檢核
+    if (cls === 'dam' && +p.h2 >= 5 && num(p.h3) && p.h3 < 1.0 - 1e-9) add(`基礎深 ${(+p.h3).toFixed(2)} m 小於 1.0 m`, '3.11');
     return w;
   }
   const H = +p.h2, hasSpill = num(p.h1) && p.h1 > 1e-6;

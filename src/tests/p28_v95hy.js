@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');const fs=require('fs');const crypto=require('crypto');
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1700,height:950}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push('console '+m.text())});pg.on('dialog',d=>d.accept());const fail=m=>errs.push('FAIL '+m);const W=t=>pg.waitForTimeout(t);
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
-await pg.goto('file:///home/claude/tcv4/DiZhu_v10.0.html');await W(1500);
+await pg.goto('file:///home/claude/tcv4/DiZhu_v10.1.html');await W(1500);
 const h=s=>crypto.createHash('md5').update(s).digest('hex').slice(0,12);
 // 1 預設不變（與 v9.4 測試同一組雜湊）
 await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await W(2500);

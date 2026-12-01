@@ -263,7 +263,7 @@ let V100_CATRAW = null;
   const _ci = catItems; catItems = function () {
     const A = _ci.apply(this, arguments).filter(it => !(it.pend && /擋土牆/.test(it.name)));
     A.forEach(it => { if (V100C.grp[it.id]) it.g = V100C.grp[it.id]; if (V100C.name[it.id]) { it.alias = ((it.alias || '') + ' ' + it.name + ' 雪山坑').trim(); it.name = V100C.name[it.id]; } });
-    ['rwg', 'rwsg'].forEach(id => { if (TC_TYPES[id] && !A.some(x => x.id === 'rv:' + id)) A.push({ id: 'rv:' + id, g: '11', name: TC_TYPES[id].label, sub: '擋土牆（重力式護岸引擎）', code: TC_TYPES[id].code, mat: id === 'rwsg' ? ['混凝土', '鋼筋（估算）'] : ['混凝土'], kind: 'rv', type: id, note: TC_TYPES[id].note }); });
+    ['rwg', 'rwsg', 'rwc'].forEach(id => { if (TC_TYPES[id] && !A.some(x => x.id === 'rv:' + id)) A.push({ id: 'rv:' + id, g: '11', name: TC_TYPES[id].label, sub: id === 'rwc' ? '擋土牆（懸臂式，倒 T 形）' : '擋土牆（重力式護岸引擎）', code: TC_TYPES[id].code, mat: id !== 'rwg' ? ['混凝土', '鋼筋（估算）'] : ['混凝土'], kind: 'rv', type: id, note: TC_TYPES[id].note }); });
     V100C.extra.forEach(x => { if (!A.some(y => y.id === x.id)) A.push(Object.assign({}, x)); });
     V100_CATRAW = A.map(x => x);
     const C = v100CatCfg();
@@ -486,7 +486,7 @@ function v100DxfExtra(txt) {   // → {polys:[{pts:[[x,y]],layer,col,lt,blk,kind
     k++; }
   // 2. 圖元
   const lt = {}; k = 0; sec = '';
-  const push = (pts, ly, col, ltp, blk, kind) => { if (pts.length > 1 && pts.every(p => Number.isFinite(p[0]) && Number.isFinite(p[1]))) out.push({ pts, layer: ly, col, lt: ltp || lt[ly] || '', blk: blk || '', kind }); };
+  const push = (pts, ly, col, ltp, blk, kind) => { if (pts.length > 1 && pts.every(p => Number.isFinite(p[0]) && Number.isFinite(p[1]))) out.push({ pts, layer: ly, col, lt: ltp || lt[ly] || '', blk: blk || '', kind, ins: curIns }); }; let curIns = 0;   // v10.1：記圖塊實體編號
   const xform = (pts, T) => pts.map(([x, y]) => { const u = (x - T.bp[0]) * T.sx, v = (y - T.bp[1]) * T.sy; return [T.x + u * T.c - v * T.s, T.y + u * T.s + v * T.c]; });
   const expand = (name, T, ly, col, depth) => { const B = blocks[name]; if (!B || depth > 4) return; B.ents.forEach(e => { const el = gv(e, 8), L = !el || el === '0' ? ly : el, cl = gv(e, 62) !== null && +gv(e, 62) !== 0 ? +gv(e, 62) : col;
       if (e.t === 'INSERT') { const T2 = v100InsT(e, gv, gn, blocks); if (T2) { const comb = { bp: T2.bp, sx: T2.sx, sy: T2.sy, x: 0, y: 0, c: T2.c, s: T2.s }; const inner = (nm) => nm; void inner; const sub = blocks[T2.name]; if (sub) sub.ents.forEach(() => { }); expand2(T2, T, L, cl, depth + 1); } return; }
@@ -501,7 +501,7 @@ function v100DxfExtra(txt) {   // → {polys:[{pts:[[x,y]],layer,col,lt,blk,kind
     if (e.t === 'INSERT') { const att = (parseInt(gv(e, 66)) || 0) === 1; if (att) { while (k < P.length && P[k][0] === 0 && ['ATTRIB'].includes(P[k][1].toUpperCase())) readEnt(); if (k < P.length && P[k][0] === 0 && P[k][1].toUpperCase() === 'SEQEND') readEnt(); }
       const T = v100InsT(e, gv, gn, blocks); if (!T) continue; const B = blocks[T.name], ext = B ? v100BlkExt(B, geo) : 0;
       if (att || ext * Math.max(Math.abs(T.sx), Math.abs(T.sy)) < 0.3) { n.skipPt++; continue; }   // 測量點圖塊（帶屬性或很小）：照舊只當點
-      n.insert++; expand(T.name, T, ly, col, 0); continue; }
+      n.insert++; curIns = n.insert; expand(T.name, T, ly, col, 0); curIns = 0; continue; }
     if (e.t === 'ARC' || e.t === 'ELLIPSE' || e.t === 'SPLINE' || e.t === 'HATCH' || (e.t === 'CIRCLE' && gn(e, 40, 0) >= 0.3)) { geo(e).forEach(pts => push(pts, ly, col, gv(e, 6), '', e.t)); n[e.t.toLowerCase()]++; continue; }
   }
   return { polys: out, n, blocks: Object.keys(blocks).length };
@@ -512,7 +512,7 @@ function v100BlkExt(B, geo) { if (B._ext !== undefined) return B._ext; let x0 = 
   const _pd = parseDXFToSurveyPoints; parseDXFToSurveyPoints = function (txt) {
     const r = _pd.apply(this, arguments);
     try { const X = v100DxfExtra(txt), C = (state.rawCadPolys || []);
-      X.polys.forEach(p => C.push({ pts: p.pts.map(([x, y]) => ({ x, y, z: 0 })), color: typeof aciToColor === 'function' ? aciToColor(p.col ?? 7, p.layer) : '#94a3b8', layer: p.layer, z: 0, lt: p.lt, blk: p.blk, x100: p.kind }));
+      X.polys.forEach(p => C.push({ pts: p.pts.map(([x, y]) => ({ x, y, z: 0 })), color: typeof aciToColor === 'function' ? aciToColor(p.col ?? 7, p.layer) : '#94a3b8', layer: p.layer, z: 0, lt: p.lt, blk: p.blk, x100: p.kind, ins: p.ins || 0 }));
       state.rawCadPolys = C; state.v100Dxf = X.n;
       const t = Object.entries({ 圖塊展開: X.n.insert, 弧: X.n.arc, 圓: X.n.circle, 橢圓: X.n.ellipse, 雲形線: X.n.spline, 填滿外框: X.n.hatch }).filter(([, v]) => v > 0).map(([k, v]) => `${k} ${v}`).join('、');
       if (t) setTimeout(() => updateStatus(`📐 DXF 底圖補讀：${t}（測量點圖塊 ${X.n.skipPt} 個照舊只當點）。`), 50);

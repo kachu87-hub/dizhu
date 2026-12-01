@@ -26,7 +26,7 @@ function uimTs() { return parseFloat(getComputedStyle(document.documentElement).
   .top-ribbon.uim .brand-titlewrap { width:auto; }
   .top-ribbon.uim #uimViews .btn { padding-left:10px; padding-right:10px; }
   .top-ribbon.uim .uim-dd { position:relative; }
-  .uim-pop { position:fixed; z-index:9500; display:none; flex-direction:column; gap:4px; padding:6px; min-width:180px; background:#ffffff; border:1px solid #aab4c4; border-radius:6px; box-shadow:0 8px 24px rgba(0,0,0,.25); zoom:var(--ts); }
+  .uim-pop { position:fixed; z-index:9500; display:none; flex-direction:column; gap:4px; padding:6px; min-width:180px; background:#ffffff; border:1px solid #aab4c4; border-radius:6px; box-shadow:0 8px 24px rgba(0,0,0,.25); zoom:var(--ts); overflow:auto; }
   .uim-pop.on { display:flex; }
   .uim-pop .btn { width:100%; justify-content:flex-start; text-align:left; margin:0; background:#ffffff; color:#1e293b; border-color:#d7dde6; }
   .uim-pop .btn:hover { background:#f1f5f9; color:#0f172a; border-color:#0e7490; }
@@ -75,6 +75,7 @@ function uimPop(id, btn) {
   if (!on) return;
   const r = btn.getBoundingClientRect(), ts = uimTs();
   p.classList.add('on');
+  if (typeof v101Place === 'function') { v101Place(p, r, 'below-right'); return; }
   const w = p.getBoundingClientRect().width;
   p.style.top = (r.bottom + 4) / ts + 'px';
   p.style.left = Math.max(4, Math.min(r.right - w, window.innerWidth - w - 6)) / ts + 'px';
@@ -130,7 +131,7 @@ function uimTop() {
 }
 
 /* ---- B 左側 Icon 欄 ---- */
-const UIM_TABS = { 'tab-data': ['匯入', '匯入資料'], 'tab-align': ['平面', '平面工具／曲線'], 'tab-tin': ['圖層', '圖層／等高線'], 'tab-dz': ['崩塌地', '崩塌地'], 'tab-dn': ['排水', '排水'], 'tab-hy': ['水力', '水力'] };
+const UIM_TABS = { 'tab-data': ['匯入', '匯入資料'], 'tab-align': ['平面', '平面工具／曲線'], 'tab-tin': ['圖層', '圖層／等高線'], 'tab-dz': ['崩塌地', '崩塌地'], 'tab-dn': ['排水', '排水'], 'tab-pv': ['路面', '路面／鋪面'], 'tab-hy': ['水力', '水力'] };
 function uimLabels() {
   document.querySelectorAll('.side-panel .panel-tab:not(.uim-eg)').forEach(t => {
     const L = UIM_TABS[t.dataset.tab];
@@ -296,7 +297,7 @@ function uimHeadBuild() {
   document.getElementById('uimHFold').style.setProperty('--ti', UIM_SVG('<path d="M4 9h16M4 15h16"/><path d="M9 3l3 3 3-3M9 21l3-3 3 3"/>'));
   document.getElementById('uimHCol').style.setProperty('--ti', UIM_SVG('<path d="M15 5l-7 7 7 7"/><path d="M20 4v16"/>'));
 }
-function uimCurTab() { return ['tab-data', 'tab-align', 'tab-tin', 'tab-earth', 'tab-dz', 'tab-dn', 'tab-hy'].find(id => { const e = document.getElementById(id); return e && e.style.display !== 'none'; }); }
+function uimCurTab() { return ['tab-data', 'tab-align', 'tab-tin', 'tab-earth', 'tab-dz', 'tab-dn', 'tab-pv', 'tab-hy'].find(id => { const e = document.getElementById(id); return e && e.style.display !== 'none'; }); }
 function uimFoldCards(tab) { return tab ? [...tab.children].filter(c => c.classList.contains('sec-card') && c.classList.contains('acc') && c.style.display !== 'none') : []; }
 function uimFoldAll(fold) {
   const id = uimCurTab(); if (!id) return;

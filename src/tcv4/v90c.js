@@ -17,7 +17,7 @@ function v90PvNorm(o) {
 }
 function v90ExNorm(o) {
   o = o || {}; const kind = V90P.exK[o.kind] ? o.kind : 'ditch', K = V90P.exK[kind];
-  return { id: o.id || ('ex' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36)), kind, name: String(o.name || K.name), s0: v90n(o.s0, 0), s1: v90n(o.s1, 0), side: o.side === 'L' ? 'L' : (o.side === 'C' && (kind === 'road' || kind === 'dam') ? 'C' : 'R'), d: v90n(o.d, 3), w: Math.max(0.05, v90n(o.w, K.w)), h: Math.max(0.05, v90n(o.h, K.h)), wL: Math.max(0, v90n(o.wL, K.w / 2)), wR: Math.max(0, v90n(o.wR, K.w / 2)), ...(Array.isArray(o.pr) && o.pr.length ? { pr: o.pr.map(r => r.map(Number)).filter(r => r.every(Number.isFinite)) } : {}), ...(o.src ? { src: String(o.src) } : {}) };
+  return { id: o.id || ('ex' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36)), kind, name: String(o.name || K.name), s0: v90n(o.s0, 0), s1: v90n(o.s1, 0), side: o.side === 'L' ? 'L' : (o.side === 'C' && (kind === 'road' || kind === 'dam') ? 'C' : 'R'), d: v90n(o.d, 3), w: Math.max(0.05, v90n(o.w, K.w)), h: Math.max(0.05, v90n(o.h, K.h)), wL: Math.max(0, v90n(o.wL, K.w / 2)), wR: Math.max(0, v90n(o.wR, K.w / 2)), ...(Array.isArray(o.pr) && o.pr.length ? { pr: o.pr.map(r => r.map(Number)).filter(r => r.every(Number.isFinite)) } : {}), ...(o.src ? { src: String(o.src) } : {}), ...(Array.isArray(o.ol) && o.ol.length ? { ol: o.ol.map(L => (L || []).map(r => [+r[0], +r[1]]).filter(r => r.every(Number.isFinite))).filter(L => L.length >= 2) } : {}) };
 }
 function v90ExOff(q, s) {   // v9.9 橫斷面偏距 [o0,o1]（左負右正）；中＝[−左寬, ＋右寬]
   // v10.0：平面指認的既有物帶逐樁偏距 q.pr＝[[樁號, o0, o1], …]（線彎曲、距中心不固定也畫得準）
@@ -66,7 +66,7 @@ function v90CrossItems(sec) {
   v90PvAt(sec).forEach(({ p, i }) => { const g = v90PvPoly(sec, p); if (!g) return; const C = V90P.cls[p.cls];
     const ends = [Math.abs(sec.sta - p.s0) < 0.03 || Math.abs(sec.sta - p.s1) < 0.03 ? (Math.abs(sec.sta - v90Lo(p)) < 0.03 ? '鋪面起點' : '鋪面迄點') : ''];
     out.push({ kind: 'pave', n: i + 1, p, C, g, hatch: v90Hatch(g.poly, C.sp, C.ang), lab: `#${i + 1} ${C.name} t=${+p.t.toFixed(1)}cm`, dim: `左 ${+p.wL.toFixed(2)} ｜ 右 ${+p.wR.toFixed(2)} m`, note: ends[0] }); });
-  v90ExAt(sec).forEach(q => { const g = v90ExPoly(sec, q); if (g) out.push({ kind: 'exo', q, g, hatch: v90Hatch(g.poly, 0.18, 45), lab: '既有' + q.name }); });
+  v90ExAt(sec).forEach(q => { const g = v90ExPoly(sec, q); if (g) out.push({ kind: 'exo', q, g, hatch: v90Hatch(g.poly, 0.18, 45), lab: (/^既有/.test(q.name) ? '' : '既有') + q.name }); });
   return out;
 }
 {

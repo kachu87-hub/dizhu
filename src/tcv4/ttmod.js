@@ -35,7 +35,7 @@ function ttWorks(curOnly) {   // 全部工作項目（含各自數量列）；cu
   each(i => {
     const cl = typeof clName === 'function' ? clName(i) : '', multi = (state.cls || []).length > 1, tag = multi ? `（${cl}）` : '';
     (state.structs || []).forEach(s => { if (!s._q) return; const lbl = s.type === 'sill' && s.sty && typeof SLT !== 'undefined' && SLT[s.sty] ? SLT[s.sty].label : stTypeLabel(s.type);
-      const cat = s.type === 'sill' ? (s.sty === 'cdam' ? '曲型副壩' : s.sty === 'bcul' ? '場鑄箱涵' : '固床工') : stTypeLabel(s.type);
+      const cat = s.type === 'sill' ? (typeof v101Cat === 'function' ? v101Cat(s) : (s.sty === 'cdam' ? '曲型副壩' : s.sty === 'bcul' ? '場鑄箱涵' : '固床工')) : stTypeLabel(s.type);
       add({ cat, name: s.name + tag, sub: lbl, a: s.sta, b: null, L: null, rows: s._q.rows || [] });
       (typeof stAccList === 'function' ? stAccList(s) : []).forEach(k => { const Q = (s._accQ || {})[k]; if (!Q) return; add({ cat: '防砂壩附屬（護坦／側牆／尾檻）', name: stAccName(s, k) + tag, sub: stAccLabel(s, k) + '（附屬於 ' + s.name + '）', a: s.sta + s.dir * (Q.u0 || 0), b: null, L: null, rows: Q.rows || [] }); });
     });

@@ -388,7 +388,7 @@ function stSyncChildren() {   // 副壩／固床工改為單獨放置：舊檔�
     if (st.par) { const par = L.find(q => q.id === st.par); if (!par) return; const want = st.type === 'sub' ? par.a.sub.on : (par.a.sill.on && st.ci < Math.round(par.a.sill.n)); if (!want) return; }
     keep.push(st);
   });
-  L.filter(st => !st.par && st.type !== 'sill').forEach(par => {
+  L.filter(st => !st.par && (st.type !== 'sill' || (typeof stCls === 'function' && stCls(st) === 'dam'))).forEach(par => {
     const need = []; if (par.a.sub.on) need.push(['sub', 0]); if (par.a.sill.on) for (let i = 0; i < Math.round(par.a.sill.n); i++) need.push(['sill', i]);
     need.forEach(([t, i]) => { if (keep.some(q => q.par === par.id && q.type === t && (q.ci || 0) === i)) return; const d = stPreset(t, par); keep.push(stNorm({ type: t, par: par.id, ci: i, name: `${par.name}-${t === 'sub' ? '副壩' : '固床工' + (Math.round(par.a.sill.n) > 1 ? i + 1 : '')}`, sta: par.sta, dir: par.dir, p: d.p, w: d.w, a: d.a, link: false, dz: 0 })); });
   });
@@ -541,7 +541,7 @@ function stTextW(s, h) { let w = 0; for (const ch of String(s)) w += /[\u2E80-\u
 function stViewTxt(st) { return st.dir > 0 ? '面向下游：左岸在左' : '面向上游：左岸在右'; }   // 橫斷面依里程方向觀看
 function stOffLab(x) { return Math.abs(x) < 0.005 ? '中' : (x < 0 ? '左' : '右') + stf(Math.abs(x)); }
 function stAbbr(st) {
-  const k = { dam: '防', sub: '副', sill: '固' }[st.type || 'dam'] || '構', m = String(st.name || '').match(/(\d+)\s*$/);
+  const k = (typeof v101Abbr === 'function' ? v101Abbr(st) : null) || { dam: '防', sub: '副', sill: '固' }[st.type || 'dam'] || '構', m = String(st.name || '').match(/(\d+)\s*$/);
   return k + (m ? m[1] : (state.structs.filter(q => (q.type || 'dam') === (st.type || 'dam')).indexOf(st) + 1));
 }
 function stCutLab(st, acc) {   // 切面標示：防1-0K+003（整數）／防1-0K+014.10（有小數取兩位）
@@ -1009,8 +1009,8 @@ function stRenderUI() {
         hd('qty', '② 數量計算') + `<div id="stQty"></div>`;
       h += stSecWrap(X);
     } else if (sel) {
-      const isSill = sel.type === 'sill', hasAcc = !sel.par && !isSill;
-      let X = (typeof catCurHTML === 'function' ? catCurHTML(sel) : '') + hd('elev', `① 高程　${escAttr(sel.name)}　<span style="color:var(--cad-amber);">${stTypeLabel(sel.type)}${sel.par ? '（附屬於 ' + escAttr((state.structs.find(q => q.id === sel.par) || {}).name || '') + '，高程與位置跟隨主壩）' : ''}</span>`) +
+      const isSill = sel.type === 'sill', hasAcc = !sel.par && (!isSill || (typeof stCls === 'function' && stCls(sel) === 'dam'));   // v10.1：梳子壩等防砂壩類開放護坦、側牆、尾檻
+      let X = (typeof catCurHTML === 'function' ? catCurHTML(sel) : '') + hd('elev', `① 高程　${escAttr(sel.name)}　<span style="color:var(--cad-amber);">${typeof v101TypeLabel === 'function' ? v101TypeLabel(sel) : stTypeLabel(sel.type)}${sel.par ? '（附屬於 ' + escAttr((state.structs.find(q => q.id === sel.par) || {}).name || '') + '，高程與位置跟隨主壩）' : ''}</span>`) +
         `<div style="display:flex;gap:10px;align-items:center;margin-top:4px;font-size:11px;">
           <label style="display:flex;gap:4px;align-items:center;" title="連動：落差 ΔZ＝水流向×h2，壩底高程依固定側(上游/下游)設計線推得；改壩底、拖曳、改落差即轉獨立"><input type="checkbox" ${sel.link ? 'checked' : ''} onchange="stSetFlag('link',this.checked)"> 連動設計線</label>
           <span style="color:var(--text-muted);font-size:10.5px;" id="stLinkTxt"></span></div>
@@ -1785,7 +1785,7 @@ function stDxfPlanDeco(D, bb) {
   {   // 圖例（兩欄：圖示／地物名稱），置於平面圖右下方
     const items = [
       ['l', 1, null, '中心線'], ['l', 5, null, '河寬邊線'], ['l', 30, null, 'IP 切線'], ['l', 2, null, '橫斷面樁號線'],
-      ['l', 2, null, '計曲線'], ['l', 4, null, '首曲線'], ['l', 7, null, '結構物（防砂壩／副壩／固床工）'], ['l', 7, 'DASHED', '結構物隱藏線'], ['a', 4, null, '水流方向']];
+      ['l', 2, null, '計曲線'], ['l', 4, null, '首曲線'], ['l', 7, null, '結構物（防砂壩／副壩／固床工）'], ['l', 7, 'DASHED', '結構物隱藏線'], ['a', 4, null, '水流方向']].concat(typeof v101LegDxf === 'function' ? v101LegDxf() : []);   // v10.1：共用圖例清單（依內容）
     const rh = th * 2.2, c1 = th * 8, c2 = th * 17, W = c1 + c2, H = rh * (items.length + 1), x0 = bb.x1 - W, y0 = bb.y0 - 40, Ly = 'PLAN_LEGEND';
     D.text(x0 + W / 2, y0 + th * 0.8, th * 1.5, '圖　　例', Ly, 7, { align: 'c' });
     D.poly([[x0, y0], [x0 + W, y0], [x0 + W, y0 - H], [x0, y0 - H]], Ly, 7, 0, true);

@@ -12,7 +12,7 @@
    ============================================================================ */
 const STZ = { arm: null, tip: null, last: null, kq: 0, kt: null, kst: null };
 function stzIsSlt(st) { return typeof sltOn === 'function' && sltOn(st); }
-function stzTopName(st) { return st.type === 'sill' ? '固床工頂' : '溢洪口底'; }
+function stzTopName(st) { const c = typeof stCls === 'function' ? stCls(st) : st.type; return c === 'sill' ? '固床工頂' : c === 'cul' ? '頂面' : c === 'pool' ? '池頂' : c === 'fish' ? '魚道頂' : (st.type === 'sill' ? '壩頂' : '溢洪口底'); }
 function stzHeightKind(st) {   // Shift＋拖 ◆頂 可改的高度：'h2' | 'layer' | null（移植型式）
   if (stzIsSlt(st)) return st.sty === 'g604' ? 'layer' : null;
   return 'h2';

@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1600,height:950}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
-await pg.goto('file:///home/claude/tcv4/DiZhu_v10.0.html');await pg.waitForTimeout(1200);
+await pg.goto('file:///home/claude/tcv4/DiZhu_v10.1.html');await pg.waitForTimeout(1200);
 const T=fs.readFileSync('/home/claude/u.tcproj','utf8');const load=async()=>{await pg.evaluate(t=>applyProject(JSON.parse(t),'u.tcproj'),T);await pg.waitForTimeout(2000);};
 const res=[];const rep=(n,ok,msg)=>{res.push(ok);console.log((ok?'OK   ':'FAIL ')+n+'　'+msg);};
 // 1 反向中心線：同一點設計高不變

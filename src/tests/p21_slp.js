@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 // v9.0 崩塌地坡面工項（slpmod）：多工項、三角網逐塊海龍公式、粗糙係數、工程內容修正
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1500,height:950}});pg.on('dialog',d=>d.accept());
 const errs=[];pg.on('pageerror',e=>errs.push(e.message));const fail=m=>errs.push('FAIL '+m);
-await pg.goto('file:///home/claude/tcv4/DiZhu_v10.0.html');await pg.waitForTimeout(1200);
+await pg.goto('file:///home/claude/tcv4/DiZhu_v10.1.html');await pg.waitForTimeout(1200);
 await pg.evaluate(()=>loadDemoTerrain());await pg.waitForTimeout(1500);
 // 新案件：預設有「整治區」A 區
 const r0=await pg.evaluate(()=>{dzAddCase();const c=dzCase();const g=getPointAndNormalAtStation(80);

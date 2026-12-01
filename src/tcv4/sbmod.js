@@ -48,7 +48,7 @@ function sbCalc(st) {
   const P = sbP(st), p = st.p, H = p.h2 + p.h3, He = p.h2, b = p.d1, m1 = Math.max(0, p.s2), m2 = Math.max(0, p.s3), L = b + (m1 + m2) * H;
   const gc = P.gc, gw = P.gw, gs = P.gsub, phi = sbD2R(P.phi), dl = sbD2R(P.dl), Kh = P.kh, Kv = 2 * Kh / 3, th = Math.atan(Kh / (1 - Kv)), eb = Math.atan(m2), CB = P.cbE, f = P.fE;
   const Hm = Math.min(H, P.hm ?? H / 2), S0a = sbAutoS0(st), S0 = P.s0 ?? S0a ?? 0, ta = 2 / 3 * S0 / 100, al = Math.atan(ta);
-  const up = P.up ?? (H >= 7), fss = P.fss ?? (H > 10 ? 1.15 : 1.1);
+  const up = P.up ?? (H >= 7), fss = P.fss ?? (H > 10 ? (P.fssB ?? 1.15) : (P.fssA ?? 1.1));
   const QdA = sbAutoQ(st), Qd = P.qd ?? (QdA > 0 ? QdA : null);
   const inp = { H, He, b, m1, m2, L, Kv, th: th * 180 / Math.PI, eb: eb * 180 / Math.PI, Hm, S0, S0a, al: al * 180 / Math.PI, up, fss, Qd, QdA, CB, f, P };
   // 洪水量相關：溢流水深 h（式3-26）、臨界水深 hc、跌水緣水深 hck、下游水躍、壩前（下游）壅水 df

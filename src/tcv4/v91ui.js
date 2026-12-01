@@ -32,7 +32,7 @@ function v91Prep(c) {   // 包在容器內的卡片：加上摺疊行為
   c.classList.add('v91f');
   const t = c.querySelector(':scope > .sec-title');
   t.title = t.title || '點擊展開／收合';
-  t.addEventListener('click', e => { if (e.target.closest('button, input, select, a, textarea, label')) return; c.classList.toggle('folded'); v91Record(c); });
+  t.addEventListener('click', e => { if (e.target.closest('button, input, select, a, textarea, label')) return; const open = c.classList.contains('folded'); if (open && !(e.shiftKey || e.ctrlKey || e.metaKey)) { const b = v91Body(c) || c.parentElement; v91Cards(b).filter(x => x !== c && x.classList.contains('v91f') && !x.classList.contains('folded')).forEach(x => { x.classList.add('folded'); v91Record(x); }); } c.classList.toggle('folded'); v91Record(c); });
 }
 function v91ApplyCard(c) {
   v91Prep(c);
@@ -45,9 +45,7 @@ function v91Record(c) {
   const k = c.dataset.v91k, v = c.classList.contains('folded') ? 0 : 1;
   if (V91.fold[k] !== v) { if (v) V91.fold[k] = 1; else delete V91.fold[k]; v91SaveFold(); }
 }
-// 不再限制一次只開一張（Ctrl／Shift 不必按）
-if (typeof clAccToggle === 'function') { const _t = clAccToggle; clAccToggle = function (tab, card) { return _t.call(this, tab, card, true); }; }
-if (typeof earthToggle === 'function') { const _t = earthToggle; earthToggle = function (card) { return _t.call(this, card, true); }; }
+// v10.1（72 號）：恢復手風琴——同一分頁點開一張就收起其他張；Shift／Ctrl＋點標題可多開（母版原設計）
 // 標題列的「全部展開／收合」也涵蓋排水、崩塌地、水力卡片
 if (typeof uimFoldAll === 'function') { const _f = uimFoldAll; uimFoldAll = function (fold) { const r = _f.apply(this, arguments); try { const id = uimCurTab(), tab = id && document.getElementById(id); if (tab) v91Cards(tab).filter(c => c.classList.contains('v91f')).forEach(c => c.classList.toggle('folded', fold)); } catch (e) { } return r; }; }
 // 縱坡規範檢查：多筆時只顯示一行
@@ -149,8 +147,7 @@ function v91Menu(keep) {
     const has = w.has(), on = has || V91.work.has(w.k);
     return `<label class="v91-mi${has ? ' dis' : ''}" title="${has ? '專案已有資料，一律顯示' : on ? '取消勾選＝收回選單（沒有資料才可收）' : '勾選＝顯示這個分頁'}"><input type="checkbox"${on ? ' checked' : ''}${has ? ' disabled' : ''} onchange="v91WSet('${w.k}',this.checked)"> ${w.name}${has ? '<span>有資料</span>' : ''}</label>`;
   }).join('') + `<div class="v91-mf">沒有資料的工項不佔分頁；檢核「前往」或從名冊加入時會自動出現。</div>`;
-  const top = Math.min(window.innerHeight - 280, Math.max(8, r.top - 40));
-  m.style.left = (r.right + 6) + 'px'; m.style.top = top + 'px';
+  v101Place(m, r, 'right');   // v10.1：座標扣 zoom、量實際高、碰底往上翻、太高就捲動
 }
 document.addEventListener('mousedown', e => { const m = document.getElementById('v91Menu'); if (m && !m.contains(e.target) && !e.target.closest('#v91Add')) m.remove(); }, true);
 setInterval(() => { try { if (V91.ready && v91Sig() !== V91.sig) uimRail(); } catch (e) { } }, 1000);
@@ -258,7 +255,7 @@ document.addEventListener('keydown', e => {
   .v91-add b { font-size:16px; line-height:1; }
   .v91-add:hover { border-color:#0e7490; color:#0e7490; background:#f1f5f9; }
   .v91-add.v91-none { opacity:.55; }
-  #v91Menu { position:fixed; z-index:9999; background:#fff; color:#1e293b; border:1px solid #cbd5e1; border-radius:8px; box-shadow:0 8px 24px rgba(15,23,42,.18); padding:6px 8px; min-width:180px; font-size:12px; zoom:var(--ts); }
+  #v91Menu { position:fixed; z-index:9999; background:#fff; color:#1e293b; border:1px solid #cbd5e1; border-radius:8px; box-shadow:0 8px 24px rgba(15,23,42,.18); padding:6px 8px; min-width:180px; font-size:12px; zoom:var(--ts); overflow:auto; }
   #v91Menu .v91-mh { font-weight:700; color:#0e7490; margin-bottom:4px; }
   #v91Menu .v91-mi { display:flex; align-items:center; gap:6px; padding:3px 2px; cursor:pointer; }
   #v91Menu .v91-mi.dis { color:#64748b; cursor:default; }

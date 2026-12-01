@@ -2,9 +2,9 @@
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1700,height:1100}});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>d.accept());
 const fail=m=>errs.push('FAIL '+m);const W=t=>pg.waitForTimeout(t);
-await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});await pg.goto('file:///home/claude/tcv4/DiZhu_v10.0.html');await W(1200);
+await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});await pg.goto('file:///home/claude/tcv4/DiZhu_v10.1.html');await W(1200);
 await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await W(3000);
-const dxf0=await pg.evaluate(()=>buildFullDXF().length);if(dxf0!==9551828)fail('DXF 長度 '+dxf0);
+const dxf0=await pg.evaluate(()=>buildFullDXF().length);if(dxf0!==9552523)fail('DXF 長度 '+dxf0);
 // B1 表格
 const t1=await pg.evaluate(()=>({rows:document.querySelectorAll('#xpStaTbl tbody tr').length,cs:JSON.stringify(state.customStations)}));if(t1.rows!==1)fail('加樁表列數 '+t1.rows);
 await pg.evaluate(()=>{state.dzSnap=false;setViewMode('2D');});

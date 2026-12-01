@@ -295,7 +295,7 @@ function slt606Sec(st, sec) {   // 6-06 斜坡範圍內的橫斷面
   const u = (sec.sta - st.sta) * st.dir, P = sltRun(st).P; if (u < -P.B_up / 2 - 1e-6) return null; return slt606At(P, u);
 }
 (function () {
-  const _g = stGeo; stGeo = function (st) { const g = _g(st); if (sltOn(st) && SLT_VIEW[st.sty] && g._sltK !== st.sty) { g._sltLines = g.lines; g.lines = {}; Object.keys(g._sltLines).forEach(k => { g.lines[k] = []; }); g._sltK = st.sty; } return g; };
+  const _g = stGeo; stGeo = function (st) { const g = _g(st); if (sltOn(st) && SLT_VIEW[st.sty] && g._sltK !== st.sty) { g._sltLines = g.lines; g.lines = {}; Object.keys(g._sltLines).forEach(k => { g.lines[k] = (typeof stCls === 'function' && stCls(st) === 'dam') ? (g._sltLines[k] || []).filter(l => l.g) : []; }); g._sltK = st.sty; } return g; };
   const _dp = stDrawPlan; stDrawPlan = function () { _dp(); if (state.viewMode !== '2D') return;
     state.structs.forEach((st, i) => { const V = sltViews(st); if (!V || !V.plan || !getPointAndNormalAtStation(st.sta)) return; const map = ([u, x]) => { const w = stWorld(st, u, x); if (!w) return [0, 0]; const s = worldToScreen2D(w[0], w[1]); return [s.x, s.y]; }; sltPaintPrims(V.plan, map, { lw: i === state.structSel ? 1.6 : 1.2 }); }); };
   const _pp = stDrawProfile; stDrawProfile = function (sx, sy, minSta, maxSta) { _pp(sx, sy, minSta, maxSta);

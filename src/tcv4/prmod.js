@@ -54,9 +54,10 @@ function prScan() {
   (state.structs || []).forEach((st, i) => {
     if (st.par) return;   // 跟隨主壩的副壩／固床工：參數由主壩決定
     const nm = st.name || `結構物${i + 1}`, go = { tab: 'tab-earth', card: 'stCard', sel: () => stSelect(i), sta: st.sta, view: '2D' };
-    const chk = (path, v) => { const r = prTest('st', path, v, st.type === 'sill' ? 'stSill' : null); if (r) out.push({ cat: '結構物', obj: nm, msg: prMsg('st', path, v, r), go }); };
-    Object.keys(st.p || {}).forEach(k => { if (st.type === 'sill' && k === 'h1') return; chk('p.' + k, st.p[k]); });
-    ['L', 'R'].forEach(sd => { const g = st.w && st.w[sd]; if (g && !g.auto) Object.keys(g).forEach(k => chk(`w.${sd}.${k}`, g[k])); });
+    const chk = (path, v) => { const r = prTest('st', path, v, (typeof stCls === 'function' ? stCls(st) : st.type) === 'sill' ? 'stSill' : null); if (r) out.push({ cat: '結構物', obj: nm, msg: prMsg('st', path, v, r), go }); };
+    const slt = typeof sltOn === 'function' && sltOn(st);   // v10.1：原圖型式的通用參數是外包斷面（由原圖算出），範圍由原圖自帶檢核
+    if (!slt) Object.keys(st.p || {}).forEach(k => { if (st.type === 'sill' && k === 'h1') return; chk('p.' + k, st.p[k]); });
+    if (!slt) ['L', 'R'].forEach(sd => { const g = st.w && st.w[sd]; if (g && !g.auto) Object.keys(g).forEach(k => chk(`w.${sd}.${k}`, g[k])); });
     Object.keys(st.a || {}).forEach(gk => { const g = st.a[gk]; if (!g || g.on === false) return; Object.keys(g).forEach(k => { if (g[k] !== null && typeof g[k] !== 'boolean') chk(`a.${gk}.${k}`, g[k]); }); });
   });
   (state.revs || []).forEach((rv, i) => {
@@ -89,7 +90,7 @@ function prMarkEl(el) {
   if (el.dataset.path && el.closest('#stBox, #stCard, .stlab')) { kind = 'st'; path = el.dataset.path; }
   else if (el.dataset.rv && !el.dataset.rvi) { kind = 'rv'; path = el.dataset.rv; }
   else { const m = /dnSet\('([^']+)'/.exec(el.getAttribute('onchange') || ''); if (m) { kind = 'dn'; path = m[1]; if (PR_CM[path] && v !== '') v = +v / 100; } }
-  let sub = null; if (kind === 'st') { try { const st = (state.structs || [])[state.structSel]; if (st && st.type === 'sill') sub = 'stSill'; } catch (e) { } }
+  let sub = null; if (kind === 'st') { try { const st = (state.structs || [])[state.structSel]; if (st && (typeof stCls === 'function' ? stCls(st) : st.type) === 'sill') sub = 'stSill'; if (st && typeof sltOn === 'function' && sltOn(st)) kind = null; } catch (e) { } }
   const r = kind ? prTest(kind, path, v, sub) : null;
   if (r) { el.classList.add('pr-out'); el.title = prMsg(kind, path, +v, r).replace(/^參數範圍：/, '⚠ '); el.dataset.prOut = '1'; }
   else if (el.dataset.prOut) { el.classList.remove('pr-out'); el.removeAttribute('title'); delete el.dataset.prOut; }

@@ -1,22 +1,23 @@
+// v10.1：鋪面區間移到「路面」分頁 #v101PvHost、既有物移到平面分頁 #v101ExHost
 // v9.9：鋪面區間欄位可點入輸入、既有路面「中」、結構物左右偏移按鈕、附掛工（試用）
 const {chromium}=require('playwright');const fs=require('fs');const OUT='/home/claude/prev/shots/';try{fs.mkdirSync(OUT,{recursive:true});}catch(e){}
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1600,height:950}});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>d.accept());
 pg.on('console',m=>{if(m.type()==='error')errs.push('console '+m.text().slice(0,200));});
 const fail=m=>errs.push('FAIL '+m);
-await pg.goto('file:///home/claude/tcv4/DiZhu_v10.0.html');await pg.waitForTimeout(1200);
+await pg.goto('file:///home/claude/tcv4/DiZhu_v10.1.html');await pg.waitForTimeout(1200);
 await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(2500);
 // 1. 鋪面：真的點進欄位打字
-await pg.evaluate(()=>{state.paves=[];v90PvAdd();V90P_OPEN.pv=true;v90PvUI(true);let e=document.getElementById('v90Pv');while(e){if(e.style)e.style.display='block';e=e.parentElement;}});
-const I=()=>pg.locator('#v90Pv input');
+await pg.evaluate(()=>{state.paves=[];v90PvAdd();V90P_OPEN.pv=true;v90PvUI(true);let e=document.getElementById('v101PvHost');while(e){if(e.style)e.style.display='block';e=e.parentElement;}});
+const I=()=>pg.locator('#v101PvHost input');
 await I().nth(0).click();await pg.waitForTimeout(150);
-if(!(await pg.evaluate(()=>document.getElementById('v90Pv').contains(document.activeElement))))fail('pave focus lost');
+if(!(await pg.evaluate(()=>document.getElementById('v101PvHost').contains(document.activeElement))))fail('pave focus lost');
 await pg.keyboard.press('Control+A');await pg.keyboard.type('0K+050');await pg.keyboard.press('Tab');await pg.waitForTimeout(200);
 await I().nth(3).click();await pg.keyboard.press('Control+A');await pg.keyboard.type('2.5');await pg.keyboard.press('Tab');await pg.waitForTimeout(200);
 const pv=await pg.evaluate(()=>state.paves[0]);if(Math.abs(Math.min(pv.s0,pv.s1)-50)>0.01||pv.wL!==2.5)fail('pave typed '+JSON.stringify(pv));
 // 2. 既有路面中
 const ex=await pg.evaluate(()=>{state.exo=[];v90ExAdd();const q=state.exo[0];v90ExSet(0,'kind',{value:'road'});v90ExSet(0,'side',{value:'C'});v90ExSet(0,'wL',{value:'2'});v90ExSet(0,'wR',{value:'3.5'});
  const sec=state.sections.find(s=>s.sta>=q.s0+1&&s.sta<=q.s1);const g=v90ExPoly(sec,q);const xs=g.poly.map(p=>p[0]);
- const ui=document.getElementById('v90Pv').innerHTML;V90X_SEL=0;v90PvUI(true);const ui2=document.getElementById('v90Pv').innerHTML;
+ const ui=['v90Pv','v101PvHost','v101ExHost'].map(id=>(document.getElementById(id)||{}).innerHTML||'').join('');V90X_SEL=0;v90PvUI(true);const ui2=['v90Pv','v101PvHost','v101ExHost'].map(id=>(document.getElementById(id)||{}).innerHTML||'').join('');
  const pl=v93ExPlan(q);const J=JSON.parse(JSON.stringify(collectProject()));
  v90ExSet(0,'kind',{value:'ditch'});const sd2=q.side;
  return {side:'C',mn:Math.min(...xs),mx:Math.max(...xs),opt:/value="C"/.test(ui2),pl:!!pl,sv:J.data.v90.exo[0].side,sd2};});

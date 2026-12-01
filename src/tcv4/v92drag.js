@@ -179,13 +179,14 @@ function v92Ctx(sec, kind) {
 /* 把手：每個參數取「位移最大的頂點」與位移方向（世界座標，每 1 單位參數） */
 const V92_JC = {};
 function v92Jac(C, sec) {
-  const P0 = C.polys(), F0 = v92Flat(P0), sig = C.kind + '|' + C.id + '|' + sec.sta.toFixed(2) + '|' + JSON.stringify(F0.length) + '|' + F0.map(p => p[0].toFixed(3) + ',' + p[1].toFixed(3)).join(';').length + '|' + C.params.map(q => q.val).join(',');
-  const hit = V92_JC[C.kind]; if (hit && hit.sig === sig) return hit.out;
+  const P0 = C.polys(), F0 = v92Flat(P0), sig = C.kind + '|' + C.id + '|' + sec.sta.toFixed(2) + '|' + JSON.stringify(F0.length) + '|' + F0.map(p => p[0].toFixed(3) + ',' + p[1].toFixed(3)).join(';') + '|' + (C.view || 'CROSS') + '|' + C.params.map(q => q.val).join(',');
+  const ck = C.kind + '|' + (C.view || 'CROSS'), hit = V92_JC[ck]; if (hit && hit.sig === sig) return hit.out;
   const out = [], used = [];
   C.params.forEach(q => {
     let cand = null; for (const sgn of [1, -1]) {
       const dd = sgn * Math.max(q.step, Math.abs(q.val) * 0.04); if (q.val + dd < q.min - 1e-9) continue;
-      let P1; try { P1 = q.polysAt(q.val + dd); } catch (e) { continue; } const F1 = v92Flat(P1 || []); if (F1.length !== F0.length) continue;
+      let P1; try { P1 = q.polysAt(q.val + dd); } catch (e) { continue; } const F1 = v92Flat(P1 || []);
+      if (F1.length !== F0.length) { const bb = typeof v101BBox === 'function' ? v101BBox(F0, F1, dd) : null; if (bb) { cand = [bb]; break; } continue; }   // v10.1：件數類（頂點數改變）→ 外框法
       const L = F0.map((p, i) => { const dx = (F1[i][0] - p[0]) / dd, dz = (F1[i][1] - p[1]) / dd; return { p, v: [dx, dz], m: Math.hypot(dx, dz) }; }), mx = Math.max(0, ...L.map(o => o.m));
       if (mx > 1e-6) { cand = L.filter(o => o.m >= mx * 0.98); break; }
     }
@@ -195,7 +196,7 @@ function v92Jac(C, sec) {
     cand.sort((a, b) => (far(b) > 0.05 ? 1 : 0) - (far(a) > 0.05 ? 1 : 0) || ext(b) - ext(a));
     const best = cand[0]; used.push(best.p); out.push({ q, p: best.p, v: best.v });
   });
-  V92_JC[C.kind] = { sig, out }; return out;
+  V92_JC[ck] = { sig, out }; return out;
 }
 
 /* ---------------- 5. 圖面繪製：把手、拖曳預覽、改前外形 ---------------- */
@@ -222,22 +223,30 @@ function v92Hook(kind, sec, sx, sy, isLarge) {
       const dv = D.val - D.q.val; v92Tag(hp[0] + 12, hp[1] - 10, `${D.q.nm} = ${v92Fmt(D.val, D.q.u, D.q.step)}（${dv >= 0 ? '+' : ''}${v92Fmt(dv, '', D.q.step)}）`, col);
     }
     if (V92.kind !== kind || D) return;
-    const C = v92Ctx(sec, kind); if (!C) return;
-    const F = v92Flat(C.polys()); if (!F.length) return;
-    const bw = Math.max(...F.map(p => X(p[0]))) - Math.min(...F.map(p => X(p[0]))), bh = Math.max(...F.map(p => Y(p[1]))) - Math.min(...F.map(p => Y(p[1])));
-    if (Math.max(bw, bh) < 45) return;   // 太小：等自動放大或自行放大
-    const J = v92Jac(C, sec), placed = [], foc = V92.focusK;
-    J.forEach((j, n) => {
-      let x = X(j.p[0]), y = Y(j.p[1]); const vx = j.v[0] * dsx, vy = j.v[1] * dsy, vm = Math.hypot(vx, vy) || 1, ux = vx / vm, uy = vy / vm;
-      let t = 0; while (placed.some(p => Math.hypot(p[0] - x, p[1] - y) < 9) && t < 6) { x += ux * 9; y += uy * 9; t++; }
-      placed.push([x, y]);
-      const hov = V92.hov && V92.hov.kind === kind && V92.hov.q.k === j.q.k, on = hov || foc === j.q.k;
-      ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - ux * 9, y - uy * 9); ctx.lineTo(x + ux * 9, y + uy * 9); ctx.stroke();
-      ctx.fillStyle = on ? col : '#0b1018'; ctx.fillRect(x - (on ? 4.5 : 3.5), y - (on ? 4.5 : 3.5), on ? 9 : 7, on ? 9 : 7); ctx.strokeRect(x - (on ? 4.5 : 3.5), y - (on ? 4.5 : 3.5), on ? 9 : 7, on ? 9 : 7);
-      V92.H.push({ view: 'CROSS', kind, x, y, j, q: j.q, dsx, dsy, sk });
-      if (hov && foc !== j.q.k) v92Tag(x + 10, y - 8, `${j.q.nm} = ${v92Fmt(j.q.val, j.q.u, j.q.step)}　拖曳改尺寸／點一下輸入`, col);
-    });
+    const C = v92Ctx(sec, kind); if (!C) return; C.sta = sec.sta;
+    v92Draw(C, kind, X, Y, dsx, dsy, 'CROSS', sk, () => v92Ctx(state.sections[state.selectedStaIdx], kind), 1);
   } catch (e) { console.warn('v92 hook', e); } finally { ctx.restore(); }
+}
+function v92Draw(C, kind, X, Y, dsx, dsy, view, sk, mk, sc) {
+  if (typeof V101H !== 'undefined' && !V101H.on) return;
+  const F = v92Flat(C.polys()); if (!F.length) return; sc = sc || 1;
+  const xs = F.map(p => X(p[0])), ys = F.map(p => Y(p[1])), bx0 = Math.min(...xs), bx1 = Math.max(...xs), by0 = Math.min(...ys), by1 = Math.max(...ys);
+  if (Math.max(bx1 - bx0, by1 - by0) < 45 * sc) return;   // 太小：等自動放大或自行放大
+  const J = v92Jac(C, { sta: C.sta !== undefined ? C.sta : 0 }), placed = [], foc = V92.focusK, col = V92_COL[kind] || '#ffb020';
+  const m = V92.mouse, b = m ? camInv(m.x, m.y) : null, pad = 40 * sc, near = !!(b && b.x > bx0 - pad && b.x < bx1 + pad && b.y > by0 - pad && b.y < by1 + pad);
+  const full = near || !!foc || !!(V92.hov && V92.hov.kind === kind);
+  V92.bbx = { view, x0: bx0 - pad, x1: bx1 + pad, y0: by0 - pad, y1: by1 + pad, near };
+  J.forEach(j => {
+    let x = X(j.p[0]), y = Y(j.p[1]); const vx = j.v[0] * dsx, vy = j.v[1] * dsy, vm = Math.hypot(vx, vy) || 1, ux = vx / vm, uy = vy / vm, g = 9 * sc;
+    let tt = 0; while (placed.some(p => Math.hypot(p[0] - x, p[1] - y) < g) && tt < 6) { x += ux * g; y += uy * g; tt++; }
+    placed.push([x, y]);
+    const hov = V92.hov && V92.hov.kind === kind && V92.hov.q.k === j.q.k, on = hov || foc === j.q.k;
+    ctx.save(); ctx.globalAlpha = full || on ? 1 : 0.32; ctx.strokeStyle = col; ctx.lineWidth = 1 * sc;
+    if (full || on) { ctx.beginPath(); ctx.moveTo(x - ux * g, y - uy * g); ctx.lineTo(x + ux * g, y + uy * g); ctx.stroke(); }
+    const r = (on ? 4.5 : full ? 3.5 : 2.5) * sc; ctx.fillStyle = on ? col : '#0b1018'; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); ctx.strokeRect(x - r, y - r, 2 * r, 2 * r); ctx.restore();
+    V92.H.push({ view, kind, x, y, j, q: j.q, dsx, dsy, sk, mk, sc });
+    if (hov && foc !== j.q.k) { ctx.save(); if (sc !== 1) { ctx.translate(x, y); ctx.scale(sc, sc); ctx.translate(-x, -y); } v92Tag(x + 10, y - 8, `${j.q.nm} = ${v92Fmt(j.q.val, j.q.u, j.q.step)}　拖曳改尺寸／點一下輸入`, col); ctx.restore(); }
+  });
 }
 { const _r = rvDrawCross; rvDrawCross = function (sec, sx, sy, isLarge) { const r = _r.apply(this, arguments); v92Hook('rv', sec, sx, sy, isLarge); return r; }; }
 { const _d = dnDrawCross; dnDrawCross = function (sec, sx, sy, isLarge) { const r = _d.apply(this, arguments); v92Hook('dn', sec, sx, sy, isLarge); return r; }; }
@@ -245,22 +254,22 @@ function v92Hook(kind, sec, sx, sy, isLarge) {
 
 /* ---------------- 6. 滑鼠：拖曳把手、點一下輸入數字、Esc 取消 ---------------- */
 function v92Hit(e) {
-  if (state.viewMode !== 'CROSS' || state.crossDisplayMode !== 'SINGLE' || !V92.H.length) return null;
-  const r = cadCanvas.getBoundingClientRect(), b = camInv(e.clientX - r.left, e.clientY - r.top), c = state.cams.CROSS, tol = V92.lastVec ? 7 : 7 / Math.max(c.k, 1e-6);
-  let best = null, bd = tol; V92.H.forEach(h => { const d = Math.hypot(b.x - h.x, b.y - h.y); if (d < bd) { bd = d; best = h; } });
+  const vm = state.viewMode; if (!V92.H.length || !((vm === 'CROSS' && state.crossDisplayMode === 'SINGLE') || vm === 'PROFILE')) return null;
+  const r = cadCanvas.getBoundingClientRect(), b = camInv(e.clientX - r.left, e.clientY - r.top), c = state.cams[vm], tol = (vm === 'CROSS' && V92.lastVec) ? 7 : 7 / Math.max(c.k, 1e-6);
+  let best = null, bd = tol; V92.H.forEach(h => { if (h.view !== vm) return; const d = Math.hypot(b.x - h.x, b.y - h.y); if (d < bd) { bd = d; best = h; } });
   return best ? { h: best, b } : null;
 }
 function v92Clamp(q, v) { v = Math.round(v / q.step) * q.step; v = Math.max(q.min, Math.min(q.max, v)); return +v.toFixed(q.step >= 1 ? 0 : 2); }
 function v92Commit(kind, q, v, oldPolys) {
   if (!Number.isFinite(v)) return; v = v92Clamp(q, v); if (Math.abs(v - q.val) < 1e-9) { requestRedraw(); return; }
-  const sec = state.sections[state.selectedStaIdx], sk = sec ? sec.sta.toFixed(2) : '';
+  const sec = state.sections[state.selectedStaIdx], sk = state.viewMode === 'PROFILE' ? 'PROF' : (sec ? sec.sta.toFixed(2) : '');
   V92.ghost = { kind, sk, polys: oldPolys, lab: `${q.nm}：${v92Fmt(q.val, q.u, q.step)} → ${v92Fmt(v, q.u, q.step)}`, t: Date.now() };
   clearTimeout(V92._gt); V92._gt = setTimeout(requestRedraw, 12100);
   q.commit(v);
   setTimeout(() => { v92Fit(kind, true); updateStatus(`✥ ${q.nm}：${v92Fmt(q.val, q.u, q.step)} → ${v92Fmt(v, q.u, q.step)}（整段共用；Ctrl＋Z 復原）`); }, 30);
 }
 function v92Edit(h, cx, cy, first) {   // 點一下把手：就地輸入數字
-  v92EditClose(); const C = v92Ctx(state.sections[state.selectedStaIdx], h.kind); if (!C) return; const q = C.params.find(p => p.k === h.q.k); if (!q) return; const P0 = C.polys();
+  v92EditClose(); const C = h.mk ? h.mk() : v92Ctx(state.sections[state.selectedStaIdx], h.kind); if (!C) return; const q = C.params.find(p => p.k === h.q.k); if (!q) return; const P0 = C.polys();
   const box = document.createElement('div'); box.id = 'v92Edit';
   box.style.cssText = `position:fixed;left:${cx + 12}px;top:${cy - 14}px;z-index:9500;background:#0b1018;border:1px solid ${V92_COL[h.kind]};border-radius:4px;padding:3px 6px;color:#e2e8f0;font:12px "Noto Sans TC";display:flex;gap:4px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.5)`;
   box.innerHTML = `<span>${q.nm}</span><input type="number" step="${q.step}" style="width:76px;font:12px 'JetBrains Mono';background:#111827;color:#fff;border:1px solid #334155;border-radius:3px;padding:1px 3px" value="${first !== undefined ? '' : (+q.val).toFixed(q.step >= 1 ? 0 : 2)}"><span>${q.u || ''}</span><span style="color:#8b9bb4">Enter 套用・Esc 取消</span>`;
@@ -275,7 +284,7 @@ window.addEventListener('mousedown', e => {
   if ((typeof ST_DRAG !== 'undefined' && ST_DRAG) || (typeof RV_XD !== 'undefined' && RV_XD)) return;
   const r = v92Hit(e); if (!r) return;
   e.preventDefault(); e.stopImmediatePropagation(); v92EditClose();
-  const C = v92Ctx(state.sections[state.selectedStaIdx], r.h.kind), q = C && C.params.find(p => p.k === r.h.q.k); if (!q) return;
+  const C = r.h.mk ? r.h.mk() : v92Ctx(state.sections[state.selectedStaIdx], r.h.kind), q = C && C.params.find(p => p.k === r.h.q.k); if (!q) return;
   V92.drag = { kind: r.h.kind, h: r.h, j: r.h.j, q, val: q.val, b0: r.b, cx: e.clientX, cy: e.clientY, moved: false, P0: C.polys(), field: q.field() };
   V92.kind = r.h.kind; V92.focusK = q.k;
 }, true);
@@ -288,6 +297,7 @@ window.addEventListener('mousemove', e => {
     const nv = v92Clamp(D.q, D.q.val + dv); if (nv !== D.val) { D.val = nv; if (D.field) { D.field.value = nv; D.field.classList.add('v92-live'); } updateStatus(`✥ 拖曳 ${D.q.nm}：${v92Fmt(D.q.val, D.q.u, D.q.step)} → ${v92Fmt(nv, D.q.u, D.q.step)}（放開套用；Esc 取消；拖曳中可直接打數字）`); requestRedraw(); }
     return;
   }
+  if (e.target === cadCanvas) { const rc = cadCanvas.getBoundingClientRect(), nm = { x: e.clientX - rc.left, y: e.clientY - rc.top }; V92.mouse = nm; const B = V92.bbx; if (B && B.view === state.viewMode) { const q = camInv(nm.x, nm.y), nr = q.x > B.x0 && q.x < B.x1 && q.y > B.y0 && q.y < B.y1; if (nr !== B.near) { B.near = nr; clearTimeout(V92._mt); V92._mt = setTimeout(requestRedraw, 30); } } }
   if (e.target !== cadCanvas || state.panDrag) return;
   const r = v92Hit(e), h = r ? r.h : null, was = V92.hov;
   if ((h && (!was || was.q.k !== h.q.k || was.kind !== h.kind)) || (!h && was)) {

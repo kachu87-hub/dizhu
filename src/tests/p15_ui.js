@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const errs=[];const fail=m=>errs.push('FAIL '+m);
 for(const [W,H] of [[1920,1080],[1366,768],[1100,700]]){
 const pg=await b.newPage({viewport:{width:W,height:H}});pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());
-await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});await pg.goto('file:///home/claude/tcv4/DiZhu_v10.0.html');await pg.waitForTimeout(1200);
+await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});await pg.goto('file:///home/claude/tcv4/DiZhu_v10.1.html');await pg.waitForTimeout(1200);
 await pg.evaluate(()=>{try{localStorage.removeItem('tc_v83_dr')}catch(e){}});
 await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(2500);
 // U1
@@ -45,6 +45,6 @@ await pg.evaluate(()=>v83DrClose());await pg.waitForTimeout(500);const h3=await 
 // 記住狀態
 await pg.evaluate(()=>v83DrOpen('ip'));const ls=await pg.evaluate(()=>JSON.parse(localStorage.getItem('tc_v83_dr')));if(!ls.open||ls.pg!=='ip')fail('記住 '+JSON.stringify(ls));
 await pg.evaluate(()=>v83DrClose());
-if(W===1366){await pg.screenshot({path:'/home/claude/work/p15_ui.png'});const L=await pg.evaluate(()=>buildFullDXF().length);if(L!==9551828)fail('DXF '+L);}
+if(W===1366){await pg.screenshot({path:'/home/claude/work/p15_ui.png'});const L=await pg.evaluate(()=>buildFullDXF().length);if(L!==9552523)fail('DXF '+L);}
 await pg.close();}
 console.log(errs.length?errs.join('\n'):'noerr');await b.close();})();

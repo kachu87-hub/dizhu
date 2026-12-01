@@ -4,7 +4,7 @@ const {chromium}=require('playwright');const fs=require('fs');
 pg.on('console',m=>{if(m.type()==='error')errs.push('console '+m.text().slice(0,200));});
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));localStorage.removeItem('dz_cat_cfg2');}catch(e){}});
 const fail=m=>errs.push('FAIL '+m);
-await pg.goto('file:///home/claude/tcv4/DiZhu_v10.0.html');await pg.waitForTimeout(1200);
+await pg.goto('file:///home/claude/tcv4/DiZhu_v10.1.html');await pg.waitForTimeout(1200);
 await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(2500);
 // 1. stf：新增後 fit，基準高不抓到基礎底、趾寬跟著縮、跌水在下游趾
 let r=await pg.evaluate(()=>{const a=state.alignment.startSta;state.structs=[];stAdd(a+220,'sill');state.structSel=0;sltSetType('stf');rebuildAlignmentAndSections();
@@ -18,7 +18,7 @@ if(r.label!=='階梯式固床工（分段寬度與階數）')fail('stf label '+r
 r=await pg.evaluate(()=>{const A=catItems().filter(x=>!x.pend),by={};A.forEach(x=>by[x.g]=(by[x.g]||0)+1);const f=id=>(A.find(x=>x.id===id)||{}).g;
  const o={n:A.length,pend:catItems().filter(x=>x.pend).length,bcul:f('dn:bcul')||f('st:bcul'),still:A.filter(x=>/靜水池/.test(x.name)).map(x=>x.g),nj:A.filter(x=>/紐澤西/.test(x.name)).map(x=>x.g),pile:f('att:pile'),rip:f('att:rip'),gab:f('att:gab'),rwg:f('rv:rwg'),rwsg:f('rv:rwsg'),n1:(A.find(x=>x.id==='sl:n1')||{}).name};
  v100CatSet('sl:gen','name','我的固床工');v100CatSet('sl:gen','hide',true);const B=catItems();o.ren=B.find(x=>x.id==='sl:gen').name;o.hid=B.find(x=>x.id==='sl:gen')._hid;v100CatReset&&v100CatReset(true);o.back=catItems().find(x=>x.id==='sl:gen').name;return o;});
-if(r.n!==74)fail('cat n '+r.n);if(r.pend)fail('pend '+r.pend);
+if(r.n!==75)fail('cat n '+r.n);if(r.pend)fail('pend '+r.pend);
 if(r.still.some(g=>g!=='17'))fail('still '+r.still);if(r.nj.some(g=>g!=='29'))fail('nj '+r.nj);
 if(r.pile!=='11'||r.rip!=='9'||r.gab!=='6')fail('att grp '+[r.pile,r.rip,r.gab]);if(r.rwg!=='11'||r.rwsg!=='11')fail('rw grp '+[r.rwg,r.rwsg]);
 if(r.n1!=='固床工（溢流口型）')fail('n1 '+r.n1);if(r.ren!=='我的固床工'||!r.hid)fail('cat custom '+JSON.stringify(r));

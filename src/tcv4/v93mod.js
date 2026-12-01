@@ -70,7 +70,7 @@ function v93ExPlan(q) {   // 平面幾何（世界座標）：沿線兩條偏距
   const far = q.side === 'L' ? o0 : o1, lo = far + (q.side === 'L' ? -1 : 1) * 1.0;   // 標註放在外側 1 m
   return { L0, L1, near: q.side === 'L' ? L1 : L0, farL: q.side === 'L' ? L0 : L1, lab: [m[0] - m[2] * lo, m[1] - m[3] * lo], dir: [m2[0] - m1[0], m2[1] - m1[1]], a, b };
 }
-function v93ExTxt(q) { return `既有${q.name}` + (q.kind === 'culv' ? ` ø${(+q.w).toFixed(2)}` : '') + `（${q.side === 'L' ? '左' : q.side === 'C' ? '中' : '右'}）`; }
+function v93ExTxt(q) { return `${/^既有/.test(q.name) ? '' : '既有'}${q.name}` + (q.kind === 'culv' ? ` ø${(+q.w).toFixed(2)}` : '') + `（${q.side === 'L' ? '左' : q.side === 'C' ? '中' : '右'}）`; }
 function v93Ang(dx, dy) { let an = Math.atan2(dy, dx); if (an > Math.PI / 2) an -= Math.PI; if (an < -Math.PI / 2) an += Math.PI; return an; }
 const V93_EXCOL = '#94a3b8';
 if (typeof rvDrawPlan === 'function') {
