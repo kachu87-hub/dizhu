@@ -151,8 +151,9 @@ if (typeof dzOvDraw === 'function') {
       const w = screenToWorld2D(AXOV_LAST.x, AXOV_LAST.y), pl = v100XNear(w);
       if (!pl) { V101X.hov = null; V101X.hovKey = null; return; }
       if (V101X.hovKey !== pl) { V101X.hovKey = pl; V101X.hov = V100X.kind === 'road' ? [pl] : v101Group(pl); }
-      oc.save(); oc.strokeStyle = '#facc15'; oc.lineWidth = 3; oc.globalAlpha = 0.9;
-      V101X.hov.forEach(p => { oc.beginPath(); p.pts.forEach((v, k) => { const s = worldToScreen2D(v.x, v.y); k ? oc.lineTo(s.x, s.y) : oc.moveTo(s.x, s.y); }); oc.stroke(); });
+      oc.save(); oc.lineJoin = 'round'; oc.lineCap = 'round';   // v10.2：深色外框＋5 px 黃線，等高線密處也看得清楚
+      [['rgba(15,23,42,.9)', 8.5, 1], ['#facc15', 5, 1]].forEach(([c, w, a]) => { oc.strokeStyle = c; oc.lineWidth = w; oc.globalAlpha = a;
+        V101X.hov.forEach(p => { oc.beginPath(); p.pts.forEach((v, k) => { const s = worldToScreen2D(v.x, v.y); k ? oc.lineTo(s.x, s.y) : oc.moveTo(s.x, s.y); }); oc.stroke(); }); });
       const t = `圖層：${pl.layer || '0'}　${V101X.hov.length} 條相連`; oc.font = 'bold 12px "Noto Sans TC"'; const tw = oc.measureText(t).width;
       oc.fillStyle = 'rgba(15,23,42,.88)'; oc.fillRect(AXOV_LAST.x + 14, AXOV_LAST.y + 10, tw + 12, 20); oc.fillStyle = '#facc15'; oc.textBaseline = 'middle'; oc.fillText(t, AXOV_LAST.x + 20, AXOV_LAST.y + 20); oc.restore();
     } catch (e) { }
@@ -329,7 +330,7 @@ function v101SltParams(st, geoOf) {   // 原圖參數（cm）
     return { k: q.k, nm: String(q.nm || q.k).replace(/[（(].*$/, '').trim(), u: cnt ? '' : 'cm', step, val, min: Number.isFinite(+q.min) ? +q.min : 0, max: Number.isFinite(+q.max) && +q.max > 0 ? +q.max : 1e9,
       polysAt: v => geoOf(Object.assign({}, sp, { [q.k]: v })),
       commit: v => { sltSet(q.k, { value: String(v) }); },
-      field: () => [...document.querySelectorAll('#stBox input, .side-panel input')].find(e => (e.getAttribute('onchange') || '').indexOf(`sltSet('${q.k}'`) >= 0),
+      field: () => [...document.querySelectorAll('#stBox input, #pgBody input, .side-panel input')].find(e => (e.getAttribute('onchange') || '').indexOf(`sltSet('${q.k}'`) >= 0),
       hl: () => { } };
   }).filter(Boolean);
 }
@@ -425,10 +426,11 @@ Object.assign(V92_COL, { att: '#eab308', bio: '#4ade80', tfr: '#38bdf8' });
 // 「設定」選單與橫斷／縱斷浮動工具列：顯示拖曳把手開關（預設開）
 function v101HdUI() {
   const pop = document.getElementById('uimSetPop');
-  if (pop && !pop.querySelector('.v101-hdck')) { const d = document.createElement('div'); d.innerHTML = `<div class="uim-hd">圖面</div><label class="uim-row" style="gap:6px;cursor:pointer;padding:2px;"><input type="checkbox" class="v101-hdck"${V101H.on ? ' checked' : ''} onchange="v101HSet(this.checked)"> 顯示尺寸拖曳把手（縱、橫斷面）</label>`; pop.appendChild(d); }
-  ['crossFloatingBar', 'profFloatingBar', 'profileFloatingBar'].forEach(id => { const b = document.getElementById(id); if (b && !b.querySelector('.v101-hdck')) { const l = document.createElement('label'); l.title = '顯示／隱藏結構物尺寸拖曳把手（平常淡色，滑鼠靠近才完整顯示）'; l.style.cssText = 'display:inline-flex;gap:3px;align-items:center;font-size:11px;white-space:nowrap;cursor:pointer;'; l.innerHTML = `<input type="checkbox" class="v101-hdck"${V101H.on ? ' checked' : ''} onchange="v101HSet(this.checked)">把手`; b.appendChild(l); } });
+  if (pop && !pop.querySelector('.v101-hdck')) { const d = document.createElement('div'); d.innerHTML = `<div class="uim-hd">圖面</div><label class="uim-row" style="gap:6px;cursor:pointer;padding:2px;color:#0f172a;font-size:13px;"><input type="checkbox" class="v101-hdck"${V101H.on ? ' checked' : ''} onchange="v101HSet(this.checked)"> 顯示尺寸拖曳把手（縱、橫斷面）</label>`; pop.appendChild(d); }
+  ['crossFloatingBar', 'profFloatingBar', 'profileFloatingBar'].forEach(id => { const b = document.getElementById(id); if (b && !b.querySelector('.v101-hdck')) { const l = document.createElement('label'); l.title = '顯示／隱藏結構物尺寸拖曳把手（平常淡色，滑鼠靠近才完整顯示）'; l.style.cssText = 'display:inline-flex;gap:3px;align-items:center;font-size:11px;white-space:nowrap;cursor:pointer;'; l.innerHTML = `<input type="checkbox" class="v101-hdck"${V101H.on ? ' checked' : ''} onchange="v101HSet(this.checked)">把手`; l.style.cssText += 'padding:0 8px;color:#e2e8f0;'; const z = b.querySelector('#btnCrossSingleMode') || b.querySelector('#btnProfSingleMode'); if (z && z.nextSibling) b.insertBefore(l, z.nextSibling); else if (b.children[1]) b.insertBefore(l, b.children[1]); else b.appendChild(l); } });
 }
-window.addEventListener('load', () => setTimeout(() => { try { v101HdUI(); } catch (e) { } }, 120));
+window.addEventListener('load', () => { [120, 1200, 3000].forEach(t => setTimeout(() => { try { v101HdUI(); } catch (e) { } }, t)); });
+if (typeof uimPop === 'function') { const _up = uimPop; uimPop = function () { try { v101HdUI(); } catch (e) { } return _up.apply(this, arguments); }; }
 
 function v101FitProf(onlyIfSmall) {   // 縱斷面：放大到選取的結構物（太小看不到把手時）
   const st = state.structs[state.structSel], M = V101H.pm; if (state.viewMode !== 'PROFILE' || !st || !M) return false;

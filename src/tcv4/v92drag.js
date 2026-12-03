@@ -134,7 +134,7 @@ function v92Ctx(sec, kind) {
         return { k: q.k, nm: String(q.nm).replace(/[（(].*$/, '').trim(), u, step, val: +rv.p[q.k], min: q.k === 'N_layer' ? 1 : (['sdz', 'sgH', 'sgS'].includes(q.k) ? -1e9 : 0), max: q.k === 'N_layer' ? 6 : 1e9,
           polysAt: v => { const R2 = Object.assign({}, R, { [q.k]: +R[q.k] + (v - +rv.p[q.k]) }); try { if (T.sync) T.sync(R2); } catch (e) { } return geo(R2); },
           commit: v => rvSet({ dataset: { rv: 'p.' + q.k }, value: String(v) }),
-          field: () => document.querySelector(`#rvBox [data-rv="p.${q.k}"]:not([data-rvi])`),
+          field: () => document.querySelector(`#pgBody .rv-detail [data-rv="p.${q.k}"]:not([data-rvi])`) || document.querySelector(`#rvBox [data-rv="p.${q.k}"]:not([data-rvi])`),
           hl: on => { try { on ? tcHLSet(q.k) : tcHLClr(q.k); } catch (e) { } } };
       });
       return { kind, obj: rv, id: rv.id || state.rvSel, name: rvName(rv), polys: () => geo(R), params };

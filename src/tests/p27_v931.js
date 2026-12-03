@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1700,height:950}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());const fail=m=>errs.push('FAIL '+m);const W=t=>pg.waitForTimeout(t);
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
-await pg.goto('file:///home/claude/tcv4/DiZhu_v10.1.html');await W(1500);
+await pg.goto('file:///home/claude/tcv4/DiZhu_v10.2.html');await W(1500);
 await pg.evaluate(()=>{loadDemoTerrain()});await W(800);
 await pg.evaluate(()=>{rvAdd('L',0,167,'grav');V92.kind=null;});await W(1500);   // 模擬開專案後類別為空
 await pg.evaluate(()=>{selectStationIndex(3);setViewMode('CROSS');setCrossDisplayMode('SINGLE');});await W(1500);

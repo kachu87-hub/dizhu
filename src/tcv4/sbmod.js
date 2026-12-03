@@ -132,18 +132,19 @@ function sbHTML(st) {
     ${det}
     <div style="font-size:10px;color:var(--text-muted);margin-top:3px;">未計：止滑榫（key）、壩翼、護坦、被動土壓力（偏安全）；土石流區另需計流體與巨礫撞擊力（式3-71、3-78）。</div></div>`;
 }
+function sbIsDam(st) { return (st.type || 'dam') === 'dam' || (typeof sltOn === 'function' && sltOn(st) && typeof stCls === 'function' && stCls(st) === 'dam'); }   // v10.2：原圖型式防砂壩類（梳子壩、曲型副壩等）以外包斷面檢核
 function sbRender() {
   const box = document.getElementById('stBox'); if (!box || !box.parentNode) return;
   let el = document.getElementById('sbBox'); if (!el) { el = document.createElement('div'); el.id = 'sbBox'; const rb = document.getElementById('ruleBox'); box.parentNode.insertBefore(el, rb ? rb.nextSibling : box); }
   const st = state.structs && state.structs[state.structSel];
-  if (!st || state.stAccSel || (st.type || 'dam') !== 'dam' || !(st.p.h1 > 0)) { el.innerHTML = ''; return; }
+  if (!st || state.stAccSel || !sbIsDam(st) || !(st.p.h1 > 0)) { el.innerHTML = ''; return; }
   if (el.contains(document.activeElement) && ['INPUT', 'SELECT'].includes(document.activeElement.tagName)) return;
   const op = el.querySelector('details[open]') ? [...el.querySelectorAll('details')].map(d => d.open) : null;
   el.innerHTML = sbHTML(st);
   if (op) [...el.querySelectorAll('details')].forEach((d, i) => { d.open = !!op[i]; });
 }
 function sbSheet() {
-  const L = (state.structs || []).filter(st => (st.type || 'dam') === 'dam' && st.p.h1 > 0); if (!L.length) return null;
+  const L = (state.structs || []).filter(st => sbIsDam(st) && st.p.h1 > 0); if (!L.length) return null;
   const rows = [[{ v: '防砂壩安定檢核（叢書01 §3.9、第4章；單位寬 1 m）', s: 5 }], []], H = a => a.map(v => ({ v, s: 1 })), r = v => (Number.isFinite(v) ? Math.round(v * 1000) / 1000 : '');
   L.forEach(st => {
     const R = sbCalc(st), I = R.inp, P = I.P;

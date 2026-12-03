@@ -2,7 +2,7 @@ const {chromium}=require('playwright');const fs=require('fs');
 // v9.0 A：設計寬 0、樁號抽稀、圖例依內容、IP 表限制在畫面內、DXF 視圖、樁號反轉
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1366,height:768}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());const fail=m=>errs.push('FAIL '+m);
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
-await pg.goto('file:///home/claude/tcv4/DiZhu_v10.1.html');await pg.waitForTimeout(1500);
+await pg.goto('file:///home/claude/tcv4/DiZhu_v10.2.html');await pg.waitForTimeout(1500);
 await pg.evaluate(()=>document.getElementById('v88Demo').click());await pg.waitForTimeout(1500);
 // 設計寬 0
 const w0=await pg.evaluate(()=>{const e=document.getElementById('desWidth');e.value=0;e.onchange();return new Promise(r=>setTimeout(()=>r({W:state.sections[3].params.W,cw:document.getElementById('corridorWidth').value}),500))});

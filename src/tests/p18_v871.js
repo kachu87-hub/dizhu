@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1920,height:1100}});pg.on('dialog',d=>d.accept());
 const errs=[];pg.on('pageerror',e=>errs.push(e.message));const fail=m=>errs.push('FAIL '+m);
-await pg.goto('file:///home/claude/tcv4/DiZhu_v10.1.html');await pg.waitForTimeout(2500);
+await pg.goto('file:///home/claude/tcv4/DiZhu_v10.2.html');await pg.waitForTimeout(2500);
 await pg.evaluate(()=>{setViewMode('2D');setTool('DRAW_AXIS');});
 const bx=await pg.evaluate(()=>{const r=cadCanvas.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2};});
 await pg.mouse.click(bx.x-200,bx.y);await pg.waitForTimeout(300);await pg.mouse.click(bx.x,bx.y-100);await pg.waitForTimeout(300);

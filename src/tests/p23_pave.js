@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1500,height:1000}});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>d.accept());pg.on('console',m=>{if(m.type()==='error')errs.push('console '+m.text())});
 const fail=m=>errs.push('FAIL '+m);const W=t=>pg.waitForTimeout(t);
-await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});await pg.goto('file:///home/claude/tcv4/DiZhu_v10.1.html');await W(1200);
+await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});await pg.goto('file:///home/claude/tcv4/DiZhu_v10.2.html');await W(1200);
 await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await W(3000);
 const n0=await pg.evaluate(()=>state.sections.length);
 await pg.evaluate(()=>{state.paves=[v90PvNorm({s0:20,s1:104,cls:'RC',t:20,wL:2,wR:3}),v90PvNorm({s0:104,s1:170,cls:'GRAVEL',t:15,wL:1.5,wR:1.5})];state.exo=[v90ExNorm({kind:'wall',s0:40,s1:90,side:'L',d:4}),v90ExNorm({kind:'ditch',s0:40,s1:90,side:'R',d:3}),v90ExNorm({kind:'culv',s0:60,s1:60,side:'R',d:0})];rebuildAlignmentAndSections();v90PvUI(true);});await W(1500);

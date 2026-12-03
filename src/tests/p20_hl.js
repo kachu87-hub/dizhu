@@ -7,12 +7,14 @@ await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringi
   P.save=function(){if(this.canvas.id==='cadCanvas')__dep++;return S.apply(this,arguments)};
   P.restore=function(){if(this.canvas.id==='cadCanvas')__dep--;return R.apply(this,arguments)};
   P.fillText=function(t){if(this.canvas.id==='cadCanvas'&&/無實測處/.test(t))__txt.push(t);return F.apply(this,arguments)};});
-await pg.goto('file:///home/claude/tcv4/DiZhu_v10.1.html');await pg.waitForTimeout(1500);
+await pg.goto('file:///home/claude/tcv4/DiZhu_v10.2.html');await pg.waitForTimeout(1500);
 await pg.evaluate(()=>{loadDemoTerrain()});await pg.waitForTimeout(800);
 await pg.evaluate(()=>{rvAdd('L',0,167,'rcbox');});await pg.waitForTimeout(2500);
 await pg.evaluate(()=>{selectStationIndex(3);setViewMode('CROSS');setCrossDisplayMode('SINGLE');});await pg.waitForTimeout(1200);
 await pg.getByText('護岸',{exact:true}).first().click();await pg.waitForTimeout(600);
 await pg.getByText('護岸（左右岸各自設定）').first().click();await pg.waitForTimeout(600);
+// v10.2：護岸細部參數搬到專頁（77 號第九節）
+await pg.evaluate(()=>{const i=state.sections.findIndex((x,k)=>k===state.selectedStaIdx);pgOpen('rv',Math.max(0,state.rvSel),'CROSS');});await pg.waitForTimeout(900);
 const sel='[data-rv="p.W_box"]';
 await pg.evaluate(s=>{const e=document.querySelector(s);let d=e;while(d){if(d.tagName==='DETAILS')d.open=true;d=d.parentElement;}e.scrollIntoView({block:'center'});},sel);await pg.waitForTimeout(500);
 const st=()=>pg.evaluate(()=>{const m=ctx.getTransform(),c=state.cams.CROSS;return {dep:__dep,m:[m.a,m.b,m.c,m.d,m.e,m.f],k:c.k}});

@@ -3,7 +3,7 @@
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const errs=[];const ctx=await b.newContext({viewport:{width:1500,height:1000}});const pg=await ctx.newPage();
 pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>d.accept());pg.on('console',m=>{if(m.type()==='error')errs.push('console '+m.text())});
-const fail=m=>errs.push('FAIL '+m);const W=t=>pg.waitForTimeout(t);const URL='file:///home/claude/tcv4/DiZhu_v10.1.html';
+const fail=m=>errs.push('FAIL '+m);const W=t=>pg.waitForTimeout(t);const URL='file:///home/claude/tcv4/DiZhu_v10.2.html';
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});
 await pg.goto(URL);await W(1500);
 // ---- 空專案：六個工項分頁都不顯示，「＋ 工項」在

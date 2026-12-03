@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1500,height:1000}});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>d.accept());
 const fail=m=>errs.push('FAIL '+m);const W=t=>pg.waitForTimeout(t);
-await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});await pg.goto('file:///home/claude/tcv4/DiZhu_v10.1.html');await W(1200);
+await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});await pg.goto('file:///home/claude/tcv4/DiZhu_v10.2.html');await W(1200);
 await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await W(3000);
 if(!await pg.evaluate(()=>!!document.getElementById('v90GzBtn')))fail('沒有依地面按鈕');
 const r=await pg.evaluate(()=>{state.profile.drops=[];rebuildAlignmentAndSections();const n0=state.profile.vips.length;const ok=v90ProfileFromGround(0.3,0);const V=state.profile.vips;let md=0;state.sections.forEach(s=>{if(Number.isFinite(s.groundCenter)){md=Math.max(md,Math.abs(s.groundCenter-evalProfileLine(s.sta)));}});return{ok,n0,n:V.length,md,first:V[0].sta,last:V[V.length-1].sta,al:[state.alignment.startSta,state.alignment.endSta]}});

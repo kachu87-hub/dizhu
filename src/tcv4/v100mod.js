@@ -201,11 +201,11 @@ function v100StRanges(a, st) {
 }
 function v100AttAddSt(i) {   // 結構物面板「＋ 附掛工」：以這座為宿主
   const st = (state.structs || [])[i ?? state.structSel]; if (!st) return;
-  pushUndoSnapshot(); state.att = state.att || []; state.att.push(v99Norm({ host: 'st', hid: st.id, at: st.type === 'sub' ? 'wing' : 'wing', side: 'LR', kind: 'gab', L: 10 }));
+  pushUndoSnapshot(); state.att = state.att || []; state.att.push(v99Norm({ host: 'st', hid: st.id, at: 'wing', side: 'LR', kind: 'gab', L: 99 }));
   V99_SEL = state.att.length - 1; V99_OPEN = true; rebuildAlignmentAndSections();
   try { const w = V91W.find(x => x.k === 'rv'); if (w) { V91.work.add('rv'); v91RailApply(); v91WGo(w); } } catch (e) { }
   v99UI(true); setTimeout(() => { const b = document.getElementById('v99Att'); if (b) b.scrollIntoView({ block: 'center' }); }, 80);
-  updateStatus(`🧩 已在「${st.name}」新增附掛工（壩翼端、兩岸）；可在護岸分頁改掛點（壩翼端、側牆、副壩、上下游沿岸）與種類。`);
+  updateStatus(`🧩 已在「${st.name}」新增附掛工（疊在兩岸壩翼頂、預設整段翼頂）；可在護岸分頁改掛點（壩翼端、側牆、副壩、上下游沿岸）與種類。`);
 }
 function v100AttAddKind(kind) {   // 名冊選附掛工：有護岸掛第一段護岸；否則掛第一座結構物；都沒有掛中心線
   if (!state.alignment || !(state.alignment.segments || []).length) { updateStatus('請先繪製中心線。'); return; }

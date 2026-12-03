@@ -1,7 +1,7 @@
 // v8.0：梳子壩、固床工＋基樁（固床工型式）
 const {chromium}=require('playwright');const fs=require('fs');const OUT='/home/claude/prev/shots/';try{fs.mkdirSync(OUT,{recursive:true});}catch(e){}
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1700,height:1100}});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>d.accept());
-await pg.goto('file:///home/claude/tcv4/DiZhu_v10.1.html');await pg.waitForTimeout(1000);
+await pg.goto('file:///home/claude/tcv4/DiZhu_v10.2.html');await pg.waitForTimeout(1000);
 await pg.evaluate(()=>{loadDemoTerrain()});await pg.waitForTimeout(800);
 await pg.evaluate(()=>{stAdd(80,'sill');});await pg.waitForTimeout(1500);
 const fail=m=>errs.push('FAIL '+m);
@@ -27,8 +27,9 @@ const d=await pg.evaluate(()=>['comb','gsp'].map(k=>TCO_S[k].run({}).rows.map(r=
 console.log(JSON.stringify(d));
 const c0=d[0],g0=d[1];
 if(Math.abs(c0[0][1]-4984.77)>0.05)fail('comb conc '+c0[0][1]);
-if(g0[3][1]!==22)fail('gsp piles '+g0[3][1]);
+// v10.2：預設改依基礎寬自動排樁（34 支）；原圖 22 支清單中右端 1 支樁頭在基礎外被剔除（21 支）
+if(g0[3][1]!==34)fail('gsp piles '+g0[3][1]);{const nL=await pg.evaluate(()=>TCO_S.gsp.run({p_pmode:'LIST'}).P.piles.length);if(nL!==21)fail('gsp LIST piles '+nL);}
 // 存檔／讀檔保留型式與自訂清單
-const rt=await pg.evaluate(()=>{const st=state.structs[0];st.sp=Object.assign({},st.sp,{__pu:[0,500],__pd:[250]});sltSync(st);const a=stClean();stLoad(JSON.parse(JSON.stringify(a)));const s2=state.structs[0];return [s2.sty,sltRun(s2).P.piles.length];});
+const rt=await pg.evaluate(()=>{const st=state.structs[0];st.sp=Object.assign({},st.sp,{p_pmode:'LIST',__pu:[0,500],__pd:[250]});sltSync(st);const a=stClean();stLoad(JSON.parse(JSON.stringify(a)));const s2=state.structs[0];return [s2.sty,sltRun(s2).P.piles.length];});
 if(rt[0]!=='gsp'||rt[1]!==3)fail('roundtrip '+rt);
 console.log(errs.join('\n')||'noerr');await b.close();})();
