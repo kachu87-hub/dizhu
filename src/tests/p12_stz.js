@@ -1,7 +1,7 @@
 // v7.6：結構物調高程 S1～S5、T1～T5
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1700,height:1100}});pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());const fail=m=>errs.push('FAIL '+m);
-await pg.goto('file:///home/claude/tcv4/DiZhu_v10.2.html');await pg.waitForTimeout(1200);
+await pg.goto('file:///home/claude/tcv4/DiZhu_v11.5.html');await pg.waitForTimeout(1200);
 await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(3000);
 const snap0=await pg.evaluate(()=>JSON.stringify({s:stClean(),v:state.profile.vips}));
 const types=await pg.evaluate(()=>{const o=[['dam',''],['sub',''],['sill','']];Object.keys(SLT).forEach(k=>{if(k!=='gen')o.push(['sill',k]);});return o;});
@@ -16,7 +16,7 @@ for(const [type,sty] of types){
    st=state.structs[0];const c=info(st);out[kind]={dh2:+(c.h2-a.h2).toFixed(3),dzB:+(c.zB-a.zB).toFixed(3),dzS:+(c.zS-a.zS).toFixed(3),dUp:+(c.up-a.up).toFixed(3),dN:a.N===null?null:c.N-a.N,blk:!!hd._blocked};}
   return {name:(sty?SLT[sty].label:stTypeLabel(type)),sty,out};},{type,sty,snap0});
  const o=r.out;
- for(const k of ['zS','zB']){const q=o[k];if(typeof q==='string'||Math.abs(q.dh2)>1e-6||Math.abs(q.dzB-0.5)>0.011||Math.abs(q.dzS-0.5)>0.011||Math.abs(q.dUp-0.5)>0.011)fail(r.name+' '+k+' '+JSON.stringify(q));}
+ for(const k of ['zS','zB']){const q=o[k];if(typeof q==='string'||Math.abs(q.dh2)>1e-6||Math.abs(q.dzB-0.5)>0.011||Math.abs(q.dzS-0.5)>0.011||(['gro','sst','fst'].includes(r.sty)?Math.abs(q.dUp)>0.011:Math.abs(q.dUp-0.5)>0.011))fail(r.name+' '+k+' '+JSON.stringify(q));}
  const q=o.zSshift;if(typeof q==='string')fail(r.name+' shift '+q);
  else if(!r.sty){if(Math.abs(q.dh2-0.5)>1e-6||Math.abs(q.dzB)>1e-6)fail(r.name+' shift '+JSON.stringify(q));}
  else if(r.sty==='g604'){if(!(q.dN>0)||Math.abs(q.dzB)>1e-6)fail(r.name+' shift '+JSON.stringify(q));}

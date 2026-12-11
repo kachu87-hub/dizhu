@@ -1,9 +1,10 @@
+// v11.3（43 號）：排水＝真的有排水溝、水力＝有流量或結果才算有資料；u.tcproj 兩者皆無 → 預設只顯示 st,rv,grd
 // v10.0：排水分頁在有中心線時一律顯示（排水溝型式下拉要看得到），隱藏分頁改用崩塌地測
 // v9.1 左側面板精簡：卡片預設摺疊＋記住開合、清單一行摘要、工項分頁依內容顯示＋「＋ 工項」、搜尋框
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const errs=[];const ctx=await b.newContext({viewport:{width:1500,height:1000}});const pg=await ctx.newPage();
 pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>d.accept());pg.on('console',m=>{if(m.type()==='error')errs.push('console '+m.text())});
-const fail=m=>errs.push('FAIL '+m);const W=t=>pg.waitForTimeout(t);const URL='file:///home/claude/tcv4/DiZhu_v10.2.html';
+const fail=m=>errs.push('FAIL '+m);const W=t=>pg.waitForTimeout(t);const URL='file:///home/claude/tcv4/DiZhu_v11.5.html';
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});
 await pg.goto(URL);await W(1500);
 // ---- 空專案：六個工項分頁都不顯示，「＋ 工項」在
@@ -16,13 +17,13 @@ if(a1.n!==9||!a1.vis||a1.cur!=='tab-dn'||a1.vis2)fail('＋工項 '+JSON.stringif
 // ---- 載入參考專案
 await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await W(2500);
 const v1=await pg.evaluate(()=>{setViewMode('2D');return V91W.filter(w=>v91RailBtns(w).some(x=>x.offsetParent)).map(w=>w.k).join()});
-if(v1!=='st,rv,grd,dn,hy')fail('依內容顯示 '+v1);
+if(v1!=='st,rv,grd')fail('依內容顯示 '+v1);
 // 程式切到隱藏工項（檢核前往等）→ 自動出現
 const r1=await pg.evaluate(()=>{switchSideTab('tab-dz',document.querySelector('.panel-tab[data-tab="tab-dz"]'));return{cur:uimCurTab(),vis:!!document.querySelector('.panel-tab[data-tab="tab-dz"]').offsetParent,work:collectProject().data.ui.work}});
 if(r1.cur!=='tab-dz'||!r1.vis||!r1.work.includes('dz'))fail('自動叫出 '+JSON.stringify(r1));
 // 存檔往返：手動加入的工項記在專案；舊專案（無 ui）不藏有資料的
 const rt=await pg.evaluate(()=>{const o=collectProject();applyProject(JSON.parse(JSON.stringify(o)),'x.tcproj');const a=[...V91.work].join();delete o.data.ui;applyProject(JSON.parse(JSON.stringify(o)),'y.tcproj');return{a,b:[...V91.work].join(),vis:V91W.filter(w=>v91RailBtns(w).some(x=>x.offsetParent)).map(w=>w.k).join()}});
-if(rt.a!=='dz'||rt.b!==''||rt.vis!=='st,rv,grd,dn,hy')fail('存檔往返 '+JSON.stringify(rt));
+if(rt.a!=='dz'||rt.b!==''||rt.vis!=='st,rv,grd')fail('存檔往返 '+JSON.stringify(rt));
 // 切視圖不會選到隱藏的分頁
 const lv=await pg.evaluate(()=>{setViewMode('2D');lastTab['2D']='tab-dz';setViewMode('PROFILE');setViewMode('2D');return{cur:uimCurTab(),dn:!!document.querySelector('.panel-tab[data-tab="tab-dz"]').offsetParent}});
 if(lv.cur==='tab-dz'||lv.dn)fail('切視圖叫出隱藏分頁 '+JSON.stringify(lv));
@@ -33,7 +34,7 @@ const f1=await pg.evaluate(()=>{const C=v91Cards();return{n:C.length,open:C.filt
 if(f1.n<25)fail('卡片數 '+f1.n);if(f1.open.length)fail('未摺疊 '+f1.open);if(f1.hosts.some(x=>x!==true))fail('排水／崩塌地／水力卡片不能摺 '+f1.hosts);
 if(f1.pv.some(x=>x))fail('鋪面／既有物預設展開 '+f1.pv);if(f1.bio)fail('生物通道預設展開');
 // 清單一行摘要
-const s1=await pg.evaluate(()=>{V90P_SEL=-1;V90X_SEL=-1;v90PvUI(true);const Q=k=>['v101PvHost','v101ExHost'].reduce((n,id)=>n+document.getElementById(id).querySelectorAll(k).length,0);const a={sum:Q('.v91-sumrow'),inp:Q('input.input-num')};v90PvSel(1);a.sum2=Q('.v91-sumrow');a.inp2=Q('input.input-num');a.open=document.querySelector('#v101PvHost details').open;
+const s1=await pg.evaluate(()=>{V90P_SEL=-1;V90X_SEL=-1;v90PvUI(true);const Q=k=>['v101PvHost','v101ExHost'].reduce((n,id)=>n+[...document.getElementById(id).querySelectorAll(k)].filter(e=>!e.closest('#v110cls,#v111road')).length,0);const a={sum:Q('.v91-sumrow'),inp:Q('input.input-num')};v90PvSel(1);a.sum2=Q('.v91-sumrow');a.inp2=Q('input.input-num');a.open=document.querySelector('#v101PvHost details').open;
   state.dnSel=0;dnPanelUI();const tr=document.querySelector('#dnPanel tbody tr');tr&&tr.click();a.dnSel=state.dnSel;return a});
 if(s1.sum!==3||s1.inp!==0||s1.sum2!==2||s1.inp2<4||!s1.open)fail('鋪面／既有物摘要 '+JSON.stringify(s1));if(s1.dnSel!==-1)fail('排水溝再點一次收合 '+s1.dnSel);
 // 記住開合：重畫後保留；可同時開多張；重新整理後保留

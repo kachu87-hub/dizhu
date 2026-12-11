@@ -1,0 +1,23 @@
+// v11.1 回歸：道路標準橫斷面（關閉時數字不變、開啟後路寬左右／路肩／路拱／邊溝／挖填坡／加寬、護岸位置用左右寬、復原、存檔重開）、坡度分析；全部 OK 印 noerr
+const L=require('./lib109.cjs');
+(async()=>{const {b,pg,errs,fail}=await L.open({proj:L.FX+'u1147_pts.tcproj',wait:5000});
+ const off=await pg.evaluate(()=>{const T=dzEwTot();return [T.c,T.f]});if(off[0]!==0||off[1]!==0)fail('關閉時土方應不變 '+off);
+ const r=await pg.evaluate(()=>{state.roadRule='F4';state.paves=[v90PvNorm({s0:0,s1:370,cls:'CRS',wL:1.5,wR:2.5})];state.profile.vips.forEach(v=>v.z-=16);rvAdd('L',100,200,'grav');const rv=state.revs[state.revs.length-1];
+  const e0=+rvAt(rv,150,rvEDefAt(150)).e.toFixed(2);const Tpre=dzEwTot().c;v111Set('on',true);const e1=+rvAt(rv,150,rvEDefAt(150)).e.toFixed(2);
+  const sec=state.sections.find(s=>s.sta>250&&s.sta<290),B=sec.bkInfo,T=dzEwTot();const arc=state.sections.find(s=>s.bkInfo&&s.bkInfo.R&&s.bkInfo.R.rd&&s.bkInfo.R.rd.curve&&s.bkInfo.R.rd.curve.inner==='R');
+  const j=JSON.stringify(collectProject());undoLastAction();const u=[state.road&&state.road.on,+(dzEwTot().c-Tpre).toFixed(3)];
+  return {e0,e1,T:[T.c,T.f],L:B.L.rd.br,R:B.R.rd.br,kind:[B.L.rd.kind,B.R.rd.kind],arc:arc&&[arc.bkInfo.R.rd.W,arc.bkInfo.R.rd.curve.w],u,j}});
+ console.log(JSON.stringify(Object.assign({},r,{j:r.j.length})));
+ const near=(a,b,t)=>Math.abs(a-b)<=(t||0.011);
+ if(!(r.T[0]>1000))fail('開啟後應有挖方 '+r.T);if(r.kind.join()!=='cut,cut')fail('挖方側 '+r.kind);
+ const Lb=r.L,Rb=r.R;if(!near(Lb[1][0],1.5)||!near(Rb[1][0],2.5))fail('左右路寬 '+Lb[1][0]+' '+Rb[1][0]);if(!near(Lb[2][0]-Lb[1][0],0.3))fail('四級路肩 0.3');
+ if(!near((Lb[0][1]-Lb[1][1])/1.5,0.03,0.001))fail('碎石路拱 3%');if(!near(Lb[3][1]-Lb[2][1],-0.5)||!near(Lb[4][0]-Lb[3][0],0.6))fail('邊溝');
+ const n=Lb.length-1;if(!near((Lb[n][0]-Lb[n-1][0])/(Lb[n][1]-Lb[n-1][1]),0.5,0.02))fail('挖方坡 1:0.5');
+ if(!r.arc||!(r.arc[1]>0)||!near(r.arc[0],2.5+r.arc[1]))fail('彎道內側加寬 '+r.arc);
+ if(!(r.e0!==r.e1&&near(r.e1,1.5)))fail('護岸位置用左路寬 '+r.e0+'→'+r.e1);
+ if(r.u[0]||r.u[1]!==0)fail('復原 '+r.u);
+ await pg.evaluate(t=>applyProject(JSON.parse(t),'z.tcproj'),r.j);await pg.waitForTimeout(3000);
+ const re=await pg.evaluate(()=>[state.road&&state.road.on,dzEwTot().c]);if(!re[0]||!near(re[1],r.T[0],0.5))fail('存檔重開 '+re+' vs '+r.T[0]);
+ const s=await pg.evaluate(()=>{const a=v111SlpRun();state.slp.rng='cl';state.slp.clW=10;const c=v111SlpRun();const d=v111SlpDxfText();return [a.At,a.A.reduce((x,y)=>x+y,0),a.avg,c.At,d.length,(d.match(/SLOPE_\d/g)||[]).length]});
+ console.log('slope',s);if(!near(s[0],s[1],0.01)||!(s[2]>0)||!(s[3]>0&&s[3]<s[0])||!(s[5]>100))fail('坡度分析 '+s);
+ console.log(errs);console.log(errs.length?'FAIL':'noerr');await b.close();})();

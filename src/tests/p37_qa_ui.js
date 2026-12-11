@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const fs=require('fs');
 const W=+process.argv[2]||1920,H=+process.argv[3]||1080,SHOT='/tmp/qa_ui'+W;require('fs').mkdirSync(SHOT,{recursive:true});
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:W,height:H}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
-await pg.goto('file:///home/claude/tcv4/DiZhu_v10.2.html');await pg.waitForTimeout(1200);
+await pg.goto('file:///home/claude/tcv4/DiZhu_v11.5.html');await pg.waitForTimeout(1200);
 await pg.evaluate(t=>applyProject(JSON.parse(t),'u.tcproj'),fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(2500);
 const R=[];const rep=(n,ok,m)=>{R.push([ok?'OK  ':'FAIL',n,m]);};
 const vis=async sel=>pg.evaluate(s=>{const e=typeof s==='string'?document.querySelector(s):s;if(!e)return 'none';const r=e.getBoundingClientRect();if(!r.width||!r.height)return 'zero';if(r.right>innerWidth+1||r.bottom>innerHeight+1||r.left<-1||r.top<-1)return 'out '+[r.left,r.top,r.right,r.bottom].map(Math.round);const t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return (t===e||e.contains(t)||(t&&t.contains&&t.contains(e)&&t.tagName==='LABEL'))?'ok':'covered by '+(t?(t.id||t.className||t.tagName):'null');},sel);
@@ -44,7 +44,7 @@ await pg.evaluate(()=>{try{v91WSet('pv',true)}catch(e){}});await S(300);v=await 
 if(v==='ok'){await pg.click('.panel-tab[data-tab="tab-pv"]');await S(400);const t=await pg.evaluate(()=>({pvp:!!document.querySelector('#pvPanel #dnPanel'),txt:(document.getElementById('tab-pv')||{}).innerText.slice(0,80)}));rep('6 路面分頁內容',t.pvp,JSON.stringify(t));}
 else rep('6 開啟路面分頁',false,v);
 // 5 型式卡片選單（排水溝）
-R.push(['INFO','點排水',String(await rail('排水'))]);await pg.evaluate(()=>{document.querySelectorAll('#tab-dn .sec-card.folded').forEach(c=>c.classList.remove('folded'));});await S(400);
+await pg.evaluate(()=>{V91.work.add('dn');uimRail();});await S(300);R.push(['INFO','點排水',String(await rail('排水'))]);await pg.evaluate(()=>{document.querySelectorAll('#tab-dn .sec-card.folded').forEach(c=>c.classList.remove('folded'));});await S(400);
 const pk=await pg.evaluate(()=>[...document.querySelectorAll('.v101-pkb')].filter(x=>x.offsetParent).length);rep('5 排水分頁型式卡片鈕',pk>0,pk);
 if(pk){const before=await pg.evaluate(()=>{const b=[...document.querySelectorAll('.v101-pkb')].find(x=>x.offsetParent);const s=b.previousElementSibling&&b.previousElementSibling.tagName==='SELECT'?b.previousElementSibling:b.parentElement.querySelector('select');return s?s.value:'?';});
  await pg.click('.v101-pkb >> visible=true');await S(300);v=await vis('#v101PkPop');rep('5 卡片選單打開且可見',v==='ok',v);

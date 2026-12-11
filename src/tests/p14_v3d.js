@@ -1,8 +1,9 @@
+// v11.3（43 號）：水力分頁只在有流量或結果時顯示，u.tcproj 沒有 → 3D 分頁只剩 顯示,視角,圖層
 // v8.2：3D 視圖（WebGL、平移縮放、預設視角、左側圖示、結構物／基樁／護岸）
 const {chromium}=require('playwright');const fs=require('fs');const OUT='/home/claude/prev/shots/';try{fs.mkdirSync(OUT,{recursive:true});}catch(e){}
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1600,height:950}});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>d.accept());
 const fail=m=>errs.push('FAIL '+m);
-await pg.goto('file:///home/claude/tcv4/DiZhu_v10.2.html');await pg.waitForTimeout(1200);
+await pg.goto('file:///home/claude/tcv4/DiZhu_v11.5.html');await pg.waitForTimeout(1200);
 await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(3000);
 const dxf0=await pg.evaluate(()=>buildFullDXF().length);
 await pg.evaluate(()=>setViewMode('3D'));await pg.waitForTimeout(1200);
@@ -23,7 +24,7 @@ const r=await pg.evaluate(()=>{const o={};o.mode=V3D.mode;o.stat=V3D.mesh.stat;o
 console.log(JSON.stringify(r));
 if(r.mode!=='gl')fail('mode '+r.mode);
 if(!(r.stat.st>=1&&r.stat.rv>=3&&r.cnt.every(v=>v>0)))fail('mesh '+JSON.stringify(r.stat));
-if(r.tabs.join()!=='顯示,視角,圖層,水力')fail('tabs '+r.tabs);
+if(r.tabs.join()!=='顯示,視角,圖層')fail('tabs '+r.tabs);
 if(r.vc!=='flex'||r.bar!=='flex')fail('bars');
 if(r.hid.length<2||r.hid.some(v=>v!=='none'))fail('hide2d '+r.hid);
 if(r.c3!=='tab-3dv')fail('card3D '+r.c3);
@@ -80,7 +81,7 @@ if(back[0].replace(/,/g,'')!==''||back[1]!=='none'||back[2])fail('back2d '+back)
 // 梳子壩、固床工＋基樁
 await pg.evaluate(()=>{loadDemoTerrain()});await pg.waitForTimeout(800);
 await pg.evaluate(()=>{stAdd(80,'sill');});await pg.waitForTimeout(1200);
-for(const sty of ['comb','gsp']){const q=await pg.evaluate(sty=>{state.structSel=0;sltSetType(sty);setViewMode('3D');v3dRender();return [V3D.mesh.stat.piles,(sltRun(state.structs[0]).P.piles||[]).length,V3D.mesh.obj.st.cnt];},sty);
+for(const sty of ['comb','gsp']){const q=await pg.evaluate(sty=>{state.structSel=0;sltSetType(sty);setViewMode('3D');v3dRender();const pr=(stQty(state.structs[0]).rows.find(r=>/基樁$/.test(r.it))||{}).v;return [V3D.mesh.stat.piles,pr!==undefined?pr:(sltRun(state.structs[0]).P.piles||[]).length,V3D.mesh.obj.st.cnt];/* v11.4：gsp 壩翼段的樁扣除，3D 與數量表一致 */},sty);
  console.log(sty,q);if(q[0]!==q[1]||!(q[2]>100))fail(sty+' '+q);}
 await pg.evaluate(()=>{const st=state.structs[0];const w=stWorld(st,0,0);state.cam3D.t=[w[0],w[1],stPlace(st).zS];state.cam3D.zoom=3;state.cam3D.yaw=2.4;state.cam3D.pitch=0.35;requestRedraw();});await pg.waitForTimeout(700);
 await pg.screenshot({path:OUT+'v3d_gsp.png'});

@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1500,height:1000}});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>d.accept());pg.on('console',m=>{if(m.type()==='error')errs.push('console '+m.text())});
 const fail=m=>errs.push('FAIL '+m);const W=t=>pg.waitForTimeout(t);const out={};
-await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});await pg.goto('file:///home/claude/tcv4/DiZhu_v10.2.html');await W(1200);
+await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});await pg.goto('file:///home/claude/tcv4/DiZhu_v11.5.html');await W(1200);
 await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await W(3000);
 await pg.evaluate(()=>{window.__U=s=>[...s].map(c=>c.charCodeAt(0)<128?c:'\\U+'+c.charCodeAt(0).toString(16).toUpperCase().padStart(4,'0')).join('');
   window.__lay=(dxf,L)=>{const a=dxf.split('\n');let n=0;for(let i=0;i+1<a.length;i++)if(a[i].trim()==='8'&&a[i+1].trim()===L)n++;return n;};});
@@ -50,15 +50,15 @@ const t8=await pg.evaluate(()=>{const C=[{x:1000,y:1000},{x:1100,y:1000},{x:1160
   const n0=state.undoStack.length;aclApply();const ax=state.axisNodes.map(n=>[+n.x.toFixed(2),+n.y.toFixed(2),n.r]);
   return {tool,ui1,btn,n:ips.length,ips,w:r.edge,dev,ui:/路寬/.test(ui),ax,undo:state.undoStack.length-n0,mode:ACL.mode||'',box:document.getElementById('aclBox').innerHTML.length};});
 out.t8=t8;if(t8.err)fail('邊線求中心線 '+t8.err);else{
-  if(t8.tool!=='PICK_EDGES'||!t8.ui1||!t8.btn)fail('工具／面板 '+JSON.stringify([t8.tool,t8.ui1,t8.btn]));
+  if(t8.tool!=='PICK_EDGES2'||!t8.ui1||!t8.btn)fail('工具／面板 '+JSON.stringify([t8.tool,t8.ui1,t8.btn]));
   if(t8.n!==3)fail('IP 數應為 BP＋1＋EP，得 '+t8.n);if(Math.abs(t8.w.wAvg-6)>0.15||t8.w.wMin<5.7)fail('路寬 '+JSON.stringify(t8.w));
   if(t8.dev>0.35)fail('中點線偏離真中心線 '+t8.dev);const ip1=t8.ips[1];if(Math.hypot(ip1[0]-1100,ip1[1]-1000)>0.6)fail('IP1 位置 '+ip1);
   if(t8.ax.length!==3||Math.abs(t8.ax[0][0]-1000)>2.5||Math.abs(t8.ax[0][1]-1000)>0.3)fail('套用後中心線 '+JSON.stringify(t8.ax));if(t8.undo!==1)fail('套用只記一筆復原 '+t8.undo);if(t8.mode||t8.box)fail('套用後面板未清除');}
-// 實際滑鼠：點兩條線
+// 實際滑鼠：點兩條線（v10.5：每側可多條，Enter 換側／計算）
 const t9=await pg.evaluate(()=>{v93EdgeStart();const A=state.rawCadPolys[state.rawCadPolys.length-2],B=state.rawCadPolys[state.rawCadPolys.length-1];state.cam2D.cx=1080;state.cam2D.cy=1020;state.cam2D.scale=4;requestRedraw();
   const s=(P)=>{const p={x:(P.pts[0].x+P.pts[1].x)/2,y:(P.pts[0].y+P.pts[1].y)/2};const q=worldToScreen2D(p.x,p.y);const rc=cadCanvas.getBoundingClientRect();return [q.x+rc.left,q.y+rc.top];};return [s(A),s(B)];});
 await W(500);await pg.mouse.move(t9[0][0],t9[0][1]);await W(150);await pg.mouse.click(t9[0][0],t9[0][1]);await W(300);
-const a1=await pg.evaluate(()=>!!V93E.A&&!V93E.B);await pg.mouse.move(t9[1][0],t9[1][1]);await W(150);await pg.screenshot({path:'/home/claude/work/p26_edge_pick.png'});await pg.mouse.click(t9[1][0],t9[1][1]);await W(500);
+const a1=await pg.evaluate(()=>V105E.S[0].length===1&&!V105E.S[1].length);await pg.keyboard.press('Enter');await W(200);await pg.mouse.move(t9[1][0],t9[1][1]);await W(150);await pg.screenshot({path:'/home/claude/work/p26_edge_pick.png'});await pg.mouse.click(t9[1][0],t9[1][1]);await W(300);await pg.keyboard.press('Enter');await W(500);
 const a2=await pg.evaluate(()=>({res:!!ACL.res,n:ACL.res&&ACL.res.ips.length,tool:state.activeTool}));await pg.screenshot({path:'/home/claude/work/p26_edge_prev.png'});
 out.t9={a1,a2};if(!a1||!a2.res||a2.n!==3||a2.tool!=='PAN')fail('滑鼠點選兩條線 '+JSON.stringify(out.t9));
 // Esc 取消

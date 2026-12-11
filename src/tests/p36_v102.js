@@ -6,7 +6,7 @@ const T=fs.readFileSync('/home/claude/u.tcproj','utf8');
 for(const [W,H] of [[1920,1080],[1366,768]]){
 const pg=await b.newPage({viewport:{width:W,height:H}});pg.on('pageerror',e=>errs.push(W+' '+e.message));pg.on('dialog',d=>d.accept());
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
-await pg.goto('file:///home/claude/tcv4/DiZhu_v10.2.html');await pg.waitForTimeout(1200);
+await pg.goto('file:///home/claude/tcv4/DiZhu_v11.5.html');await pg.waitForTimeout(1200);
 await pg.evaluate(t=>applyProject(JSON.parse(t),'u.tcproj'),T);await pg.waitForTimeout(2500);
 const S=t=>pg.waitForTimeout(t);
 // 可見性：工具列「既有物」鈕不收進「更多」且沒被蓋住
@@ -46,16 +46,16 @@ if(pr.n<4||!pr.ch||!pr.back)fail('預設組合 '+JSON.stringify(pr));
 // 平面把手
 const ph=await pg.evaluate(sid=>{state.structSel=state.structs.findIndex(t=>t.id===sid);setViewMode('2D');V101H.on=true;requestRedraw();return new Promise(r=>setTimeout(()=>r(V102PH.H.map(h=>h.k).join(',')),500));},ct.sid);
 if(!/sta/.test(ph)||!/off/.test(ph))fail('平面把手 '+ph);
-// 壩翼頂附掛工：疊在翼頂、兩岸、數量取整
+// 壩翼頂附掛工：疊在翼頂、兩岸、數量取整（v10.3 起翼頂有高差時底面平放）
 const at=await pg.evaluate(sid=>{const i=state.structs.findIndex(t=>t.id===sid);v100AttAddSt(i);rebuildAlignmentAndSections();const a=state.att[state.att.length-1];const G=v102WingGeo(a);const st=state.structs[i];const g=stGeo(st),pl=stPlace(st);
   let q=null;try{q=v99Qty(a);}catch(e){q='ERR '+e.message;}const SW=v102SltWing(st);return {w:v102IsWing(a),n:G.length,z:G.map(x=>+(x.z1-pl.zS).toFixed(2)),zW:[SW.L.zOut,SW.R.zOut],len:G.map(x=>+x.len.toFixed(2)),sd:G.map(x=>x.sd).join(''),q:JSON.stringify(q).slice(0,200),nq:q.rows&&q.rows[0]&&q.rows[0].v};},ct.sid);
-if(!at.w||at.n!==2||at.sd!=='LR'||Math.abs(Math.max(...at.z)-Math.max(...at.zW))>0.01||at.len.some(l=>l<3)||!Number.isInteger(at.nq)||!(at.nq>0))fail('壩翼頂附掛工 '+JSON.stringify(at));
+if(!at.w||at.n!==2||at.sd!=='LR'||Math.max(...at.z)-Math.min(...at.z)>0.01||Math.max(...at.z)>Math.max(...at.zW)+0.01||at.len.some(l=>l<3)||!Number.isInteger(at.nq)||!(at.nq>0))fail('壩翼頂附掛工 '+JSON.stringify(at));
 // gsp 樁位：預設自動、全在基礎內、可加一支
 const gp=await pg.evaluate(()=>{stAdd(state.alignment.startSta+40,'sill');const i=state.structs.length-1;state.structSel=i;sltSetType('gsp');rebuildAlignmentAndSections();const st=state.structs[i];const P=sltRun(st).P;const n0=P.piles.length;const md=(st.sp||{}).p_pmode||TCO_S.gsp.PR.find(q=>q.k==='p_pmode').def;
   v102PileAdd(0,'U');const n1=sltRun(state.structs[i]).P.piles.length;return {mode:md,n0,n1,drop:(P.pileDrop||0)};});
 if(gp.mode!=='FIT'||!(gp.n0>0)||gp.n1!==gp.n0+1||!Number.isInteger(gp.n0))fail('gsp 樁位 '+JSON.stringify(gp));
-// 擋土牆逐樁檢核＋被動土壓
-const wc=await pg.evaluate(()=>{const a=state.alignment.startSta;rvAdd('L',a+20,a+90,'rwc');rebuildAlignmentAndSections();const rv=state.revs[state.revs.length-1];const S=v102WcStations(rv);const R0=wcCalc(rv);
+// 擋土牆逐樁檢核＋被動土壓（v10.3 起預設計入：pp:0 關、pp:1 開比較）
+const wc=await pg.evaluate(()=>{const a=state.alignment.startSta;rvAdd('L',a+20,a+90,'rwc');rebuildAlignmentAndSections();const rv=state.revs[state.revs.length-1];const S=v102WcStations(rv);state.wc=state.wc||{};state.wc[rv.id]=Object.assign({},state.wc[rv.id]||{},{pp:0});const R0=wcCalc(rv);
   state.wc=state.wc||{};state.wc[rv.id]=Object.assign({},state.wc[rv.id]||{},{pp:1});const R1=wcCalc(rv);const sh=stQtyBook().sheets.some(s=>s.name==='擋土牆逐樁檢核');
   const fs0=Math.min(...R0.cs.map(c=>c.FSs)),fs1=Math.min(...R1.cs.map(c=>c.FSs));return {n:S.length,fs0,fs1,sh};});
 if(!(wc.n>3)||!(wc.fs1>wc.fs0)||!wc.sh)fail('擋土牆逐樁／被動土壓 '+JSON.stringify(wc));
