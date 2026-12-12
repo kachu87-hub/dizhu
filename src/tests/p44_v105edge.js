@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1500,height:950}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>{errs.push('DIALOG '+d.message());d.accept()});
 const fail=m=>errs.push('FAIL '+m);
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
-await pg.goto('file:///home/claude/tcv4/DiZhu_v11.5.html');await pg.waitForTimeout(1500);
+await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(1500);
 const run=async(gapR,name)=>{
  await pg.evaluate(gapR=>{const X0=243000,Y0=2687000;const C=x=>({x:X0+x,y:Y0+20*Math.sin(x/60)});const N=x=>{const d=20/60*Math.cos(x/60),l=Math.hypot(1,d);return {x:-d/l,y:1/l}};
   const edge=(o,a,b)=>{const pts=[];for(let x=a;x<=b+1e-9;x+=2){const c=C(x),n=N(x);pts.push({x:c.x+n.x*o,y:c.y+n.y*o});}return pts;};

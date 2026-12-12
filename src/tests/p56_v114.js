@@ -9,7 +9,7 @@ async function open(v){const b=await chromium.launch();const pg=await b.newPage(
 const snap=(pg,T)=>pg.evaluate(T=>{const o={};for(const k of T){state.structSel=-1;stAdd(100,'sill');sltSetType(k);const st=state.structs[state.structSel];o[k]=JSON.stringify([(st._q&&st._q.rows||[]).map(r=>[r.it,+(+r.v).toFixed(4)]),st.p.h2,st.p.h3]);undoLastAction();undoLastAction();}return o},T);
 (async()=>{
  const A=await open('file:///home/claude/tcv4/ref/DiZhu_v11.3.html');const s0=await snap(A.pg,OFF);await A.b.close();
- const {b,pg,errs}=await open('file:///home/claude/tcv4/DiZhu_v11.5.html');const E=(f,a)=>pg.evaluate(f,a);
+ const {b,pg,errs}=await open('file:///home/claude/tcv4/DiZhu_v11.6.html');const E=(f,a)=>pg.evaluate(f,a);
  const s1=await snap(pg,OFF);OFF.forEach(k=>{if(s0[k]!==s1[k])fail('預設關型式有差異 '+k)});console.log('預設關型式零差異',OFF.length);
  // ---- 交接：縫、錯位、重疊 ----
  const seam=await E(T=>{const o={};for(const k of T.concat(['dsr','g604','cst'])){state.structSel=-1;stAdd(100,'sill');sltSetType(k);let st=state.structs[state.structSel];if(!v114On(st))v114SetWg(true);st=state.structs[state.structSel];

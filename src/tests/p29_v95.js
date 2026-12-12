@@ -1,9 +1,10 @@
+// v11.6：既有物預設改引線；本測試驗舊畫法（顯示外形），故 shp:true
 // v9.5：3D 補齊（排水溝／路面、鋪面、既有物、生物通道、護坡基礎補強、自由梁護坡、石樑／嵌石／格框式、箱涵孔、攔石工／鋼格框構件）
 const {chromium}=require('playwright');const fs=require('fs');const OUT='/home/claude/prev/shots/';try{fs.mkdirSync(OUT,{recursive:true});}catch(e){}
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1600,height:950}});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>d.accept());
 pg.on('console',m=>{if(m.type()==='error')errs.push('console '+m.text().slice(0,200));});
 const fail=m=>errs.push('FAIL '+m);
-await pg.goto('file:///home/claude/tcv4/DiZhu_v11.5.html');await pg.waitForTimeout(1200);
+await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(1200);
 await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(3000);
 const dxf0=await pg.evaluate(()=>buildFullDXF().length);
 const info=await pg.evaluate(()=>{
@@ -13,7 +14,7 @@ const info=await pg.evaluate(()=>{
  // 排水溝（各型式）
  const D=DN_ORDER.slice();D.forEach((k,i)=>{dnAdd('A',k);const d=state.dns[state.dns.length-1];Object.assign(d,{s0:a+5+i*12,s1:a+15+i*12,side:i%2?'L':'R',e:1.5+(i%3)});d._k=null;});
  // 鋪面、既有物
- state.paves=[v90PvNorm({s0:a+20,s1:a+90,cls:'RC',t:20,wL:2,wR:3})];state.exo=[v90ExNorm({kind:'wall',s0:a+40,s1:a+90,side:'L',d:16}),v90ExNorm({kind:'ditch',s0:a+30,s1:a+70,side:'R',d:18})];
+ state.paves=[v90PvNorm({s0:a+20,s1:a+90,cls:'RC',t:20,wL:2,wR:3})];state.exo=[v90ExNorm({shp:true,kind:'wall',s0:a+40,s1:a+90,side:'L',d:16}),v90ExNorm({shp:true,kind:'ditch',s0:a+30,s1:a+70,side:'R',d:18})];
  // 生物通道：斜坡式＋開口式
  const rv=state.revs[0],lim=rvLim(rv);bioPlace(rv.side,lim.a+8,rv);bioPlace(rv.side,lim.a+30,rv);const B=bioAll();if(B[1])B[1].b.kind='gap';
  // 護坡基礎補強

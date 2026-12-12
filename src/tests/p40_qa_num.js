@@ -3,7 +3,7 @@
 // v10.1 再檢查 num.js 併入：u.tcproj 在 v10.1（手動改名後）與 v10.2 的斷面、結構物、護岸、排水、報表、總表、DXF 必須完全相同
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const out={};
-for(const [k,f] of [['a','/home/claude/tcv4/ref/DiZhu_v10.4.html'],['b','/home/claude/tcv4/DiZhu_v11.5.html']]){
+for(const [k,f] of [['a','/home/claude/tcv4/ref/DiZhu_v10.4.html'],['b','/home/claude/tcv4/DiZhu_v11.6.html']]){
 const pg=await b.newPage({viewport:{width:1600,height:950}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
 await pg.goto('file://'+f);await pg.waitForTimeout(1200);if(k==='b')await pg.evaluate(()=>{V105.off=1;});

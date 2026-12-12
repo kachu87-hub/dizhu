@@ -6,7 +6,7 @@ const T=fs.readFileSync('/home/claude/u.tcproj','utf8');
 for(const [W,H] of [[1920,1080],[1366,768]]){
 const pg=await b.newPage({viewport:{width:W,height:H}});pg.on('pageerror',e=>errs.push(W+' '+e.message));pg.on('dialog',d=>d.accept());
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
-await pg.goto('file:///home/claude/tcv4/DiZhu_v11.5.html');await pg.waitForTimeout(1200);
+await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(1200);
 await pg.evaluate(t=>applyProject(JSON.parse(t),'u.tcproj'),T);await pg.waitForTimeout(2500);
 const S=t=>pg.waitForTimeout(t);
 // 可見性：工具列「既有物」鈕不收進「更多」且沒被蓋住

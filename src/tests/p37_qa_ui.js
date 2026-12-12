@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const fs=require('fs');
 const W=+process.argv[2]||1920,H=+process.argv[3]||1080,SHOT='/tmp/qa_ui'+W;require('fs').mkdirSync(SHOT,{recursive:true});
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:W,height:H}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
-await pg.goto('file:///home/claude/tcv4/DiZhu_v11.5.html');await pg.waitForTimeout(1200);
+await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(1200);
 await pg.evaluate(t=>applyProject(JSON.parse(t),'u.tcproj'),fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(2500);
 const R=[];const rep=(n,ok,m)=>{R.push([ok?'OK  ':'FAIL',n,m]);};
 const vis=async sel=>pg.evaluate(s=>{const e=typeof s==='string'?document.querySelector(s):s;if(!e)return 'none';const r=e.getBoundingClientRect();if(!r.width||!r.height)return 'zero';if(r.right>innerWidth+1||r.bottom>innerHeight+1||r.left<-1||r.top<-1)return 'out '+[r.left,r.top,r.right,r.bottom].map(Math.round);const t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return (t===e||e.contains(t)||(t&&t.contains&&t.contains(e)&&t.tagName==='LABEL'))?'ok':'covered by '+(t?(t.id||t.className||t.tagName):'null');},sel);

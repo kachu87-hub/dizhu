@@ -1,6 +1,6 @@
 // v10.9 起共用：開頁、載專案、狀態簽章（存檔內容去掉時間與鏡頭）
 const {chromium}=require('playwright');const fs=require('fs');
-exports.HTML=process.env.H||'file:///home/claude/tcv4/DiZhu_v11.5.html';
+exports.HTML=process.env.H||'file:///home/claude/tcv4/DiZhu_v11.6.html';
 exports.FX='/home/claude/tests/fixtures/';
 exports.open=async(opt={})=>{const b=await chromium.launch();const pg=await b.newPage({viewport:opt.vp||{width:1500,height:950}});const errs=[];
  pg.on('pageerror',e=>errs.push('PAGEERR '+e.message));pg.on('dialog',d=>{(opt.dlg||[]).push(d.message().slice(0,120));opt.dismiss?d.dismiss():d.accept()});

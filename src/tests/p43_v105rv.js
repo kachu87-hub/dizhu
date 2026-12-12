@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1500,height:950}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>{errs.push('DIALOG '+d.message());d.accept()});
 const log=(...a)=>console.log(...a);const fail=m=>errs.push('FAIL '+m);
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
-await pg.goto('file:///home/claude/tcv4/DiZhu_v11.5.html');await pg.waitForTimeout(1500);
+await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(1500);
 await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(3000);
 // 開護岸分頁
 await pg.evaluate(t=>{const b=[...document.querySelectorAll('button,div,a')].filter(x=>x.offsetParent&&x.children.length<4&&x.innerText&&x.innerText.trim()===t);const e=b[b.length-1];if(e)e.click();},'護岸');await pg.waitForTimeout(500);await pg.evaluate(()=>{const c=document.getElementById('rvCard');c&&c.classList.remove('folded');});await pg.waitForTimeout(600);

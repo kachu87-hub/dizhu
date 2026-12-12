@@ -10,7 +10,7 @@ const snap=pg=>pg.evaluate(T=>{const o={};for(const k of T){state.structSel=-1;s
 (async()=>{
  // ---- 42 預設零差異（與 v11.2）----
  const A=await open('file:///home/claude/tcv4/ref/DiZhu_v11.2.html');const s0=await snap(A.pg);const d0=await A.pg.evaluate(()=>buildFullDXF().length);await A.b.close();
- const {b,pg,errs}=await open('file:///home/claude/tcv4/DiZhu_v11.5.html');const E=(f,a)=>pg.evaluate(f,a);
+ const {b,pg,errs}=await open('file:///home/claude/tcv4/DiZhu_v11.6.html');const E=(f,a)=>pg.evaluate(f,a);
  await E(()=>{/* v11.4：本測試驗 v11.3 對照卡，原圖型式一律切回原工具壩翼（防砂壩式壩翼由 p56 測） */const _t=sltSetType;sltSetType=function(){const r=_t.apply(this,arguments);const s=state.structs[state.structSel];if(s&&v114On(s)){s.sp.__wg='0';ST_SIG='';rebuildAlignmentAndSections();}return r};state.structs.forEach(s=>{if(v114On(s))s.sp.__wg='0';});ST_SIG='';rebuildAlignmentAndSections();});
  const s1=await snap(pg);const d1=await E(()=>buildFullDXF().length);
  T.forEach(k=>{if(s0[k]!==s1[k]){fail('42 預設差異 '+k);if(k==='s0603')console.log(s0[k].slice(-700)+'\n'+s1[k].slice(-700));}});if(d0!==d1)fail('42 DXF '+d0+' '+d1);console.log('42 預設零差異',T.length,'種；DXF',d0,d1);

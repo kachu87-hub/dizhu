@@ -1,8 +1,9 @@
+// v11.6：既有物預設改引線；本測試驗舊畫法（顯示外形），故 shp:true
 // v9.3：設計寬 0（DXF 路寬邊線、樁號剖線半寬、出圖取景）、縱斷面用語依內容＋圖例、路面不標溝底、既有物平面／縱斷面、由兩條路邊線求中心線
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1500,height:1000}});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>d.accept());pg.on('console',m=>{if(m.type()==='error')errs.push('console '+m.text())});
 const fail=m=>errs.push('FAIL '+m);const W=t=>pg.waitForTimeout(t);const out={};
-await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});await pg.goto('file:///home/claude/tcv4/DiZhu_v11.5.html');await W(1200);
+await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await W(1200);
 await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await W(3000);
 await pg.evaluate(()=>{window.__U=s=>[...s].map(c=>c.charCodeAt(0)<128?c:'\\U+'+c.charCodeAt(0).toString(16).toUpperCase().padStart(4,'0')).join('');
   window.__lay=(dxf,L)=>{const a=dxf.split('\n');let n=0;for(let i=0;i+1<a.length;i++)if(a[i].trim()==='8'&&a[i+1].trim()===L)n++;return n;};});
@@ -25,7 +26,7 @@ const t3=await pg.evaluate(()=>{state.pf.designName='計畫路面高';const a=v9
 // 縱斷面畫面：圖例（截圖）
 await pg.evaluate(()=>{setViewMode('PROFILE');requestRedraw();});await W(1200);await pg.screenshot({path:'/home/claude/work/p26_prof_road.png'});
 // 3. 既有物：平面與縱斷（v10.2：縱斷面改 v102ExProf：壩示意、合併、既有物帶）
-const t4=await pg.evaluate(()=>{state.exo=[v90ExNorm({kind:'ditch',s0:30,s1:90,side:'R',d:3.5}),v90ExNorm({kind:'wall',s0:40,s1:100,side:'L',d:4}),v90ExNorm({kind:'culv',s0:60,s1:60,side:'R',d:0,w:0.6}),v90ExNorm({kind:'road',s0:100,s1:150,side:'L',d:0,w:3})];rebuildAlignmentAndSections();
+const t4=await pg.evaluate(()=>{state.exo=[v90ExNorm({shp:true,kind:'ditch',s0:30,s1:90,side:'R',d:3.5}),v90ExNorm({shp:true,kind:'wall',s0:40,s1:100,side:'L',d:4}),v90ExNorm({shp:true,kind:'culv',s0:60,s1:60,side:'R',d:0,w:0.6}),v90ExNorm({shp:true,kind:'road',s0:100,s1:150,side:'L',d:0,w:3})];rebuildAlignmentAndSections();
   const dxf=buildFullDXF();return {plan:__lay(dxf,'EXIST_PLAN'),ptxt:__lay(dxf,'EXIST_TEXT'),prof:__lay(dxf,'PROF_EXIST'),g:state.exo.map(q=>!!v93ExPlan(q)),pm:(E=>E.dam.length+E.culv.length+E.band.length)(v102ExProf(state.alignment.startSta,state.alignment.endSta)),txt:dxf.includes(__U('既有水溝（右）'))};});
 out.t4=t4;if(!(t4.plan>=8))fail('既有物平面線 '+t4.plan);if(t4.ptxt!==4)fail('既有物平面標註 '+t4.ptxt);if(!(t4.prof>=8))fail('既有物縱斷 '+t4.prof);if(t4.g.some(x=>!x)||t4.pm!==4||!t4.txt)fail('既有物幾何 '+JSON.stringify(t4));
 await W(800);await pg.screenshot({path:'/home/claude/work/p26_prof_exo.png'});
