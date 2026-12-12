@@ -233,15 +233,6 @@ function stAcc(st, g) {
     R.holes = { list: hs, need, area, dh: w.dh, n: hs.length };
   }
   R.xbk = (u, sd) => { const f = q => (R.walls.length ? R.walls.find(w => w.sd === q).xback(Math.max(u, toe), zAp) : bh(u, q)); return sd ? f(sd > 0 ? 1 : -1) : Math.max(f(-1), f(1)); };   // 底板外緣（有側牆時延伸至牆背）
-  if (false) {   // 固床工改以完整結構物（子項）處理
-    const a0 = (R.apron ? R.apron.u1 : toe) + V('sill', 'a'), sp = V('sill', 'sp'), bd = A.sill.bd, hd = A.sill.hd, B = b1 / 2;
-    for (let i = 0; i < Math.round(A.sill.n); i++) { const u0 = a0 + i * sp, zt = zAp + stBedDz(st, u0 + bd / 2); R.sills.push({ i, u0, u1: u0 + bd, zt, zb: zt - hd, B }); }
-  }
-  if (false) {   // 副壩改以完整結構物（子項）處理
-    const hs = A.sub.r * p.h2, zBs = zAp + stBedDz(st, toe + V('sub', 'L')), zc = zBs + hs, zf = zBs - p.h3, H = zc - zf, c0 = toe + V('sub', 'L') + p.s3 * H, c1 = c0 + A.sub.ts;
-    R.sub = { hs, zc, zf, H, c0, c1, b0: c0 - p.s3 * H, b1: c1 + p.s2 * H, Bs: b1 / 2 + 1.0, s2: p.s2, s3: p.s3, ts: A.sub.ts,
-      top: u => { if (u < c0 - p.s3 * H - 1e-9 || u > c1 + p.s2 * H + 1e-9) return null; if (u < c0) return p.s3 > 1e-9 ? zc - (c0 - u) / p.s3 : zc; if (u > c1) return p.s2 > 1e-9 ? zc - (u - c1) / p.s2 : zc; return zc; } };
-  }
   const us = [R.apron && R.apron.u1, ...R.walls.map(w => w.u1), ...R.sills.map(s => s.u1), R.sub && R.sub.b1].filter(v => Number.isFinite(v));
   R.uMax = Math.max(g.uDnB, ...us);
   R.xMax = Math.max(R.apron ? R.B : 0, ...R.walls.map(w => w.xo), R.sills.length ? b1 / 2 : 0, R.sub ? R.sub.Bs : 0);
@@ -382,19 +373,6 @@ function stChildU(par, ch) {
 }
 function stSyncChildren() {   // 副壩／固床工改為單獨放置：舊檔的附屬子項轉為獨立結構物
   state.structs.forEach(st => { if (st.par) { st.par = null; st.ci = 0; } if (!st.par && st.a) { st.a.sub.on = false; st.a.sill.on = false; } });
-  return;
-  const L = state.structs, keep = [];
-  L.forEach(st => {
-    if (st.par) { const par = L.find(q => q.id === st.par); if (!par) return; const want = st.type === 'sub' ? par.a.sub.on : (par.a.sill.on && st.ci < Math.round(par.a.sill.n)); if (!want) return; }
-    keep.push(st);
-  });
-  L.filter(st => !st.par && (st.type !== 'sill' || (typeof stCls === 'function' && stCls(st) === 'dam'))).forEach(par => {
-    const need = []; if (par.a.sub.on) need.push(['sub', 0]); if (par.a.sill.on) for (let i = 0; i < Math.round(par.a.sill.n); i++) need.push(['sill', i]);
-    need.forEach(([t, i]) => { if (keep.some(q => q.par === par.id && q.type === t && (q.ci || 0) === i)) return; const d = stPreset(t, par); keep.push(stNorm({ type: t, par: par.id, ci: i, name: `${par.name}-${t === 'sub' ? '副壩' : '固床工' + (Math.round(par.a.sill.n) > 1 ? i + 1 : '')}`, sta: par.sta, dir: par.dir, p: d.p, w: d.w, a: d.a, link: false, dz: 0 })); });
-  });
-  keep.forEach(ch => { if (!ch.par) return; const par = keep.find(q => q.id === ch.par); ch.dir = par.dir; ch.link = false; ch.dz = 0; ch.sta = +(par.sta + par.dir * stChildU(par, ch)).toFixed(3); });
-  const sel = L[state.structSel];
-  state.structs = keep.sort((a, b) => a.sta - b.sta); state.structSel = Math.max(sel ? state.structs.indexOf(sel) : -1, state.structs.length ? 0 : -1);
 }
 function stSyncDrops() {   // 每座結構物在縱斷面產生一個落差 dz；連動＝dir×h2，獨立＝使用者設定
   const P = state.profile; if (!P) return;
@@ -740,8 +718,7 @@ function stSelect(i) { state.structSel = i; state.stAccSel = null; stRenderUI();
 function stDel(i) {
   const st = state.structs[i]; if (!st) return; pushUndoSnapshot();
   if (st.par) { const par = state.structs.find(q => q.id === st.par); if (par) { if (st.type === 'sub') par.a.sub.on = false; else { par.a.sill.n = Math.max(0, Math.round(par.a.sill.n) - 1); if (par.a.sill.n === 0) par.a.sill.on = false; } } }
-  state.structs = state.structs.filter(q => q !== st && q.par !== st.id); state.structSel = Math.min(state.structSel, state.structs.length - 1); ST_SIG = ''; rebuildAlignmentAndSections(); return;
-  state.structs.splice(i, 1); state.structSel = Math.min(state.structSel, state.structs.length - 1); rebuildAlignmentAndSections(); }
+  state.structs = state.structs.filter(q => q !== st && q.par !== st.id); state.structSel = Math.min(state.structSel, state.structs.length - 1); ST_SIG = ''; rebuildAlignmentAndSections(); }
 function stEditField(i, f, el) {
   const st = state.structs[i]; if (!st) return;
   pushUndoSnapshot();
@@ -1120,9 +1097,7 @@ function stPaint(st, lines, map, o) {
   }
   ctx.restore();
 }
-function stFillPolys(polys, map, colors) { return;   // 依使用者要求：結構物不填色
-  polys.forEach((poly, i) => { ctx.beginPath(); poly.forEach((q, k) => { const s = map(q); k ? ctx.lineTo(s[0], s[1]) : ctx.moveTo(s[0], s[1]); }); ctx.closePath(); ctx.fillStyle = colors[i] || colors[0]; ctx.fill(); });
-}
+function stFillPolys() { }   // 依使用者要求：結構物不填色（v11.7 清掉死碼）
 
 /* ---------- 拖曳控點（縱斷面／橫斷面） ---------- */
 let ST_H = [], ST_DRAG = null;
