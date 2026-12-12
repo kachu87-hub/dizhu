@@ -1,9 +1,10 @@
+const ENV=require('./env.cjs');
 const {chromium}=require('playwright');
 // v9.2：開挖 hill 修正、向量式放大、自動放大到結構物、拖曳把手（護岸／防砂壩／排水溝）、點一下輸入、Esc、復原
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1700,height:950}});
 const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());const fail=m=>errs.push('FAIL '+m);
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
-await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(1500);
+await pg.goto(ENV.URL);await pg.waitForTimeout(1500);
 await pg.evaluate(()=>{loadDemoTerrain()});await pg.waitForTimeout(800);
 await pg.evaluate(()=>{rvAdd('L',0,167,'rcbox');});await pg.waitForTimeout(2500);
 await pg.evaluate(()=>{selectStationIndex(3);setViewMode('CROSS');setCrossDisplayMode('SINGLE');});await pg.waitForTimeout(1200);

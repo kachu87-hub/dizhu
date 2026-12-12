@@ -1,6 +1,7 @@
 // v11.0 回歸：A 階梯式固床工鋼筋依配置、B 擋土牆（被動土壓只擋土牆、平面淺綠、說明）、C 農路、D 鋪面類別、F 面板、I 既有壩高程；全部 OK 印 noerr
+const ENV=require('./env.cjs');
 const L=require('./lib109.cjs');
-(async()=>{const {b,pg,errs,fail}=await L.open({proj:'/home/claude/u.tcproj'});
+(async()=>{const {b,pg,errs,fail}=await L.open({proj:ENV.PROJ});
  const A=await pg.evaluate(()=>{const o={};for(const t of ['stepgs','sgs2'])for(const [k,R] of [['s',{}],['2',{p_N_tiers:2}],['4',{p_N_tiers:4}],['k',{p_rbmode:'KGM3'}]]){const r=TCO_S[t].run(R);o[t+k]=r.rows.find(x=>/鋼筋/.test(x.name)).qty;}return o;});
  console.log('A',A);
  for(const t of ['stepgs','sgs2']){if(Math.abs(A[t+'s']-2586.48)>1)fail('A 預設 '+t+' '+A[t+'s']);if(Math.abs(A[t+'k']-2478.24)>1)fail('A kg/m³ '+t);if(!(A[t+'2']<A[t+'s']&&A[t+'s']<A[t+'4']))fail('A 層數單調 '+t);if(A[t+'4']/A[t+'s']>1.15)fail('A 4 層不應等比例 '+t);}

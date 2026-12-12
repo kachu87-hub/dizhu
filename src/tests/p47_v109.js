@@ -1,8 +1,9 @@
 // v10.9 固定測試（使用者回報與 92 號 BUG 各一條）：B1 截開不跳、B2 點壩後 Delete 不刪護岸、B4 改鋼筋等級數量更新、B5 路邊／坡面存檔與復原、
+const ENV=require('./env.cjs');
 // B6 重疊路邊線不折返、B7 復原關預覽、B8 水力分段換算、B9 參數 0 不出 NaN、U4 第二次置中不再加點、U7 新增設施展開卡片、
 // 29 匯入 DXF 保留中心線、30 既有壩只標位置、31 鎖樁號、32 專頁 ◀▶、33 專頁拖樁號線上控制點＋雙擊加點＋右鍵刪點；全部 OK 印 noerr
 const L=require('./lib109.cjs');const fs=require('fs');
-(async()=>{const {b,pg,errs,fail}=await L.open({proj:'/home/claude/u.tcproj'});
+(async()=>{const {b,pg,errs,fail}=await L.open({proj:ENV.PROJ});
 const q0=await pg.evaluate(()=>state.revs.map(r=>[+r._q.lenB.toFixed(3),+r._q.V.toFixed(3)]));if(q0[0][0]!==420.733||q0[0][1]!==2158.361)fail('u.tcproj 數量變了 '+q0[0]);
 // B1
 const b1=await pg.evaluate(()=>{const rv0=state.revs[0],eAt=(rv,s)=>rvAt(rv,s,rvEDefAt(s)).e,ss=[20,60,99,201,260,350,420],bf=ss.map(s=>eAt(rv0,s));
@@ -27,7 +28,7 @@ const b6=await pg.evaluate(()=>{const X0=243000,Y0=2687000,C=x=>({x:X0+x,y:Y0+20
  const run=(A,B)=>{state.rawCadPolys=A.concat(B).map(p=>({pts:p,layer:'R'}));ACL.mode='edge';V105E.S=[state.rawCadPolys.slice(0,A.length),state.rawCadPolys.slice(A.length)];V105E.ph=1;v93EdgeRun();const xs=ACL.res.path.map(p=>p.x);let bk=0;for(let i=1;i<xs.length;i++)if(xs[i]<xs[i-1]-0.01)bk+=xs[i-1]-xs[i];return [+bk.toFixed(2),ACL.res.ips.length]};
  const r=[run([edge(3,0,200)],[edge(-3,0,200),edge(-3,0,200)]),run([edge(3,0,110),edge(3,90,200)],[edge(-3,0,200)])];v109EdgeRev();const bp=ACL.res.path[0].x-X0;ACL.mode=null;ACL.res=null;return r.concat([+bp.toFixed(1)])});
 console.log('B6',JSON.stringify(b6));if(b6[0][0]>0||b6[0][1]<5||b6[1][0]>0)fail('B6 重疊路邊線折返 '+JSON.stringify(b6));if(b6[2]<150)fail('U6 反向沒換 BP');
-await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(2500);
+await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(2500);
 // B7、B8、U4
 const b7=await pg.evaluate(()=>{state.hy=state.hy||{};state.hy.Q=[{s0:100,s1:200,q:50}];v103CenterOpen();pushUndoSnapshot();undoLastAction();const open=!!document.getElementById('v103CenDlg')||!!V103C.pre;v103CenterOpen();v103CenterApply();const q=state.hy.Q[0];const n=state.axisNodes.length;v103CenterOpen();const again=!!V103C.pre;if(again)v103CenterCancel&&v103CenterCancel();return [open,q.s0,q.s1,n,again]});
 console.log('B7/B8/U4',b7);if(b7[0])fail('B7 復原後預覽還開著');if(b7[1]===100&&b7[2]===200)fail('B8 水力分段沒換算');if(b7[4])fail('U4 第二次置中又開預覽');

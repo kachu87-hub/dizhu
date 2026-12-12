@@ -1,10 +1,11 @@
 // v9.8：原工具彙整第 4 批（崁石、雪山坑固床工、既有損壞防砂壩修復、靜水池、魚道＝固床工型式；生態槽框、護坡蜂巢格框乾砌石＝沿線護岸）＋3D
-const {chromium}=require('playwright');const fs=require('fs');const OUT='/home/claude/prev/shots/';try{fs.mkdirSync(OUT,{recursive:true});}catch(e){}
+const ENV=require('./env.cjs');
+const {chromium}=require('playwright');const fs=require('fs');const OUT=ENV.OUT+'prev/shots/';try{fs.mkdirSync(OUT,{recursive:true});}catch(e){}
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1600,height:950}});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>d.accept());
 pg.on('console',m=>{if(m.type()==='error')errs.push('console '+m.text().slice(0,200));});
 const fail=m=>errs.push('FAIL '+m);
-await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(1200);
-await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(3000);
+await pg.goto(ENV.URL);await pg.waitForTimeout(1200);
+await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(3000);
 const K=['cst','gcg','dsr','still','fw','stf'],F=['eco','hp'];
 const R=await pg.evaluate(([K,F])=>{const o={},A=state.alignment,a=A.startSta||0,T=performance.now();
  o.reg=K.map(k=>SLT_ORDER.includes(k)&&!!TCO_S[k]&&!!SLT_VIEW[k]).concat(F.map(k=>DN_ORDER.includes(k)&&!!DN2[k].fac&&V97.fac.includes(k)));

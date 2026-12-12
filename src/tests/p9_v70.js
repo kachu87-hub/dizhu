@@ -1,15 +1,16 @@
 // v7.0：縱斷面預設 1:500/1:200、護岸頂/基礎線與左右側高預設不勾；出圖包依案例（標題欄、字型 chineset.shx、黑白線寬、封面圖目錄、位置圖 TWD97、縱斷面 X/Y 比例）
+const ENV=require('./env.cjs');
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1700,height:1100}});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>{errs.push('dialog '+d.message());d.accept()});
 const fail=m=>errs.push('FAIL '+m);
-await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(1200);
+await pg.goto(ENV.URL);await pg.waitForTimeout(1200);
 const d0=await pg.evaluate(()=>({h:state.pf.hScale,v:state.pf.vScale,rows:state.pf.rows.slice(),hi:document.getElementById('pfHScale').value,vi:document.getElementById('pfVScale').value,
   rv:['pfRvTL','pfRvTR','pfRvBL','pfRvBR'].map(id=>document.getElementById(id).checked),ver:document.title}));
 if(d0.h!==500||d0.v!==200||d0.hi!=='500'||d0.vi!=='200')fail('縱斷面預設比例 '+JSON.stringify(d0));
 if(d0.rows.includes('lt')||d0.rows.includes('rt'))fail('左右側高預設應不勾 '+d0.rows);
 if(d0.rv.some(x=>x))fail('護岸頂/基礎線預設應不勾 '+d0.rv);
 if(!/v([789]|1[0-9])\.[0-9]/.test(d0.ver))fail('版本 '+d0.ver);
-await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(3000);
+await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(3000);
 const r=await pg.evaluate(()=>{const R=pkgMake({proj:'測試工程',agency:'測試機構',company:'測試顧問有限公司',pre:'A-',date:'115.11.06',parts:{merged:false}});
   const dec=s=>s.replace(/\\U\+([0-9A-F]{4})/g,(m,h)=>String.fromCharCode(parseInt(h,16)));
   const F=n=>R.files.find(f=>f.name.startsWith(n));const S=k=>R.sheets.find(s=>s.kind===k);

@@ -1,0 +1,30 @@
+砥柱 DiZhu
+Copyright (c) 2026 kachu87-hub. 保留所有權利（All Rights Reserved）。
+
+一、允許的使用
+  1. 瀏覽本 repo 的原始碼與文件。
+  2. 個人學習、研究，以及政府機關、學校、顧問機構於公務或專案中，將本工具作為設計參考使用
+     （包括以本工具產出的圖面、DXF、數量表，納入自己的設計成果）。
+
+二、未經作者書面同意，不得
+  1. 重新散布本工具或其原始碼（含修改後的版本），或放到其他網站供人下載。
+  2. 將本工具或其衍生作品作為商業產品、商業服務的一部分販售或出租。
+  3. 移除或改寫本授權聲明與著作權標示。
+
+三、第三方內容
+  src/tcv4/ 內 ormod*.js、st3src、st87src、st104src 等，由既有結構物標準圖工具移植改寫，
+  原工具的權利歸原作者所有；本授權不及於該部分原作，使用前請自行確認。
+
+四、免責
+  本工具依「現況」提供，不提供任何明示或默示的保證。計算結果與圖面僅供設計參考，
+  正式設計、數量與安定檢核須由專業技師核對並負責；作者不對任何使用結果負責。
+
+如需上述以外的使用方式，請透過 GitHub（https://github.com/kachu87-hub）聯繫作者。
+
+----------------------------------------------------------------------
+English summary: Copyright (c) 2026 kachu87-hub. All rights reserved.
+Viewing the source and using the tool for personal, educational, or
+public-sector/project reference is permitted. Redistribution, modified
+redistribution, or commercial use requires prior written permission.
+Portions ported from third-party standard-drawing tools remain the
+property of their original authors. Provided "AS IS" without warranty.

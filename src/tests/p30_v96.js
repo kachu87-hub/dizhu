@@ -1,10 +1,11 @@
 // v9.6：原工具彙整第 2 批（A 型護岸、堆疊式蜂巢 0413、木樁捲包 0411、木排樁護岸、L 型溝三型、固定框 0202、預鑄格框植生）＋3D
-const {chromium}=require('playwright');const fs=require('fs');const OUT='/home/claude/prev/shots/';try{fs.mkdirSync(OUT,{recursive:true});}catch(e){}
+const ENV=require('./env.cjs');
+const {chromium}=require('playwright');const fs=require('fs');const OUT=ENV.OUT+'prev/shots/';try{fs.mkdirSync(OUT,{recursive:true});}catch(e){}
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1600,height:950}});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>d.accept());
 pg.on('console',m=>{if(m.type()==='error')errs.push('console '+m.text().slice(0,200));});
 const fail=m=>errs.push('FAIL '+m);
-await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(1200);
-await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(3000);
+await pg.goto(ENV.URL);await pg.waitForTimeout(1200);
+await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(3000);
 const R=await pg.evaluate(()=>{const o={},A=state.alignment,a=A.startSta||0,L=(A.endSta||A.totalLength)-a;
  o.reg=['arev','hc13','coir','wpr'].map(k=>!!TC_TYPES[k]);o.dn=['lgw','lgc','lgs'].map(k=>DN_ORDER.includes(k));
  // 原工具預設值：數量（本系統幾何）

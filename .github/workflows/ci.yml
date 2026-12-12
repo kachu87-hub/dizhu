@@ -1,0 +1,28 @@
+# 每次 push／PR：從原始碼建置 → 確認與 repo 的 index.html 完全相同 → 用虛擬專案跑核心回歸測試
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: 建置並比對 index.html
+        run: python3 src/tcv4/build.py --check index.html
+      - name: 安裝 Playwright
+        run: |
+          npm i -g playwright@1.63.0
+          npx -y playwright@1.63.0 install --with-deps chromium
+      - name: 核心回歸測試（虛擬專案，不需案場資料）
+        run: bash src/tests/ci.sh
+      - name: 上傳失敗紀錄
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: test-logs, path: /tmp/dizhu-ci/ }

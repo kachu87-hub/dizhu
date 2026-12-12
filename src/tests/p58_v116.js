@@ -1,11 +1,12 @@
 // v11.6：48 既有物引線（平面／縱斷／橫斷／DXF／3D／點選／拖曳文字／顯示外形開關＋尺寸）、49 不閃（畫布不重設）、47 分頁卡片。全部 OK 印 noerr
+const ENV=require('./env.cjs');
 const {chromium}=require('playwright');const fs=require('fs');
-const fails=[];const fail=m=>{fails.push(m);console.log('FAIL',m)};const SH=process.env.SH||'/home/claude/work/';
+const fails=[];const fail=m=>{fails.push(m);console.log('FAIL',m)};const SH=process.env.SH||ENV.OUT;
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1366,height:768}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push('c:'+m.text())});
  await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){};window.alert=()=>{};window.confirm=()=>true;
   window.__W=0;const d=Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype,'height');Object.defineProperty(HTMLCanvasElement.prototype,'height',{get(){return d.get.call(this)},set(v){if(this.id==='cadCanvas'&&window.__rec)window.__W++;d.set.call(this,v)},configurable:true});});
- await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(2000);const E=(f,a)=>pg.evaluate(f,a);const W=t=>pg.waitForTimeout(t);
- await E(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await W(2500);
+ await pg.goto(ENV.URL);await pg.waitForTimeout(2000);const E=(f,a)=>pg.evaluate(f,a);const W=t=>pg.waitForTimeout(t);
+ await E(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await W(2500);
  const dx0=await E(()=>buildFullDXF().length);
  await E(()=>{const a=state.alignment.startSta;state.exo=[v90ExNorm({kind:'ditch',s0:a+30,s1:a+90,side:'R',d:3.5}),v90ExNorm({kind:'wall',s0:a+40,s1:a+100,side:'L',d:4}),v90ExNorm({kind:'culv',s0:a+60,s1:a+60,side:'R',d:0,w:0.6}),v90ExNorm({kind:'road',s0:a+100,s1:a+150,side:'C'}),v90ExNorm({kind:'dam',s0:a+200,s1:a+202,side:'C',name:'既有防砂壩'})];rebuildAlignmentAndSections();});
  await W(800);

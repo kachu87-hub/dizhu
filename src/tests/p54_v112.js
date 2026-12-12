@@ -1,6 +1,7 @@
 // v11.2 回歸：淤砂區扣填方／貯砂量、滯洪沉砂池（容量＝理論值、規範需求、復原）、目標線（護岸貼線、內退、復原、存檔）、崩塌地版面包（施工範圍、填樣、標註拖曳、橫斷面防護網、坡面剖面 EL、展開圖、取景）
+const ENV=require('./env.cjs');
 const L=require('./lib109.cjs');const {chromium}=require('playwright');
-(async()=>{const {b,pg,errs,fail}=await L.open({proj:'/home/claude/u.tcproj',wait:5000});
+(async()=>{const {b,pg,errs,fail}=await L.open({proj:ENV.PROJ,wait:5000});
  const near=(a,c,t)=>Math.abs(a-c)<=(t||0.01);
  // 一、淤砂區
  const s=await pg.evaluate(()=>{const on=dzEwTot(),I=Object.values(v112SedVol());state.structSel=0;stRenderUI();

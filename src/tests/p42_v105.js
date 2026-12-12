@@ -1,9 +1,10 @@
 // v10.5 87 號：護岸偏移自交裁切＋圓角、實長／數量、建議 R、平滑化、中心線置中保持護岸位置；塊狀護欄轉彎檢核；全部 OK 印 noerr
+const ENV=require('./env.cjs');
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1500,height:950}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());const fail=m=>errs.push('FAIL '+m);
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
-await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(1500);
-await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(3000);
+await pg.goto(ENV.URL);await pg.waitForTimeout(1500);
+await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(3000);
 const rev=()=>pg.evaluate(()=>state.revs.map(rv=>{const P=rvPlanLines(rv,1);let n=0;P.pieces.forEach(pc=>['toe','top','back'].forEach(k=>{const L=pc[k];for(let j=0;j+1<L.length;j++){const pr=projectWorldPointToAlignment((L[j][0]+L[j+1][0])/2,(L[j][1]+L[j+1][1])/2);const g=getPointAndNormalAtStation(pr.sta);if((L[j+1][0]-L[j][0])*g.tx+(L[j+1][1]-L[j][1])*g.ty<-1e-6)n++;}}));return n;}));
 const q0=await pg.evaluate(()=>state.revs.map(r=>[+r._q.lenB.toFixed(3),+r._q.V.toFixed(3),r._warn,(r._v105cut||[]).map(c=>c.map(v=>+v.toFixed(1)))]));console.log('q0',JSON.stringify(q0));
 if(q0[0][0]!==420.733||q0[0][1]!==2158.361||q0[0][2])fail('左護岸實長／數量 '+JSON.stringify(q0[0]));if(!q0[0][3].length)fail('沒有裁切區');

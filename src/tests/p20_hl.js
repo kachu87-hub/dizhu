@@ -1,3 +1,4 @@
+const ENV=require('./env.cjs');
 const {chromium}=require('playwright');
 // v8.9：參數亮點不再漏 ctx.save（橫斷面放大失控、線過粗）；橫斷面不寫 DEM 來源橘字
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1700,height:950}});
@@ -7,7 +8,7 @@ await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringi
   P.save=function(){if(this.canvas.id==='cadCanvas')__dep++;return S.apply(this,arguments)};
   P.restore=function(){if(this.canvas.id==='cadCanvas')__dep--;return R.apply(this,arguments)};
   P.fillText=function(t){if(this.canvas.id==='cadCanvas'&&/無實測處/.test(t))__txt.push(t);return F.apply(this,arguments)};});
-await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(1500);
+await pg.goto(ENV.URL);await pg.waitForTimeout(1500);
 await pg.evaluate(()=>{loadDemoTerrain()});await pg.waitForTimeout(800);
 await pg.evaluate(()=>{rvAdd('L',0,167,'rcbox');});await pg.waitForTimeout(2500);
 await pg.evaluate(()=>{selectStationIndex(3);setViewMode('CROSS');setCrossDisplayMode('SINGLE');});await pg.waitForTimeout(1200);

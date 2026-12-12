@@ -1,4 +1,5 @@
 // v11.4：u.tcproj 的曲型副壩改防砂壩式壩翼 → 9562378→9615196。v11.2：u.tcproj 縱斷面加淤砂區（SED_ZONE）→ 全圖 DXF 長度 9551926→9615196（關閉淤砂區仍為 9551926）
+const ENV=require('./env.cjs');
 // v10.1：平面圖例共用清單（護岸、整地等依內容加列）→ u.tcproj 全圖 DXF 長度 9551828→9551926
 // v9.3：縱斷面加「計畫線／既有地面線」圖例（PROF_LEGEND 2 線＋2 字）→ u.tcproj 全圖 DXF 長度 9551146→9551926
 // v9.2：hill 開挖坡出露即停止 → u.tcproj 三個斷面挖方略減，全圖 DXF 長度 9556954→9551146
@@ -8,8 +9,8 @@
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1700,height:1100},acceptDownloads:true});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>{errs.push('dialog '+d.message());d.accept()});
 const fail=m=>errs.push('FAIL '+m);
-await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(1200);
-await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(3000);
+await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});await pg.goto(ENV.URL);await pg.waitForTimeout(1200);
+await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(3000);
 const full0=await pg.evaluate(()=>buildFullDXF().length);
 const r=await pg.evaluate(()=>{const R=pkgMake({proj:'測試計畫',org:'測試單位',pre:'T-',start:1,date:'115.11.04'});
   const bad=[];R.files.filter(f=>/\.dxf$/.test(f.name)&&!/全圖/.test(f.name)).forEach(f=>{const s=f.data;const ns=(s.match(/\n0\nSECTION\n/g)||[]).length+(s.startsWith('0\nSECTION')?1:0),ne=(s.match(/\n0\nENDSEC/g)||[]).length;

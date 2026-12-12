@@ -1,9 +1,10 @@
 // v10.1（75 號）整批修改回歸：分頁、選單位置、型式類別、拖曳把手、既有物分群、型式卡片選單、圖例、設計條件卡與擋土牆穩定檢核
+const ENV=require('./env.cjs');
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1600,height:950}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
-await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(1200);
-const T=fs.readFileSync('/home/claude/u.tcproj','utf8');const load=async()=>{await pg.evaluate(t=>applyProject(JSON.parse(t),'u.tcproj'),T);await pg.waitForTimeout(2000);};
+await pg.goto(ENV.URL);await pg.waitForTimeout(1200);
+const T=fs.readFileSync(ENV.PROJ,'utf8');const load=async()=>{await pg.evaluate(t=>applyProject(JSON.parse(t),'u.tcproj'),T);await pg.waitForTimeout(2000);};
 const res=[];const rep=(n,ok,msg)=>{res.push(ok);console.log((ok?'OK   ':'FAIL ')+n+'　'+msg);};
 await load();
 // 6 分頁

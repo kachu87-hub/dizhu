@@ -1,10 +1,11 @@
 // v11.6：既有物預設改引線；本測試驗舊畫法（顯示外形），故 shp:true
+const ENV=require('./env.cjs');
 // v9.3：設計寬 0（DXF 路寬邊線、樁號剖線半寬、出圖取景）、縱斷面用語依內容＋圖例、路面不標溝底、既有物平面／縱斷面、由兩條路邊線求中心線
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1500,height:1000}});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>d.accept());pg.on('console',m=>{if(m.type()==='error')errs.push('console '+m.text())});
 const fail=m=>errs.push('FAIL '+m);const W=t=>pg.waitForTimeout(t);const out={};
-await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await W(1200);
-await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await W(3000);
+await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});await pg.goto(ENV.URL);await W(1200);
+await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await W(3000);
 await pg.evaluate(()=>{window.__U=s=>[...s].map(c=>c.charCodeAt(0)<128?c:'\\U+'+c.charCodeAt(0).toString(16).toUpperCase().padStart(4,'0')).join('');
   window.__lay=(dxf,L)=>{const a=dxf.split('\n');let n=0;for(let i=0;i+1<a.length;i++)if(a[i].trim()==='8'&&a[i+1].trim()===L)n++;return n;};});
 // 1. 設計寬 0
@@ -24,18 +25,18 @@ if(t2.dn!=='計畫高'||t2.pfName!=='設計溪床高')fail('畫面列名（不�
 // 自訂名稱不被覆蓋
 const t3=await pg.evaluate(()=>{state.pf.designName='計畫路面高';const a=v93DesignName(state.pf),r=lyProfRows(state.pf,false).find(x=>x.key==='design').label;state.pf.designName='設計溪床高';return [a,r];});if(t3[0]!=='計畫路面高'||t3[1]!=='計畫路面高')fail('自訂名稱 '+t3);
 // 縱斷面畫面：圖例（截圖）
-await pg.evaluate(()=>{setViewMode('PROFILE');requestRedraw();});await W(1200);await pg.screenshot({path:'/home/claude/work/p26_prof_road.png'});
+await pg.evaluate(()=>{setViewMode('PROFILE');requestRedraw();});await W(1200);await pg.screenshot({path:ENV.OUT+'p26_prof_road.png'});
 // 3. 既有物：平面與縱斷（v10.2：縱斷面改 v102ExProf：壩示意、合併、既有物帶）
 const t4=await pg.evaluate(()=>{state.exo=[v90ExNorm({shp:true,kind:'ditch',s0:30,s1:90,side:'R',d:3.5}),v90ExNorm({shp:true,kind:'wall',s0:40,s1:100,side:'L',d:4}),v90ExNorm({shp:true,kind:'culv',s0:60,s1:60,side:'R',d:0,w:0.6}),v90ExNorm({shp:true,kind:'road',s0:100,s1:150,side:'L',d:0,w:3})];rebuildAlignmentAndSections();
   const dxf=buildFullDXF();return {plan:__lay(dxf,'EXIST_PLAN'),ptxt:__lay(dxf,'EXIST_TEXT'),prof:__lay(dxf,'PROF_EXIST'),g:state.exo.map(q=>!!v93ExPlan(q)),pm:(E=>E.dam.length+E.culv.length+E.band.length)(v102ExProf(state.alignment.startSta,state.alignment.endSta)),txt:dxf.includes(__U('既有水溝（右）'))};});
 out.t4=t4;if(!(t4.plan>=8))fail('既有物平面線 '+t4.plan);if(t4.ptxt!==4)fail('既有物平面標註 '+t4.ptxt);if(!(t4.prof>=8))fail('既有物縱斷 '+t4.prof);if(t4.g.some(x=>!x)||t4.pm!==4||!t4.txt)fail('既有物幾何 '+JSON.stringify(t4));
-await W(800);await pg.screenshot({path:'/home/claude/work/p26_prof_exo.png'});
+await W(800);await pg.screenshot({path:ENV.OUT+'p26_prof_exo.png'});
 // 平面位置：右側水溝內緣距中心 3.5 m
 const t5=await pg.evaluate(()=>{const q=state.exo[0],G=v93ExPlan(q),g=getPointAndNormalAtStation(G.a);const p=G.L0[0];const d=Math.hypot(p[0]-g.x,p[1]-g.y);
   // 右側＝橫斷面正偏距；與 v90 鋪面右寬同側：右邊線 = g - n*wR
   const r=[g.x-g.nx*3.5,g.y-g.ny*3.5];return {d,same:Math.hypot(p[0]-r[0],p[1]-r[1])};});
 out.t5=t5;if(Math.abs(t5.d-3.5)>0.01||t5.same>0.01)fail('既有物平面偏距 '+JSON.stringify(t5));
-await pg.evaluate(()=>{setViewMode('2D');const s=state.sections.find(x=>x.sta>=60);state.cam2D.cx=s.cx;state.cam2D.cy=s.cy;state.cam2D.scale=Math.max(state.cam2D.scale,6);requestRedraw();});await W(1000);await pg.screenshot({path:'/home/claude/work/p26_plan_exo.png'});
+await pg.evaluate(()=>{setViewMode('2D');const s=state.sections.find(x=>x.sta>=60);state.cam2D.cx=s.cx;state.cam2D.cy=s.cy;state.cam2D.scale=Math.max(state.cam2D.scale,6);requestRedraw();});await W(1000);await pg.screenshot({path:ENV.OUT+'p26_plan_exo.png'});
 // 出圖包縱斷面不報錯、含既有物
 const t6=await pg.evaluate(()=>{try{const S=lyProfSheets({});return {n:S.length};}catch(e){return {err:e.message}}});out.t6=t6;if(t6.err)fail('出圖縱斷 '+t6.err);
 // 還原結構物 → 河道用語回來
@@ -59,8 +60,8 @@ out.t8=t8;if(t8.err)fail('邊線求中心線 '+t8.err);else{
 const t9=await pg.evaluate(()=>{v93EdgeStart();const A=state.rawCadPolys[state.rawCadPolys.length-2],B=state.rawCadPolys[state.rawCadPolys.length-1];state.cam2D.cx=1080;state.cam2D.cy=1020;state.cam2D.scale=4;requestRedraw();
   const s=(P)=>{const p={x:(P.pts[0].x+P.pts[1].x)/2,y:(P.pts[0].y+P.pts[1].y)/2};const q=worldToScreen2D(p.x,p.y);const rc=cadCanvas.getBoundingClientRect();return [q.x+rc.left,q.y+rc.top];};return [s(A),s(B)];});
 await W(500);await pg.mouse.move(t9[0][0],t9[0][1]);await W(150);await pg.mouse.click(t9[0][0],t9[0][1]);await W(300);
-const a1=await pg.evaluate(()=>V105E.S[0].length===1&&!V105E.S[1].length);await pg.keyboard.press('Enter');await W(200);await pg.mouse.move(t9[1][0],t9[1][1]);await W(150);await pg.screenshot({path:'/home/claude/work/p26_edge_pick.png'});await pg.mouse.click(t9[1][0],t9[1][1]);await W(300);await pg.keyboard.press('Enter');await W(500);
-const a2=await pg.evaluate(()=>({res:!!ACL.res,n:ACL.res&&ACL.res.ips.length,tool:state.activeTool}));await pg.screenshot({path:'/home/claude/work/p26_edge_prev.png'});
+const a1=await pg.evaluate(()=>V105E.S[0].length===1&&!V105E.S[1].length);await pg.keyboard.press('Enter');await W(200);await pg.mouse.move(t9[1][0],t9[1][1]);await W(150);await pg.screenshot({path:ENV.OUT+'p26_edge_pick.png'});await pg.mouse.click(t9[1][0],t9[1][1]);await W(300);await pg.keyboard.press('Enter');await W(500);
+const a2=await pg.evaluate(()=>({res:!!ACL.res,n:ACL.res&&ACL.res.ips.length,tool:state.activeTool}));await pg.screenshot({path:ENV.OUT+'p26_edge_prev.png'});
 out.t9={a1,a2};if(!a1||!a2.res||a2.n!==3||a2.tool!=='PAN')fail('滑鼠點選兩條線 '+JSON.stringify(out.t9));
 // Esc 取消
 await pg.evaluate(()=>v93EdgeStart());await pg.keyboard.press('Escape');await W(200);const t10=await pg.evaluate(()=>[state.activeTool,ACL.mode||'',!!ACL.res]);if(t10[0]!=='PAN'||t10[1]||t10[2])fail('Esc '+t10);

@@ -1,12 +1,13 @@
 // v10.9 ③逐顆按鈕／輸入框：每個側欄分頁與護岸、結構物專頁，按下每顆看得到的按鈕、改每個數字框，
+const ENV=require('./env.cjs');
 // 看狀態列、資料、畫面、工具、DOM、重畫任何一項有沒有變；都沒變＝「按了沒反應」。危險鈕（刪除、匯出、存檔、載入…）略過。
 // 會列出清單；名單外出現新的無反應項目才算 FAIL；全部 OK 印 noerr
 const L=require('./lib109.cjs');const fs=require('fs');
 const SKIP=/刪除|🗑|清除|清空|移除|匯出|下載|另存|存檔|載入|開啟|匯入|重設|全部清|✕|×|列印|PDF|DXF|PNG|說明|關閉|取消|登出/;
 // 已知「看起來沒反應」但屬正常的（例如已在該狀態的切換鈕）：名稱片段
 const OKLIST=(process.env.OKLIST||'').split('|').filter(Boolean);
-(async()=>{const {b,pg,errs,fail}=await L.open({proj:'/home/claude/u.tcproj'});await L.defSig(pg);
- const orig=fs.readFileSync('/home/claude/u.tcproj','utf8');
+(async()=>{const {b,pg,errs,fail}=await L.open({proj:ENV.PROJ});await L.defSig(pg);
+ const orig=fs.readFileSync(ENV.PROJ,'utf8');
  await pg.evaluate(()=>{window.__rd=0;const _r=requestRedraw;requestRedraw=function(){window.__rd++;return _r.apply(this,arguments)};window.__dl=0;});
  pg.on('dialog',()=>pg.evaluate(()=>window.__dl++).catch(()=>{}));
  const snap=()=>pg.evaluate(()=>{const st=(document.getElementById('statusMsg')||{}).textContent||'';const hud=(document.getElementById('hudToolTip')||{}).innerHTML||'';
@@ -43,7 +44,7 @@ const groups=await pg.evaluate(()=>typeof EARTH_GROUPS!=='undefined'?EARTH_GROUP
  await scope('護岸專頁',()=>pg.evaluate(()=>{rvSel(0);pgOpen('rv',0);document.querySelectorAll('#pgBody details, #pgLeft details').forEach(d=>d.open=true);document.querySelectorAll('#pgBody .folded').forEach(c=>c.classList.remove('folded'));}),'#pgBody button, #pgBody select, #pgBody input[type=number], #pgBody input[type=text], #pgBody input[type=checkbox], #pgHead button');
  await scope('結構物專頁',()=>pg.evaluate(()=>{pgOpen('st',0);document.querySelectorAll('#pgBody details, #pgLeft details').forEach(d=>d.open=true);document.querySelectorAll('#pgBody .folded').forEach(c=>c.classList.remove('folded'));}),'#pgBody button, #pgBody select, #pgBody input[type=number], #pgBody input[type=text], #pgBody input[type=checkbox], #pgHead button');
  console.log('測了',tested.n,'項；無反應',dead.length);dead.forEach(d=>console.log('  ✗',d));
- fs.writeFileSync('/home/claude/out/p50_dead'+(process.env.SCOPE?'_'+process.env.SCOPE.replace(/\W/g,''):'')+'.txt',dead.join('\n'));
- const base=fs.existsSync('/home/claude/tests/fixtures/p50_known.txt')?fs.readFileSync('/home/claude/tests/fixtures/p50_known.txt','utf8').split('\n'):null;
+ fs.writeFileSync(ENV.OUT+'p50_dead'+(process.env.SCOPE?'_'+process.env.SCOPE.replace(/\W/g,''):'')+'.txt',dead.join('\n'));
+ const base=fs.existsSync(ENV.FX+'p50_known.txt')?fs.readFileSync(ENV.FX+'p50_known.txt','utf8').split('\n'):null;
  if(base){dead.filter(d=>!base.includes(d)).forEach(d=>fail('新出現無反應 '+d));}
  console.log(errs.slice(0,10));console.log(errs.length?'FAIL':'noerr');await b.close();})();

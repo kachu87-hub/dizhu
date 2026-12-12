@@ -1,9 +1,10 @@
 // v10.7：15 原圖左右（中心線＝左右分界、標準圖下游視鏡射）、1 把手（護岸卡片小圖、崩塌地剖面）、3 配筋；全部 OK 印 noerr
+const ENV=require('./env.cjs');
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1500,height:950}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());const fail=m=>errs.push('FAIL '+m);
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
-await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(1500);
-await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(3000);
+await pg.goto(ENV.URL);await pg.waitForTimeout(1500);
+await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(3000);
 const q0=await pg.evaluate(()=>state.revs.map(r=>[+r._q.lenB.toFixed(3),+r._q.V.toFixed(3)]));if(q0[0][0]!==420.733||q0[0][1]!==2158.361)fail('u.tcproj 數量變了 '+JSON.stringify(q0[0]));
 // ---- 15：不等寬中心線
 const lr=await pg.evaluate(()=>{const o={};[['r0607','p_WhL'],['a0608','p_W0'],['s0603','p_eL'],['g604','p_extL']].forEach(([k,key])=>{const q=TCO_S[k].PR.find(x=>x.k===key);const sp={p_LReq:'0',__wg:'0'};sp[key]=(+q.def)+200;SLT_VC.clear();const V=sltViews({type:'sill',sty:k,sp,p:{off:0},sta:0,dir:1,id:'x'});let a=1e9,c=-1e9;V.elev.forEach(o=>o.p.forEach(p=>{a=Math.min(a,p[0]);c=Math.max(c,p[0]);}));o[k]=[+a.toFixed(2),+c.toFixed(2),+V.e.whL.toFixed(2),+V.e.whR.toFixed(2)];});return o;});
@@ -16,7 +17,7 @@ console.log('mir',mir);if(Math.abs(mir[0]+mir[3])>1e-6||Math.abs(mir[1]+mir[2])>
 // ---- 1a 護岸卡片小圖拖曳
 await pg.getByText('護岸',{exact:true}).first().click();await pg.waitForTimeout(300);await pg.evaluate(()=>{state.rvSel=0;rvRenderUI();const cd=document.getElementById('rvBox').closest('.sec-card');if(cd)cd.classList.remove('folded');});await pg.getByText('專頁').first().click();await pg.waitForTimeout(800);
 const cvh=await pg.evaluate(()=>{const cv=document.querySelector('canvas.v871-rvcv');if(!cv)return null;const r=cv.getBoundingClientRect();const H=v107RvHandles(cv,state.revs[0]);const h=H.find(x=>x.k==='H')||H[0];return h&&{k:h.k,v0:h.v0,x:r.left+h.x,y:r.top+h.y,ux:h.ux,uy:h.uy,n:H.length,ks:H.map(x=>x.k).join(',')};});
-await pg.screenshot({path:'/home/claude/out/p46_rv.png'});console.log('rvthumb',JSON.stringify(cvh));console.log('at',await pg.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return e?(e.tagName+'.'+e.className+'#'+e.id):'none';},[cvh.x,cvh.y]));
+await pg.screenshot({path:ENV.OUT+'p46_rv.png'});console.log('rvthumb',JSON.stringify(cvh));console.log('at',await pg.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return e?(e.tagName+'.'+e.className+'#'+e.id):'none';},[cvh.x,cvh.y]));
 if(!cvh||cvh.n<2)fail('1a 小圖把手數');else{await pg.mouse.move(cvh.x,cvh.y);await pg.mouse.down();await pg.mouse.move(cvh.x+cvh.ux*20,cvh.y+cvh.uy*20,{steps:4});const tag=await pg.evaluate(()=>!!V107H.d);await pg.mouse.up();await pg.waitForTimeout(500);
  const v1=await pg.evaluate(k=>state.revs[0].p[k],cvh.k);console.log('drag',cvh.k,cvh.v0,'→',v1);if(!tag||!(v1>cvh.v0))fail('1a 拖曳未變大 '+v1);
  await pg.keyboard.press('Control+z');await pg.waitForTimeout(800);const v2=await pg.evaluate(k=>state.revs[0].p[k],cvh.k);if(Math.abs(v2-cvh.v0)>1e-9)fail('1a 復原 '+v2);
@@ -48,11 +49,11 @@ const dz=await pg.evaluate(()=>{dzAddCase();const c=state.dzCases[state.dzCases.
 console.log('dz',JSON.stringify(dz));await pg.waitForTimeout(300);
 const dzH=()=>pg.evaluate(()=>{const c=dzCase(),cv=document.getElementById('dzProfCv');document.querySelectorAll('.sec-card').forEach(x=>{if(x.contains(cv))x.classList.remove('folded');});cv.scrollIntoView({block:'center'});const r=cv.getBoundingClientRect(),M=v107DzMap(cv,c,c.secs[0],false);return v107DzItems(c,c.secs[0],M).H.map(h=>({t:h.t,x:r.left+h.x/M.cs,y:r.top+h.y/M.cs,v0:h.v0}));});
 if(!dz.H||!dz.H.find(h=>h.t==='s')||!dz.H.find(h=>h.t==='p')||!dz.prot)fail('1b 把手 '+JSON.stringify(dz));else{
- const w=(await dzH()).find(h=>h.t==='s');await pg.screenshot({path:'/home/claude/out/p46_dz0.png'});console.log('atdz',await pg.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return e?(e.tagName+'#'+e.id):'none';},[w.x,w.y]));await pg.mouse.move(w.x,w.y);await pg.mouse.down();console.log('d',await pg.evaluate(()=>!!V107H.d));await pg.mouse.move(w.x,w.y-25,{steps:4});await pg.mouse.up();await pg.waitForTimeout(400);
+ const w=(await dzH()).find(h=>h.t==='s');await pg.screenshot({path:ENV.OUT+'p46_dz0.png'});console.log('atdz',await pg.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return e?(e.tagName+'#'+e.id):'none';},[w.x,w.y]));await pg.mouse.move(w.x,w.y);await pg.mouse.down();console.log('d',await pg.evaluate(()=>!!V107H.d));await pg.mouse.move(w.x,w.y-25,{steps:4});await pg.mouse.up();await pg.waitForTimeout(400);
  const H1=await pg.evaluate(()=>dzCase().swalls[0].H);console.log('wallH',H1);if(!(H1>2))fail('1b 牆高未變 '+H1);
  const p=await pg.evaluate(()=>{const c=dzCase(),cv=document.getElementById('dzProfCv'),r=cv.getBoundingClientRect(),M=v107DzMap(cv,c,c.secs[0],false),h=v107DzItems(c,c.secs[0],M).H.find(h=>h.t==='p');return {x:r.left+h.x/M.cs,y:r.top+h.y/M.cs,v0:h.v0};});
  await pg.mouse.move(p.x,p.y);await pg.mouse.down();await pg.mouse.move(p.x+30,p.y,{steps:4});await pg.mouse.up();await pg.waitForTimeout(400);
  const B2=await pg.evaluate(()=>dzCase().frb.p.B2_cm);console.log('B2',p.v0,'→',B2);if(!(B2>p.v0))fail('1b 淨距未變 '+B2);
  await pg.keyboard.press('Control+z');await pg.waitForTimeout(500);const B3=await pg.evaluate(()=>dzCase().frb.p.B2_cm);if(B3!==p.v0)fail('1b 復原 '+B3);
- await pg.screenshot({path:'/home/claude/out/p46_dz.png'});}
+ await pg.screenshot({path:ENV.OUT+'p46_dz.png'});}
 console.log(errs.length?errs:'noerr');await b.close();})();

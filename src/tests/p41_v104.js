@@ -1,9 +1,10 @@
 // v10.4 新標準圖 10 項回歸：預設數量對原圖、名冊加入、標準圖、3D、件數取整、岸側構造不產生落差；全部 OK 印 noerr
+const ENV=require('./env.cjs');
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1600,height:950}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
-await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(1200);
-const T=fs.readFileSync('/home/claude/u.tcproj','utf8');await pg.evaluate(t=>applyProject(JSON.parse(t),'u.tcproj'),T);await pg.waitForTimeout(2000);
+await pg.goto(ENV.URL);await pg.waitForTimeout(1200);
+const T=fs.readFileSync(ENV.PROJ,'utf8');await pg.evaluate(t=>applyProject(JSON.parse(t),'u.tcproj'),T);await pg.waitForTimeout(2000);
 const res=[];const rep=(n,ok,msg)=>{res.push(ok);console.log((ok?'OK   ':'FAIL ')+n+'　'+msg);};
 // 1 預設參數數量＝原圖（差異項見 84 號對照表）
 let r=await pg.evaluate(()=>{const E={tro:[['210',96.42],['鋼筋',8364.78],['挖方',303.89]],tzs:[['混凝土砌塊石',162.4],['挖方',342.3]],scd:[['壩體底版',192.96],['場鑄基樁混凝土',56.3],['基樁主筋',5683.44],['基樁內外箍筋',4292.87]],tdr:[['截水溝',5.62],['TGB',4]],fst:[['防汛階梯',31.6],['A 筋',169.62]],sgs2:[['280',83.87],['植筋',640]]},bad=[];

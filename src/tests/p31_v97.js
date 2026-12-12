@@ -1,10 +1,11 @@
 // v9.7：原工具彙整第 3 批（紐澤西護欄新設／整修、消能式落石防護柵與土岩釘、木排樁擋土牆、木構擋土柵）＋3D
-const {chromium}=require('playwright');const fs=require('fs');const OUT='/home/claude/prev/shots/';try{fs.mkdirSync(OUT,{recursive:true});}catch(e){}
+const ENV=require('./env.cjs');
+const {chromium}=require('playwright');const fs=require('fs');const OUT=ENV.OUT+'prev/shots/';try{fs.mkdirSync(OUT,{recursive:true});}catch(e){}
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1600,height:950}});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>d.accept());
 pg.on('console',m=>{if(m.type()==='error')errs.push('console '+m.text().slice(0,200));});
 const fail=m=>errs.push('FAIL '+m);
-await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(1200);
-await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(3000);
+await pg.goto(ENV.URL);await pg.waitForTimeout(1200);
+await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(3000);
 const K=['njn','njr','rff','lwp','wcf'];
 const R=await pg.evaluate(K=>{const o={},A=state.alignment,a=A.startSta||0;
  o.reg=K.map(k=>DN_ORDER.includes(k)&&!!TCO_D[k]&&!!DN2[k].fac);

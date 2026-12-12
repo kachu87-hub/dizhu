@@ -1,11 +1,12 @@
 // v11.6：既有物預設改引線；本測試驗舊畫法（顯示外形），故 shp:true
+const ENV=require('./env.cjs');
 // v9.5：3D 補齊（排水溝／路面、鋪面、既有物、生物通道、護坡基礎補強、自由梁護坡、石樑／嵌石／格框式、箱涵孔、攔石工／鋼格框構件）
-const {chromium}=require('playwright');const fs=require('fs');const OUT='/home/claude/prev/shots/';try{fs.mkdirSync(OUT,{recursive:true});}catch(e){}
+const {chromium}=require('playwright');const fs=require('fs');const OUT=ENV.OUT+'prev/shots/';try{fs.mkdirSync(OUT,{recursive:true});}catch(e){}
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1600,height:950}});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>d.accept());
 pg.on('console',m=>{if(m.type()==='error')errs.push('console '+m.text().slice(0,200));});
 const fail=m=>errs.push('FAIL '+m);
-await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(1200);
-await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(3000);
+await pg.goto(ENV.URL);await pg.waitForTimeout(1200);
+await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(3000);
 const dxf0=await pg.evaluate(()=>buildFullDXF().length);
 const info=await pg.evaluate(()=>{
  const A=state.alignment,a=A.startSta||0,L=(A.endSta||A.totalLength)-a;

@@ -1,10 +1,11 @@
 // v11.3（43 號）：排水＝真的有排水溝、水力＝有流量或結果才算有資料；u.tcproj 兩者皆無 → 預設只顯示 st,rv,grd
+const ENV=require('./env.cjs');
 // v10.0：排水分頁在有中心線時一律顯示（排水溝型式下拉要看得到），隱藏分頁改用崩塌地測
 // v9.1 左側面板精簡：卡片預設摺疊＋記住開合、清單一行摘要、工項分頁依內容顯示＋「＋ 工項」、搜尋框
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const errs=[];const ctx=await b.newContext({viewport:{width:1500,height:1000}});const pg=await ctx.newPage();
 pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>d.accept());pg.on('console',m=>{if(m.type()==='error')errs.push('console '+m.text())});
-const fail=m=>errs.push('FAIL '+m);const W=t=>pg.waitForTimeout(t);const URL='file:///home/claude/tcv4/DiZhu_v11.6.html';
+const fail=m=>errs.push('FAIL '+m);const W=t=>pg.waitForTimeout(t);const URL=ENV.URL;
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});
 await pg.goto(URL);await W(1500);
 // ---- 空專案：六個工項分頁都不顯示，「＋ 工項」在
@@ -15,7 +16,7 @@ const a1=await pg.evaluate(()=>{v91Menu();const n=document.querySelectorAll('#v9
 // v10.1（70 號）：工項多路面、基礎補強、生物通道 → 9 項
 if(a1.n!==9||!a1.vis||a1.cur!=='tab-dn'||a1.vis2)fail('＋工項 '+JSON.stringify(a1));
 // ---- 載入參考專案
-await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await W(2500);
+await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await W(2500);
 const v1=await pg.evaluate(()=>{setViewMode('2D');return V91W.filter(w=>v91RailBtns(w).some(x=>x.offsetParent)).map(w=>w.k).join()});
 if(v1!=='st,rv,grd')fail('依內容顯示 '+v1);
 // 程式切到隱藏工項（檢核前往等）→ 自動出現

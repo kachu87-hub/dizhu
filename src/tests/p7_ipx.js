@@ -1,9 +1,10 @@
 // v6.7 中心線鎖點（端點／中點、F3、平面工具卡片）與插入 IP（工具、Shift＋點、IP 表＋）、由 EP 接續延長
+const ENV=require('./env.cjs');
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1700,height:1100}});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>d.accept());
 const fail=m=>errs.push('FAIL '+m);
-await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(1200);
-await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(3000);
+await pg.goto(ENV.URL);await pg.waitForTimeout(1200);
+await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(3000);
 // UI 位置：鎖點列在平面工具卡片內
 const ui=await pg.evaluate(()=>({row:!!document.querySelector('#v86PlanBar #ipxRow'),snap:!!document.querySelector('#ipxRow #cldSnap'),ins:!!document.querySelector('#v86PlanBar #toolInsIP'),ext:!!document.querySelector('#v86PlanBar #toolExtEP'),oldCk:[...document.querySelectorAll('#clBox input[type=checkbox]')].filter(c=>/dzSnap/.test(c.getAttribute('onchange')||'')&&c.offsetParent!==null).length}));
 if(!ui.row||!ui.snap||!ui.ins||!ui.ext||ui.oldCk)fail('UI '+JSON.stringify(ui));
@@ -73,7 +74,7 @@ if(e1.vips.length&&(e1.vips[0][0]!==e0.vips[0][0]||e1.vips[0][1]!==e0.vips[0][1]
 const sv=await pg.evaluate(()=>{state.snapCfg.mid=false;const o=collectProject();state.snapCfg.mid=true;applyProject(JSON.parse(JSON.stringify(o)),'x');return [o.data.snapCfg,state.snapCfg.mid,document.getElementById('snapMid').classList.contains('active')]});
 if(sv[0].mid!==false||sv[1]!==false||sv[2])fail('存檔 '+JSON.stringify(sv));
 // 舊專案（無 snapCfg）預設全開
-const old=await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj');return state.snapCfg},fs.readFileSync('/home/claude/u.tcproj','utf8'));
+const old=await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj');return state.snapCfg},fs.readFileSync(ENV.PROJ,'utf8'));
 if(!old.end||!old.mid)fail('舊專案預設 '+JSON.stringify(old));
 console.log(JSON.stringify({ui,r1,f3,ins:[before.n,a1.n,a2.n,a3.n,u.n],len:[before.L,a1.L],ext:[e0.end,e1.end]}));
 console.log(errs.length?errs.join('\n'):'noerr');await b.close();})();

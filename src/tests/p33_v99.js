@@ -1,11 +1,12 @@
 // v10.1：鋪面區間移到「路面」分頁 #v101PvHost、既有物移到平面分頁 #v101ExHost
+const ENV=require('./env.cjs');
 // v9.9：鋪面區間欄位可點入輸入、既有路面「中」、結構物左右偏移按鈕、附掛工（試用）
-const {chromium}=require('playwright');const fs=require('fs');const OUT='/home/claude/prev/shots/';try{fs.mkdirSync(OUT,{recursive:true});}catch(e){}
+const {chromium}=require('playwright');const fs=require('fs');const OUT=ENV.OUT+'prev/shots/';try{fs.mkdirSync(OUT,{recursive:true});}catch(e){}
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1600,height:950}});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>d.accept());
 pg.on('console',m=>{if(m.type()==='error')errs.push('console '+m.text().slice(0,200));});
 const fail=m=>errs.push('FAIL '+m);
-await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(1200);
-await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(2500);
+await pg.goto(ENV.URL);await pg.waitForTimeout(1200);
+await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(2500);
 // 1. 鋪面：真的點進欄位打字
 await pg.evaluate(()=>{state.paves=[];v90PvAdd();V90P_OPEN.pv=true;v90PvUI(true);let e=document.getElementById('v101PvHost');while(e){if(e.style)e.style.display='block';e=e.parentElement;}});
 const I=()=>pg.locator('#v101PvHost input');

@@ -1,10 +1,11 @@
 // v11.5（107 號 A～E）：圖例移出格線、不作用欄位灰掉＋原因、邊打邊更新＋單次復原、反亮提示、v113 卡反亮、層數件數反亮、存檔不變。全部 OK 印 noerr
+const ENV=require('./env.cjs');
 const {chromium}=require('playwright');const fs=require('fs');
 const fails=[];const fail=m=>{fails.push(m);console.log('FAIL',m)};
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1600,height:1000}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
  await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){};window.alert=()=>{};window.confirm=()=>true;});
- await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(2000);const E=(f,a)=>pg.evaluate(f,a);
- await E(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(2500);
+ await pg.goto(ENV.URL);await pg.waitForTimeout(2000);const E=(f,a)=>pg.evaluate(f,a);
+ await E(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(2500);
  const j0=await E(()=>JSON.stringify(collectProject()));
  await E(()=>{const st=state.structs.find(s=>s.sty==='cdam');state.structSel=state.structs.indexOf(st);const k=state.sections.findIndex(x=>stAtSec(x).includes(st));selectStationIndex(k);setViewMode('CROSS');setCrossDisplayMode('SINGLE');renderFullScreenCrossSections();pgOpen('st',state.structSel,'CROSS');
    const sc=document.querySelector('#stBox input[onchange^="sltSet(\'p_Btop\'"]').closest('.stsec');stSetSec(sc.dataset.sec,true);});

@@ -1,9 +1,10 @@
 // v6.9 橫斷面偏角（輸入、平面點選、復原、存讀檔、防砂壩排除、DXF）＋護岸依起點樁號編號
+const ENV=require('./env.cjs');
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1700,height:1100}});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>d.accept());
 const fail=m=>errs.push('FAIL '+m);
-await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(1200);
-await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(3000);
+await pg.goto(ENV.URL);await pg.waitForTimeout(1200);
+await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(3000);
 const dxf0=await pg.evaluate(()=>buildFullDXF().length);
 // 選一個非壩位、非曲線點的樁號
 const r0=await pg.evaluate(()=>{const S=state.sections;let k=S.findIndex((s,i)=>i>2&&!secRotBlocked(s.sta)&&!s.side&&s.readL>5);const s=S[k];selectStationIndex(k);

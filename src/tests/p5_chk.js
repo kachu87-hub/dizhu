@@ -1,8 +1,9 @@
 // v6.5 B5 全專案檢核清單：空白專案、示範地形（護岸＋結構物＋排水＋水力）、參考專案 u.tcproj；點列跳位置
+const ENV=require('./env.cjs');
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1700,height:1100}});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>d.accept());
 const fail=m=>errs.push('FAIL '+m);
-await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(1200);
+await pg.goto(ENV.URL);await pg.waitForTimeout(1200);
 const e0=await pg.evaluate(()=>chkRun().map(x=>x.sev+':'+x.cat));
 if(e0.filter(x=>x.startsWith('err:基本資料')).length!==2)fail('空白專案應有 2 個基本資料錯誤 '+e0);
 if(!/檢核/.test(await pg.textContent('#btnChk')))fail('無檢核按鈕');
@@ -24,7 +25,7 @@ const g=await pg.evaluate(()=>({vm:state.viewMode,fl:!!CHK.flash,sel:state.rvSel
 if(g.vm!=='2D'||!g.fl||g.tab==='none')fail('跳位置失敗 '+JSON.stringify(g));
 await pg.screenshot({path:'/tmp/p5_chk.png'});
 // 參考專案
-await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(3000);
+await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(3000);
 const r3=await pg.evaluate(()=>{const t=performance.now();const L=chkRun();return {ms:performance.now()-t,n:chkCount(),L:L.map(x=>x.sev+' '+x.cat+' '+x.obj)}});
 // v10.1：曲型副壩不再套固床工 1.0 m 規定（-1）；兩段重力式護岸加穩定檢核（+2）
 if(r3.n.err!==0||r3.n.warn!==2)fail('u.tcproj 檢核數變了 '+JSON.stringify(r3));

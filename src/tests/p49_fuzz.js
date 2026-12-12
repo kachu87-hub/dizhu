@@ -1,10 +1,11 @@
 // v10.9 ②隨機操作序列：新增／刪除結構物、護岸、控制點、排水、拖曳護岸控制點、Ctrl+Z、存檔重開，
+const ENV=require('./env.cjs');
 // 每次 Ctrl+Z 後的存檔內容必須等於該動作之前；存檔重開必須一致；全部 OK 印 noerr（SEEDS 可指定種子）
 const L=require('./lib109.cjs');
 const SEEDS=(process.env.SEEDS||'11,23,37').split(',').map(Number),N=+(process.env.NOPS||30);
 (async()=>{const all=[];
 for(const seed of SEEDS){
- const {b,pg,errs,fail}=await L.open({proj:'/home/claude/u.tcproj'});await L.defSig(pg);
+ const {b,pg,errs,fail}=await L.open({proj:ENV.PROJ});await L.defSig(pg);
  let r=seed;const rnd=()=>{r=(r*1103515245+12345)%2147483648;return r/2147483648};const pick=a=>a[Math.floor(rnd()*a.length)];
  const model=[];const log=[];
  const ops=['stAdd','stDel','rvAdd','rvDel','cpAdd','cpDrag','dnAdd','dnDel','undo','undo','reopen'];

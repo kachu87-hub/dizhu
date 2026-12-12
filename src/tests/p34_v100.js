@@ -1,11 +1,12 @@
 // v10.0：雪山坑型階梯式固床工（fit 後）、工項清單 74 項與自訂、排水溝型式下拉、壩附掛工掛點、重力式／半重力式擋土牆、左側面板寬度與三欄、DXF 補讀與平面指認既有物
+const ENV=require('./env.cjs');
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1600,height:950}});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>d.accept());
 pg.on('console',m=>{if(m.type()==='error')errs.push('console '+m.text().slice(0,200));});
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));localStorage.removeItem('dz_cat_cfg2');}catch(e){}});
 const fail=m=>errs.push('FAIL '+m);
-await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(1200);
-await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(2500);
+await pg.goto(ENV.URL);await pg.waitForTimeout(1200);
+await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(2500);
 // 1. stf：新增後 fit，基準高不抓到基礎底、趾寬跟著縮、跌水在下游趾
 let r=await pg.evaluate(()=>{const a=state.alignment.startSta;state.structs=[];stAdd(a+220,'sill');state.structSel=0;sltSetType('stf');rebuildAlignmentAndSections();
  const st=state.structs[0],o=TCO_S.stf.run(st.sp,{draw:true}),g=o.P.__g,P=TCO_S.stf.getParams(st.sp),bed=sltBedW(st);

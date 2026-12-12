@@ -1,9 +1,10 @@
 // v7.1 平面圖斷面微調（C1/C2/A5）＋加樁管理（B1/B2/B4）
+const ENV=require('./env.cjs');
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1700,height:1100}});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>d.accept());
 const fail=m=>errs.push('FAIL '+m);const W=t=>pg.waitForTimeout(t);
-await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await W(1200);
-await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await W(3000);
+await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});await pg.goto(ENV.URL);await W(1200);
+await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await W(3000);
 const dxf0=await pg.evaluate(()=>buildFullDXF().length);if(dxf0!==9615196)fail('DXF 長度 '+dxf0);
 // B1 表格
 const t1=await pg.evaluate(()=>({rows:document.querySelectorAll('#xpStaTbl tbody tr').length,cs:JSON.stringify(state.customStations)}));if(t1.rows!==1)fail('加樁表列數 '+t1.rows);
@@ -17,11 +18,11 @@ const s1=await pg.evaluate(()=>({sel:state.selectedStaIdx,on:XP.on,box:document.
 if(s1.sel!==k170||!s1.on||s1.box!=='block')fail('點選樁號未開啟視窗 '+JSON.stringify(s1));if(s1.del==='none')fail('加樁沒有刪除鈕');
 // C2 預覽有內容
 const px=await pg.evaluate(()=>{const c=document.getElementById('xpCv'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=16)if(d[i]+d[i+1]+d[i+2]>120)n++;return n});if(px<200)fail('預覽空白 '+px);
-await pg.screenshot({path:'/home/claude/work/p9_open.png'});
+await pg.screenshot({path:ENV.OUT+'p9_open.png'});
 // C1 拖曳端點到 10°
 const dr=await pg.evaluate(k=>{const s=state.sections[k],g=getPointAndNormalAtStation(s.sta),a=10*Math.PI/180,nx=g.nx*Math.cos(a)-g.ny*Math.sin(a),ny=g.nx*Math.sin(a)+g.ny*Math.cos(a),r=cadCanvas.getBoundingClientRect(),p=xpHandles(s)[0],L=Math.hypot(s.lx-s.cx,s.ly-s.cy)*0.5,q=worldToScreen2D(g.x+nx*L,g.y+ny*L);return {a:{x:r.left+p.x,y:r.top+p.y},b:{x:r.left+q.x,y:r.top+q.y}}},k170);
 await pg.mouse.move(dr.a.x,dr.a.y);await pg.mouse.down();await pg.mouse.move((dr.a.x+dr.b.x)/2,(dr.a.y+dr.b.y)/2);await pg.mouse.move(dr.b.x,dr.b.y);await W(150);
-await pg.screenshot({path:'/home/claude/work/p9_drag.png'});
+await pg.screenshot({path:ENV.OUT+'p9_drag.png'});
 await pg.mouse.up();await W(700);
 let rot=await pg.evaluate(()=>secRotRaw(170));if(!(Math.abs(rot-10)<0.3))fail('拖曳偏角 '+rot);
 // 方向鍵
@@ -35,7 +36,7 @@ await pg.keyboard.press('ArrowDown');await W(400);const s2=await pg.evaluate(()=
 await pg.keyboard.press('ArrowUp');await W(400);
 // A5：設大偏角讓與下一樁交叉 → xpDraw 不出錯；secRotCross 有值
 await pg.evaluate(()=>secRotSet(170,55));await W(400);
-const cr=await pg.evaluate(()=>secRotCross().length);await pg.screenshot({path:'/home/claude/work/p9_cross.png'});
+const cr=await pg.evaluate(()=>secRotCross().length);await pg.screenshot({path:ENV.OUT+'p9_cross.png'});
 await pg.evaluate(()=>secRotSet(170,8));await W(400);
 // B2：先給 170 手動河寬，表格改樁號到 175
 await pg.evaluate(()=>{const k=state.sections.findIndex(s=>Math.abs(s.sta-170)<0.005);selectStationIndex(k);const el=document.getElementById('cv_W');el.value='9.5';el.dispatchEvent(new Event('change'));});await W(600);
@@ -54,7 +55,7 @@ if(!(await pg.evaluate(()=>state.sections.some(s=>s.ptName==='既有涵管'))))f
 await pg.evaluate(()=>{const k=state.sections.findIndex(s=>Math.abs(s.sta-175)<0.005);selectStationIndex(k);xpOpen(true);const s=state.sections[k];state.cam2D.cx=s.cx;state.cam2D.cy=s.cy;requestRedraw();});await W(400);
 const mv=await pg.evaluate(()=>{const s=state.sections[state.selectedStaIdx],g=getPointAndNormalAtStation(186),r=cadCanvas.getBoundingClientRect(),a=worldToScreen2D(s.cx,s.cy),q=worldToScreen2D(g.x,g.y);return {a:{x:r.left+a.x,y:r.top+a.y},b:{x:r.left+q.x,y:r.top+q.y}}});
 await pg.mouse.move(mv.a.x,mv.a.y);await pg.mouse.down();await pg.mouse.move((mv.a.x+mv.b.x)/2,(mv.a.y+mv.b.y)/2);await pg.mouse.move(mv.b.x,mv.b.y);await W(150);
-await pg.screenshot({path:'/home/claude/work/p9_mv.png'});await pg.mouse.up();await W(900);
+await pg.screenshot({path:ENV.OUT+'p9_mv.png'});await pg.mouse.up();await W(900);
 const m2=await pg.evaluate(()=>({s:state.customStations[0].s,ext:state.secExt[state.customStations[0].s.toFixed(2)]}));
 if(!(Math.abs(m2.s-186)<0.1)||!m2.ext||m2.ext.rot!==8)fail('拖曳加樁 '+JSON.stringify(m2));
 // Delete 刪除＋復原
@@ -71,6 +72,6 @@ const r5=await pg.evaluate(()=>{const o=collectProject();applyProject(JSON.parse
 if(r5.rows!==1||r5.cs[0][1]!=='既有涵管')fail('存讀檔 '+JSON.stringify(r5));
 // 切到橫斷面不顯示視窗
 await pg.evaluate(()=>{xpOpen(true);setViewMode('CROSS')});await W(300);if(await pg.evaluate(()=>document.getElementById('xpBox').style.display)!=='none')fail('橫斷面圖仍顯示視窗');
-await pg.screenshot({path:'/home/claude/work/p9_crossview.png'});
+await pg.screenshot({path:ENV.OUT+'p9_crossview.png'});
 console.log(JSON.stringify({rot,rot2,rot3,cr,m1,m2}));
 console.log(errs.length?errs.join('\n'):'noerr');await b.close();})();

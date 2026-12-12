@@ -1,11 +1,12 @@
 // v9.5：拿掉 HEC-RAS 讀檔後，保留的原生功能：多重現期剖面清單、不內插斷面、上游邊界坡降；預設結果與 v9.3.1／v9.4 相同
+const ENV=require('./env.cjs');
 const {chromium}=require('playwright');const fs=require('fs');const crypto=require('crypto');
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1700,height:950}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push('console '+m.text())});pg.on('dialog',d=>d.accept());const fail=m=>errs.push('FAIL '+m);const W=t=>pg.waitForTimeout(t);
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
-await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await W(1500);
+await pg.goto(ENV.URL);await W(1500);
 const h=s=>crypto.createHash('md5').update(s).digest('hex').slice(0,12);
 // 1 預設不變（與 v9.4 測試同一組雜湊）
-await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await W(2500);
+await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await W(2500);
 const r1=await pg.evaluate(()=>{state.hy.Q=[{s0:null,s1:null,q25:300,q50:400}];hyRun();const R=state.hyRes;return {n:R.nodes.length,W:[25,50].map(k=>R.runs[k].W.map(v=>+v.toFixed(6)).join(',')).join('|'),V:[25,50].map(k=>R.runs[k].V.map(v=>+(+v).toFixed(6)).join(',')).join('|'),sh:JSON.stringify(hySheet().rows),bad:hyBad().length,dxf:buildFullDXF().length,pf:state.hy.pf.map(p=>p.name).join(','),interp:state.hy.interp,src:state.hy.src,hec:typeof hecLoadFiles,h5:typeof hecReadHdf}});
 const f1={n:r1.n,W:h(r1.W),V:h(r1.V),sh:h(r1.sh),bad:r1.bad};
 if(JSON.stringify(f1)!==JSON.stringify({n:117,W:'069445f02f37',V:'deaf70b62c5e',sh:'8eec8fb9e076',bad:13}))fail('預設結果與 v9.4 不同 '+JSON.stringify(f1));

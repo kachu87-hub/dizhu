@@ -1,9 +1,10 @@
 // v8.7：八種原工具移植（路面 2、橫向結構物 4、護岸型式 1、生物通道開口式 1）＋控制點 C4 專案座標換算 TWD97
+const ENV=require('./env.cjs');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1600,height:1000}});pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());
 const fail=m=>errs.push('FAIL '+m);
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});
-await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(1200);
+await pg.goto(ENV.URL);await pg.waitForTimeout(1200);
 await pg.evaluate(()=>{loadDemoTerrain()});await pg.waitForTimeout(800);
 const r=await pg.evaluate(()=>{const o={},near=(a,b,t)=>Math.abs(a-b)<=(t||0.01),R=x=>+(+x).toFixed(2),E=[];
  // 一、路面

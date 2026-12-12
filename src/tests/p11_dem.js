@@ -1,10 +1,11 @@
 // v7.3：內政部 DEM（A 大檔串流＋記住檔案自動擷取、C 地面線分實測／DEM、G 卡片收合、H 地形線透明度移入底圖卡片）
+const ENV=require('./env.cjs');
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1700,height:1100}});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>{errs.push('dialog '+d.message());d.accept();});
 const fail=m=>errs.push('FAIL '+m);const W=t=>pg.waitForTimeout(t);const OUT=process.env.OUT||'/tmp';
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});
-await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await W(1200);
-await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await W(3000);
+await pg.goto(ENV.URL);await W(1200);
+await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await W(3000);
 const dxf0=await pg.evaluate(()=>buildFullDXF().length);if(dxf0!==9615196)fail('DXF 長度（無 DEM）'+dxf0);
 // G＋H
 const g=await pg.evaluate(()=>{setViewMode('2D');const tb=document.getElementById('dzMapBox').closest('.tab-content, [id^=tab-]');switchSideTab(tb.id,document.querySelector(`.panel-tab[data-tab="${tb.id}"]`));dzMapUI();const c=[...document.querySelectorAll('#dzMapBox > .sec-card.demfold')];return {n:c.length,fold:c.map(x=>x.classList.contains('folded')),terrIn:!!(c[0]&&c[0].contains(document.getElementById('terrOp'))),fade:!!(c[0]&&c[0].contains(document.getElementById('terrFade')))};});

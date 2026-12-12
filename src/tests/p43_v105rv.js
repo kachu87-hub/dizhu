@@ -1,10 +1,11 @@
 // v10.5 86 號／下一步 25、26：護岸列刪除、專頁鈕去重、操作列、重疊換選、Delete 鍵、自動截開、側欄置中鈕、調 e 提示、復原後分組不跳；全部 OK 印 noerr
+const ENV=require('./env.cjs');
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1500,height:950}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>{errs.push('DIALOG '+d.message());d.accept()});
 const log=(...a)=>console.log(...a);const fail=m=>errs.push('FAIL '+m);
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
-await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(1500);
-await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(3000);
+await pg.goto(ENV.URL);await pg.waitForTimeout(1500);
+await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(3000);
 // 開護岸分頁
 await pg.evaluate(t=>{const b=[...document.querySelectorAll('button,div,a')].filter(x=>x.offsetParent&&x.children.length<4&&x.innerText&&x.innerText.trim()===t);const e=b[b.length-1];if(e)e.click();},'護岸');await pg.waitForTimeout(500);await pg.evaluate(()=>{const c=document.getElementById('rvCard');c&&c.classList.remove('folded');});await pg.waitForTimeout(600);
 // 加一段重疊的左岸
@@ -12,7 +13,7 @@ await pg.evaluate(()=>{const c=rvNorm(JSON.parse(JSON.stringify(Object.assign({}
 const ui=await pg.evaluate(()=>{const rows=[...document.querySelectorAll('#rvBox div[onclick^="rvSel("]')];return {rows:rows.length,vis:rows.map(r=>!!r.offsetParent),del:rows.map(r=>r.querySelectorAll('.v105-del').length),pg:rows.map(r=>[...r.querySelectorAll('button')].filter(b=>/pgOpen\('rv'/.test(b.getAttribute('onclick')||'')&&!b.closest('.v105-ops')).length),ops:rows.map(r=>!!r.querySelector('.v105-ops')),cut:rows.map(r=>!!r.querySelector('.v105-cut')),cen:!!document.getElementById('v105CenBtn'),cenDis:document.getElementById('v105CenBtn')&&document.getElementById('v105CenBtn').disabled,cenVis:!!(document.getElementById('v105CenBtn')||{}).offsetParent};});
 log('UI',JSON.stringify(ui));
 if(ui.del.some(n=>n!==1))fail('del btn');if(ui.pg.some(n=>n!==1))fail('pg dup');if(ui.ops.filter(Boolean).length!==1)fail('ops');if(!ui.cen||ui.cenDis||!ui.cenVis)fail('cen btn');if(ui.cut.filter(Boolean).length<1)fail('cut btn');
-await pg.screenshot({path:'/home/claude/out/t25_side.png',clip:{x:0,y:50,width:475,height:800}});
+await pg.screenshot({path:ENV.OUT+'t25_side.png',clip:{x:0,y:50,width:475,height:800}});
 // 平面重疊處循環點選
 const pt=await pg.evaluate(()=>{const s=100,g=getPointAndNormalAtStation(s),rv=state.revs[0],R=rvAt(rv,s,rvEDefAt(s)),o=(R.e+rvGeo(R,0).a0b)/2,w={x:g.x-g.nx*rvSg(rv)*o,y:g.y-g.ny*rvSg(rv)*o};const c=state.cam2D;c.cx=w.x;c.cy=w.y;c.scale=8;render2DCAD();const q=worldToScreen2D(w.x,w.y),r=cadCanvas.getBoundingClientRect();return {x:r.left+q.x,y:r.top+q.y};});
 await pg.evaluate(()=>{state.rvSel=-1;});
@@ -36,5 +37,5 @@ const n3=await pg.evaluate(()=>state.revs.length);await pg.evaluate(()=>{RV_SIG=
 await pg.keyboard.press('Control+z');await pg.waitForTimeout(1000);
 // 調 e 提示
 await pg.evaluate(()=>{rvSel(0);rvCpSet(0,'e','21.0');});await pg.waitForTimeout(400);const hint=await pg.evaluate(()=>!!document.getElementById('v105CenHint'));log('hint',hint);if(!hint)fail('hint');
-await pg.screenshot({path:'/home/claude/out/t25_hint.png'});
+await pg.screenshot({path:ENV.OUT+'t25_hint.png'});
 console.log(errs.length?errs:'noerr');await b.close();})();

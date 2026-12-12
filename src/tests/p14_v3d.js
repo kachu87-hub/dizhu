@@ -1,10 +1,11 @@
 // v11.3（43 號）：水力分頁只在有流量或結果時顯示，u.tcproj 沒有 → 3D 分頁只剩 顯示,視角,圖層
+const ENV=require('./env.cjs');
 // v8.2：3D 視圖（WebGL、平移縮放、預設視角、左側圖示、結構物／基樁／護岸）
-const {chromium}=require('playwright');const fs=require('fs');const OUT='/home/claude/prev/shots/';try{fs.mkdirSync(OUT,{recursive:true});}catch(e){}
+const {chromium}=require('playwright');const fs=require('fs');const OUT=ENV.OUT+'prev/shots/';try{fs.mkdirSync(OUT,{recursive:true});}catch(e){}
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1600,height:950}});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>d.accept());
 const fail=m=>errs.push('FAIL '+m);
-await pg.goto('file:///home/claude/tcv4/DiZhu_v11.6.html');await pg.waitForTimeout(1200);
-await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(3000);
+await pg.goto(ENV.URL);await pg.waitForTimeout(1200);
+await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(3000);
 const dxf0=await pg.evaluate(()=>buildFullDXF().length);
 await pg.evaluate(()=>setViewMode('3D'));await pg.waitForTimeout(1200);
 const r=await pg.evaluate(()=>{const o={};o.mode=V3D.mode;o.stat=V3D.mesh.stat;o.cnt=[V3D.mesh.terr.cnt,V3D.mesh.obj.st.cnt,V3D.mesh.obj.rv.cnt];

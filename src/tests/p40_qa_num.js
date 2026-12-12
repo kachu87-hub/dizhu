@@ -1,13 +1,14 @@
 // v10.5：v10.5 關閉第 27 項自交裁切（V105.off）後須與 v10.4 完全相同；裁切後的差異另由 p42_v105 檢查
+const ENV=require('./env.cjs');
 // v10.4：改比對 v10.3（交付版）與 v10.4，u.tcproj 不含新型式，所有數字必須完全相同
 // v10.1 再檢查 num.js 併入：u.tcproj 在 v10.1（手動改名後）與 v10.2 的斷面、結構物、護岸、排水、報表、總表、DXF 必須完全相同
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const out={};
-for(const [k,f] of [['a','/home/claude/tcv4/ref/DiZhu_v10.4.html'],['b','/home/claude/tcv4/DiZhu_v11.6.html']]){
+for(const [k,f] of [['a',ENV.REF+'DiZhu_v10.4.html'],['b',ENV.HTML_FILE]]){
 const pg=await b.newPage({viewport:{width:1600,height:950}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
 await pg.goto('file://'+f);await pg.waitForTimeout(1200);if(k==='b')await pg.evaluate(()=>{V105.off=1;});
-await pg.evaluate(t=>applyProject(JSON.parse(t),'u.tcproj'),fs.readFileSync('/home/claude/u.tcproj','utf8'));await pg.waitForTimeout(2500);
+await pg.evaluate(t=>applyProject(JSON.parse(t),'u.tcproj'),fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(2500);
 if(k==='b')await pg.evaluate(()=>{state.structs.forEach(s=>{if(v114On(s)){state.structSel=state.structs.indexOf(s);v114SetWg(false);}});});   // v11.4：原圖型式壩翼切回原工具後與舊版比對（壩翼差異另由 p56 檢查）
 if(k==='b')await pg.evaluate(()=>{state.v112={sedOff:Object.fromEntries(state.structs.map(s=>[s.id,true]))};v112SedReset();rebuildAlignmentAndSections();});   // v11.2：淤砂區關閉後與舊版比對（淤砂區差異另由 p54 檢查）
 if(k==='a')await pg.evaluate(()=>{state.structs.forEach(s=>{if(s.name==='固床工1')s.name='曲型副壩1';});rebuildAlignmentAndSections();});

@@ -1,12 +1,13 @@
 // v6.6 自動存檔與當機復原：修改→備份→關閉→重開提示→還原→手動存檔清除；開著的分頁不算遺留
+const ENV=require('./env.cjs');
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const dir='/tmp/asv_prof_'+Date.now();const ctx=await chromium.launchPersistentContext(dir,{viewport:{width:1600,height:1000}});const errs=[];const fail=m=>errs.push('FAIL '+m);
-const U='file:///home/claude/tcv4/DiZhu_v11.6.html';
+const U=ENV.URL;
 const open=async()=>{const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());await pg.goto(U);await pg.waitForTimeout(1500);return pg};
 let A=await open();
 if(!await A.$('#asvBadge'))fail('無自動存檔標示');
 if(await A.$('#asvDlg'))fail('乾淨啟動不應有復原提示');
-await A.evaluate(t=>applyProject(JSON.parse(t),'u.tcproj'),fs.readFileSync('/home/claude/u.tcproj','utf8'));await A.waitForTimeout(3000);
+await A.evaluate(t=>applyProject(JSON.parse(t),'u.tcproj'),fs.readFileSync(ENV.PROJ,'utf8'));await A.waitForTimeout(3000);
 const a1=await A.evaluate(async()=>{const d0=asvDirty();const s0=await asvSave(false);state.axisNodes[0].x+=1.234;const d1=asvDirty();const t=performance.now();const s1=await asvSave(false);const ms=performance.now()-t;const L=await asvAll();return {d0,s0,d1,s1,ms,n:L.length,name:L[0]&&L[0].name,x:state.axisNodes[0].x,badge:document.getElementById('asvBadge').textContent}});
 if(a1.d0||a1.s0)fail('載入後不應判為修改 '+JSON.stringify(a1));
 if(!a1.d1||!a1.s1||a1.n!==1)fail('修改後應備份 '+JSON.stringify(a1));

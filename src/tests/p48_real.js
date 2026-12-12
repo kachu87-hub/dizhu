@@ -1,7 +1,8 @@
 // v10.9 ①真實專案回歸：使用者上傳的專案與 DXF。載入無錯、數量有限值、存檔重開一致；無地面→由底圖重建；已有中心線再匯入 DXF 保留中心線、Ctrl+Z 一步退回；全部 OK 印 noerr
+const ENV=require('./env.cjs');
 const L=require('./lib109.cjs');const fs=require('fs');
 (async()=>{const all=[];
-for(const f of ['/home/claude/u.tcproj',L.FX+'u1147.tcproj',L.FX+'u1147_pts.tcproj']){
+for(const f of [ENV.PROJ,L.FX+'u1147.tcproj',L.FX+'u1147_pts.tcproj']){
  const {b,pg,errs,fail}=await L.open({proj:f});await L.defSig(pg);
  const r=await pg.evaluate(()=>{const q=state.revs.map(rv=>rv._q?[rv._q.lenB,rv._q.V]:null);const s1=__sig();const j=collectProject();applyProject(JSON.parse(JSON.stringify(j)),'re.tcproj');return {q,s1}});
  await pg.waitForTimeout(2500);const s2=await pg.evaluate(()=>__sig());const d=await pg.evaluate(([a,b])=>__diff(a,b),[r.s1,s2]);

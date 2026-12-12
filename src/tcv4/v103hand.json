@@ -1,0 +1,169 @@
+{
+ "說明": "v10.3 當時直接在成品 HTML 上的修改（未回寫到模組），由 build.py 在 patch.py 之後依序套用；每筆 [原文, 新文] 都必須在當下唯一。",
+ "edits": [
+  [
+   "<title>砥柱 DiZhu v10.2 — 水保構造物縱橫斷面 CAD（結構物・護岸・土方・崩塌地整治）</title>\n",
+   "<title>砥柱 DiZhu v10.3 — 水保構造物縱橫斷面 CAD（結構物・護岸・土方・崩塌地整治）</title>\n"
+  ],
+  [
+   "  .top-ribbon, .side-panel {\n",
+   "  .top-ribbon, :is(.side-panel,.dz-light) {\n"
+  ],
+  [
+   "  .side-panel { background:#ffffff; border-right:1px solid #d7dde6; }\n",
+   "  :is(.side-panel,.dz-light) { background:#ffffff; border-right:1px solid #d7dde6; }\n"
+  ],
+  [
+   "  .top-ribbon .btn, .side-panel .btn, .top-ribbon .btn.amber, .side-panel .btn.amber, .top-ribbon .btn.magenta, .side-panel .btn.magenta, .top-ribbon .btn.green, .side-panel .btn.green, .top-ribbon .btn.cyan-strong, .side-panel .btn.cyan-strong { background:#ffffff; color:#1e293b; border:1px solid #aab4c4; }\n  .top-ribbon .btn:hover, .side-panel .btn:hover, .top-ribbon .btn.amber:hover, .side-panel .btn.amber:hover, .top-ribbon .btn.magenta:hover, .side-panel .btn.magenta:hover, .top-ribbon .btn.green:hover, .side-panel .btn.green:hover, .top-ribbon .btn.cyan-strong:hover, .side-panel .btn.cyan-strong:hover { background:#f1f5f9; color:#0f172a; border-color:#0e7490; }\n  .top-ribbon .btn.active, .side-panel .btn.active, .top-ribbon .btn.amber.active, .side-panel .btn.amber.active, .top-ribbon .btn.magenta.active, .side-panel .btn.magenta.active, .top-ribbon .btn.green.active, .side-panel .btn.green.active, .top-ribbon .btn.cyan-strong.active, .side-panel .btn.cyan-strong.active { background:#059669; color:#ffffff; border-color:#059669; font-weight:700; box-shadow:none; }\n  .top-ribbon .btn.primary, .side-panel .btn.primary { background:#0e7490; color:#ffffff; border-color:#0e7490; font-weight:700; }\n  .top-ribbon .btn.primary:hover, .side-panel .btn.primary:hover { background:#155e75; color:#ffffff; }\n  .top-ribbon .btn.danger, .side-panel .btn.danger { color:#dc2626; border-color:rgba(220,38,38,.5); }\n  .top-ribbon .btn.danger:hover, .side-panel .btn.danger:hover { background:rgba(220,38,38,.08); color:#b91c1c; border-color:#dc2626; }\n",
+   "  .top-ribbon .btn, :is(.side-panel,.dz-light) .btn, .top-ribbon .btn.amber, :is(.side-panel,.dz-light) .btn.amber, .top-ribbon .btn.magenta, :is(.side-panel,.dz-light) .btn.magenta, .top-ribbon .btn.green, :is(.side-panel,.dz-light) .btn.green, .top-ribbon .btn.cyan-strong, :is(.side-panel,.dz-light) .btn.cyan-strong { background:#ffffff; color:#1e293b; border:1px solid #aab4c4; }\n  .top-ribbon .btn:hover, :is(.side-panel,.dz-light) .btn:hover, .top-ribbon .btn.amber:hover, :is(.side-panel,.dz-light) .btn.amber:hover, .top-ribbon .btn.magenta:hover, :is(.side-panel,.dz-light) .btn.magenta:hover, .top-ribbon .btn.green:hover, :is(.side-panel,.dz-light) .btn.green:hover, .top-ribbon .btn.cyan-strong:hover, :is(.side-panel,.dz-light) .btn.cyan-strong:hover { background:#f1f5f9; color:#0f172a; border-color:#0e7490; }\n  .top-ribbon .btn.active, :is(.side-panel,.dz-light) .btn.active, .top-ribbon .btn.amber.active, :is(.side-panel,.dz-light) .btn.amber.active, .top-ribbon .btn.magenta.active, :is(.side-panel,.dz-light) .btn.magenta.active, .top-ribbon .btn.green.active, :is(.side-panel,.dz-light) .btn.green.active, .top-ribbon .btn.cyan-strong.active, :is(.side-panel,.dz-light) .btn.cyan-strong.active { background:#059669; color:#ffffff; border-color:#059669; font-weight:700; box-shadow:none; }\n  .top-ribbon .btn.primary, :is(.side-panel,.dz-light) .btn.primary { background:#0e7490; color:#ffffff; border-color:#0e7490; font-weight:700; }\n  .top-ribbon .btn.primary:hover, :is(.side-panel,.dz-light) .btn.primary:hover { background:#155e75; color:#ffffff; }\n  .top-ribbon .btn.danger, :is(.side-panel,.dz-light) .btn.danger { color:#dc2626; border-color:rgba(220,38,38,.5); }\n  .top-ribbon .btn.danger:hover, :is(.side-panel,.dz-light) .btn.danger:hover { background:rgba(220,38,38,.08); color:#b91c1c; border-color:#dc2626; }\n"
+  ],
+  [
+   "  .side-panel .panel-tabs { background:#f8fafc; }\n  .side-panel .panel-tab:hover { color:#0f172a; }\n  .side-panel .panel-tab.active { background:#ffffff; }\n  .side-panel .sec-card { background:#f8fafc; }\n  .side-panel #earthSubTabs { background:#ffffff; }\n  .side-panel #earthSubTabs button.st { background:#ffffff; color:#475569; border-color:#d7dde6; }\n  .side-panel #earthSubTabs button.st:hover { color:#0f172a; border-color:#0e7490; }\n  .side-panel #earthSubTabs button.st.on { background:#059669; color:#ffffff; border-color:#059669; }\n  .side-panel .input-num, .side-panel .input-select, .side-panel .input-text, .side-panel .vip-in, .side-panel .pf-ta { background:#ffffff; color:#1e293b; border-color:#aab4c4; }\n  .side-panel .input-num:disabled, .side-panel .vip-in:disabled { background:#f1f5f9; }\n  .side-panel select option { background:#ffffff; color:#1e293b; }\n  .side-panel .pt-table-wrap { background:#ffffff; }\n  .side-panel table.pt-table th { background:#e8ecf2; color:#0e7490; border-bottom-color:#aab4c4; }\n  .side-panel table.pt-table td { border-bottom-color:#e5e9f0; }\n  .side-panel table.pt-table tr:hover td { background:rgba(14,116,144,.08); }\n  .side-panel .ip-r-input { background:#ffffff; color:#a16207; }\n  .side-panel .dxf-diag-box { background:#f8fafc; color:#334155; }\n  .side-panel .kpi-box { background:#ffffff; }\n  .side-panel .badge-pill { background:rgba(14,116,144,.10); }\n  .side-panel .gv-sel td { background:rgba(14,116,144,.12); }\n  .side-panel .op-add { color:#0e7490; background:rgba(14,116,144,.10); }\n  .side-panel .op-drag { color:#047857; background:rgba(5,150,105,.10); }\n  .side-panel .op-del { color:#be123c; background:rgba(190,18,60,.08); }\n  .side-panel .op-drop { color:#b45309; background:rgba(180,83,9,.10); }\n  .side-panel .op-zoom { color:#6d28d9; background:rgba(109,40,217,.08); }\n  .side-panel .op-pan { color:#a16207; background:rgba(161,98,7,.10); }\n  .side-panel .op-sel { color:#0369a1; background:rgba(3,105,161,.08); }\n  .side-panel .panel-body::-webkit-scrollbar-thumb { background:#cbd5e1; }\n",
+   "  :is(.side-panel,.dz-light) .panel-tabs { background:#f8fafc; }\n  :is(.side-panel,.dz-light) .panel-tab:hover { color:#0f172a; }\n  :is(.side-panel,.dz-light) .panel-tab.active { background:#ffffff; }\n  :is(.side-panel,.dz-light) .sec-card { background:#f8fafc; }\n  :is(.side-panel,.dz-light) #earthSubTabs { background:#ffffff; }\n  :is(.side-panel,.dz-light) #earthSubTabs button.st { background:#ffffff; color:#475569; border-color:#d7dde6; }\n  :is(.side-panel,.dz-light) #earthSubTabs button.st:hover { color:#0f172a; border-color:#0e7490; }\n  :is(.side-panel,.dz-light) #earthSubTabs button.st.on { background:#059669; color:#ffffff; border-color:#059669; }\n  :is(.side-panel,.dz-light) .input-num, :is(.side-panel,.dz-light) .input-select, :is(.side-panel,.dz-light) .input-text, :is(.side-panel,.dz-light) .vip-in, :is(.side-panel,.dz-light) .pf-ta { background:#ffffff; color:#1e293b; border-color:#aab4c4; }\n  :is(.side-panel,.dz-light) .input-num:disabled, :is(.side-panel,.dz-light) .vip-in:disabled { background:#f1f5f9; }\n  :is(.side-panel,.dz-light) select option { background:#ffffff; color:#1e293b; }\n  :is(.side-panel,.dz-light) .pt-table-wrap { background:#ffffff; }\n  :is(.side-panel,.dz-light) table.pt-table th { background:#e8ecf2; color:#0e7490; border-bottom-color:#aab4c4; }\n  :is(.side-panel,.dz-light) table.pt-table td { border-bottom-color:#e5e9f0; }\n  :is(.side-panel,.dz-light) table.pt-table tr:hover td { background:rgba(14,116,144,.08); }\n  :is(.side-panel,.dz-light) .ip-r-input { background:#ffffff; color:#a16207; }\n  :is(.side-panel,.dz-light) .dxf-diag-box { background:#f8fafc; color:#334155; }\n  :is(.side-panel,.dz-light) .kpi-box { background:#ffffff; }\n  :is(.side-panel,.dz-light) .badge-pill { background:rgba(14,116,144,.10); }\n  :is(.side-panel,.dz-light) .gv-sel td { background:rgba(14,116,144,.12); }\n  :is(.side-panel,.dz-light) .op-add { color:#0e7490; background:rgba(14,116,144,.10); }\n  :is(.side-panel,.dz-light) .op-drag { color:#047857; background:rgba(5,150,105,.10); }\n  :is(.side-panel,.dz-light) .op-del { color:#be123c; background:rgba(190,18,60,.08); }\n  :is(.side-panel,.dz-light) .op-drop { color:#b45309; background:rgba(180,83,9,.10); }\n  :is(.side-panel,.dz-light) .op-zoom { color:#6d28d9; background:rgba(109,40,217,.08); }\n  :is(.side-panel,.dz-light) .op-pan { color:#a16207; background:rgba(161,98,7,.10); }\n  :is(.side-panel,.dz-light) .op-sel { color:#0369a1; background:rgba(3,105,161,.08); }\n  :is(.side-panel,.dz-light) .panel-body::-webkit-scrollbar-thumb { background:#cbd5e1; }\n"
+  ],
+  [
+   "  .side-panel [style*=\"color:#fff\"], .side-panel [style*=\"color: #fff\"], .top-ribbon [style*=\"color:#fff\"], .side-panel [style*=\"color:#e2e8f0\"], .side-panel [style*=\"color:#cbd5e1\"], .side-panel [style*=\"color: rgb(203, 213, 225)\"] { color:#0f172a !important; }\n  .side-panel [style*=\"color:#ffd08a\"], .side-panel [style*=\"color:#ffd166\"], .side-panel [style*=\"color:#ffaa00\"], .side-panel [style*=\"color: rgb(255, 208, 138)\"] { color:#b45309 !important; }\n  .side-panel [style*=\"color:#7dd3fc\"], .side-panel [style*=\"color: rgb(125, 211, 252)\"], .side-panel [style*=\"color:#93c5fd\"] { color:#0369a1 !important; }\n  .side-panel [style*=\"color:#38bdf8\"] { color:#0284c7 !important; }\n  .side-panel [style*=\"color:#ffb066\"], .side-panel [style*=\"color: rgb(255, 176, 102)\"] { color:#c2410c !important; }\n  .side-panel [style*=\"color:#ff7ae0\"], .side-panel [style*=\"color:#ff4fd8\"] { color:#a21caf !important; }\n  .side-panel [style*=\"color:#ffe600\"], .side-panel [style*=\"color: rgb(255, 230, 0)\"] { color:#a16207 !important; }\n  .side-panel [style*=\"color:#ff7b92\"], .side-panel [style*=\"color:#ff6b88\"], .side-panel [style*=\"color: rgb(255, 123, 146)\"] { color:#be123c !important; }\n  .side-panel [style*=\"color:#8b9bb4\"], .side-panel [style*=\"color: rgb(139, 155, 180)\"] { color:#64748b !important; }\n  .side-panel [style*=\"color:#00e676\"], .side-panel [style*=\"color:#00f0ff\"] { color:#047857 !important; }\n  .side-panel [style*=\"#233146\"], .side-panel [style*=\"#131c2b\"] { border-color:#d7dde6 !important; }\n",
+   "  :is(.side-panel,.dz-light) [style*=\"color:#fff\"], :is(.side-panel,.dz-light) [style*=\"color: #fff\"], .top-ribbon [style*=\"color:#fff\"], :is(.side-panel,.dz-light) [style*=\"color:#e2e8f0\"], :is(.side-panel,.dz-light) [style*=\"color:#cbd5e1\"], :is(.side-panel,.dz-light) [style*=\"color: rgb(203, 213, 225)\"] { color:#0f172a !important; }\n  :is(.side-panel,.dz-light) [style*=\"color:#ffd08a\"], :is(.side-panel,.dz-light) [style*=\"color:#ffd166\"], :is(.side-panel,.dz-light) [style*=\"color:#ffaa00\"], :is(.side-panel,.dz-light) [style*=\"color: rgb(255, 208, 138)\"] { color:#b45309 !important; }\n  :is(.side-panel,.dz-light) [style*=\"color:#7dd3fc\"], :is(.side-panel,.dz-light) [style*=\"color: rgb(125, 211, 252)\"], :is(.side-panel,.dz-light) [style*=\"color:#93c5fd\"] { color:#0369a1 !important; }\n  :is(.side-panel,.dz-light) [style*=\"color:#38bdf8\"] { color:#0284c7 !important; }\n  :is(.side-panel,.dz-light) [style*=\"color:#ffb066\"], :is(.side-panel,.dz-light) [style*=\"color: rgb(255, 176, 102)\"] { color:#c2410c !important; }\n  :is(.side-panel,.dz-light) [style*=\"color:#ff7ae0\"], :is(.side-panel,.dz-light) [style*=\"color:#ff4fd8\"] { color:#a21caf !important; }\n  :is(.side-panel,.dz-light) [style*=\"color:#ffe600\"], :is(.side-panel,.dz-light) [style*=\"color: rgb(255, 230, 0)\"] { color:#a16207 !important; }\n  :is(.side-panel,.dz-light) [style*=\"color:#ff7b92\"], :is(.side-panel,.dz-light) [style*=\"color:#ff6b88\"], :is(.side-panel,.dz-light) [style*=\"color: rgb(255, 123, 146)\"] { color:#be123c !important; }\n  :is(.side-panel,.dz-light) [style*=\"color:#8b9bb4\"], :is(.side-panel,.dz-light) [style*=\"color: rgb(139, 155, 180)\"] { color:#64748b !important; }\n  :is(.side-panel,.dz-light) [style*=\"color:#00e676\"], :is(.side-panel,.dz-light) [style*=\"color:#00f0ff\"] { color:#047857 !important; }\n  :is(.side-panel,.dz-light) [style*=\"#233146\"], :is(.side-panel,.dz-light) [style*=\"#131c2b\"] { border-color:#d7dde6 !important; }\n"
+  ],
+  [
+   "        <div class=\"brand-titlewrap\"><span class=\"brand-title\">砥柱</span><span class=\"brand-title-en\">DiZhu v10.2</span></div>\n",
+   "        <div class=\"brand-titlewrap\"><span class=\"brand-title\">砥柱</span><span class=\"brand-title-en\">DiZhu v10.3</span></div>\n"
+  ],
+  [
+   "  state.v871Drag = { x: e.clientX, y: e.clientY }; requestRedraw();\n});\n\n/* ============================================================================\n",
+   "  state.v871Drag = { x: e.clientX, y: e.clientY }; requestRedraw();\n});\n\n/* v10.3：平面把手（v102mod）要比 xpmod／cldmod／ipxmod 的攔截先處理 */\nwindow.addEventListener('mousedown', e => { if (typeof window.v102PhDown === 'function') { try { window.v102PhDown(e); } catch (er) { } } }, true);\n\n/* ============================================================================\n"
+  ],
+  [
+   "      const T = g.trench; ctx.strokeStyle = '#ff4fd8'; ctx.lineWidth = isLarge ? 1.1 : 0.8; ctx.setLineDash([7, 4]); ctx.beginPath();\n",
+   "      const T = g.trench; ctx.strokeStyle = '#ff4fd8'; ctx.lineWidth = isLarge ? 0.7 : 0.5; ctx.setLineDash([7, 4]); ctx.beginPath();\n"
+  ],
+  [
+   "    else G.polys.forEach(pg => { const M = RV_MAT[pg.m] || RV_MAT.conc; ctx.strokeStyle = M.c; ctx.fillStyle = M.f; ctx.lineWidth = (isLarge ? 1.8 : 1.2) * (sel ? 1.4 : 1);\n",
+   "    else G.polys.forEach(pg => { const M = RV_MAT[pg.m] || RV_MAT.conc; ctx.strokeStyle = M.c; ctx.fillStyle = M.f; ctx.lineWidth = (isLarge ? 0.8 : 0.6) * (sel ? 1.3 : 1); if (sel) ctx.strokeStyle = '#fde047';\n"
+  ],
+  [
+   "}\nfunction rvRenderUI() {\n",
+   "}\nvar RV_TOT_HTML = '';\nfunction rvRenderUI() {\n"
+  ],
+  [
+   "        <div style=\"display:flex;gap:3px;align-items:center;\"><b style=\"color:${col};font-size:10.5px;width:38px;white-space:nowrap;\">${rvShort(rv)}</b>${rvStaIn('s0', rv.s0 ?? L.a, '', i, 68)}<span>～</span>${rvStaIn('s1', rv.s1 ?? L.b, '', i, 68)}</div>\n",
+   "        <div style=\"display:flex;gap:4px;align-items:center;flex-wrap:wrap;\"><b style=\"color:${col};font-size:11px;white-space:nowrap;\">${rvShort(rv)}</b>${rv.lk ? '<span title=\"與同組護岸連動（端點跟著壩走，參數可同步）\" style=\"font-size:10px;color:#7c3aed;\">🔗</span>' : ''}<span style=\"flex:1 1 auto;\"></span><button class=\"btn\" style=\"padding:0 6px;font-size:10.5px;\" onclick=\"event.stopPropagation();pgOpen('rv',${i})\" title=\"進入此段的專頁（全部參數、檢核、數量）\">✎ 專頁</button><button class=\"btn\" style=\"padding:0 6px;font-size:10.5px;\" onclick=\"event.stopPropagation();rvSel(${i});rvStdOpen()\" title=\"開啟標準圖（典型斷面、細節、數量）\">📐 標準圖</button></div>\n        <div style=\"display:flex;gap:3px;align-items:center;flex-wrap:wrap;margin-top:2px;\">${rvStaIn('s0', rv.s0 ?? L.a, '', i, 68)}<span>～</span>${rvStaIn('s1', rv.s1 ?? L.b, '', i, 68)}</div>\n"
+  ],
+  [
+   "      if (cut) h += `<div style=\"font-size:10px;color:#7c3aed;margin-top:2px;\">${pcs.length ? '保留 ' + pcs.map(x => `${formatStation(x.a)}～${formatStation(x.b)}`).join('、') : '全段被結構物截斷'}${rv.ign ? '（已忽略截斷）' : '（被壩體／側牆自動截斷）'}</div>`;\n",
+   "      if (cut) h += `<div style=\"font-size:10px;color:#7c3aed;margin-top:2px;line-height:1.5;\">${pcs.length ? pcs.map((x, k) => `<div>段${k + 1}　${formatStation(x.a)}～${formatStation(x.b)}　<span style=\"color:var(--text-muted);\">${rvF(x.b - x.a, 1)} m${x.ja ? '・接' + (x.ja.kind === 'wall' ? '側牆' : '壩面') : ''}${x.jb ? '・接' + (x.jb.kind === 'wall' ? '側牆' : '壩面') : ''}</span></div>`).join('') : '全段被結構物截斷'}${rv.ign ? '（已忽略截斷）' : ''}${pcs.length > 1 && !rv.ign && !rv.lk ? `<button class=\"btn\" style=\"padding:0 6px;font-size:10.5px;margin-top:2px;\" onclick=\"event.stopPropagation();v103RvSplit(${i})\" title=\"把每一段拆成獨立護岸（各自一筆）；仍與壩、固床工連動，壩移動時端點自動跟著移，壩刪除後自動合併回一筆\">✂ 拆成 ${pcs.length} 筆獨立護岸</button>` : ''}</div>`;\n      if (rv.lk) h += `<div style=\"font-size:10px;color:#7c3aed;margin-top:2px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;\" onclick=\"event.stopPropagation()\"><label title=\"勾選：同組各段的型式與參數互相同步（段長、加高、拉寬各段仍可不同）\"><input type=\"checkbox\" ${rv.lk.sync ? 'checked' : ''} onchange=\"v103LkSyncSet(${i},this.checked)\"> 同步同組參數</label><button class=\"btn\" style=\"padding:0 6px;font-size:10.5px;\" onclick=\"v103LkMerge(${i})\" title=\"把同組各段合併回一筆護岸（以此組第一段的參數為準）\">⤺ 合併回一筆</button></div>`;\n"
+  ],
+  [
+   "    <div style=\"margin-top:6px;border:1px solid var(--border-dim);border-radius:4px;max-height:320px;overflow-y:auto;\">${rows || '<div style=\"padding:8px;text-align:center;color:var(--text-muted);font-size:11px;\">尚無護岸（無護岸路段設計線＝地形線）</div>'}</div>\n",
+   "    <div style=\"margin-top:6px;border:1px solid var(--border-dim);border-radius:4px;max-height:320px;overflow-y:auto;overflow-x:hidden;\">${rows || '<div style=\"padding:8px;text-align:center;color:var(--text-muted);font-size:11px;\">尚無護岸（無護岸路段設計線＝地形線）</div>'}</div>\n"
+  ],
+  [
+   "      <div style=\"display:flex;gap:4px;flex-wrap:wrap;margin-top:8px;\"><button class=\"btn\" onclick=\"rvStdOpen()\">標準圖</button><button class=\"btn\" onclick=\"rvCopyOpp()\" title=\"複製這段到對岸（之後互不連動）\">複製到對岸</button><button class=\"btn danger\" onclick=\"rvDel()\">刪除</button></div>\n",
+   "      <div style=\"display:flex;gap:4px;flex-wrap:wrap;margin-top:8px;\"><button class=\"btn\" onclick=\"rvStdOpen()\">標準圖</button><button class=\"btn\" onclick=\"rvCopyOpp()\" title=\"複製這段到對岸（之後互不連動）\">複製到對岸</button><button class=\"btn\" onclick=\"v103CenterOpen()\" title=\"把中心線調到左右護岸的中間（先預覽新舊線，確認後才套用，可 Ctrl+Z 復原）\">⇔ 中心線置中</button><button class=\"btn danger\" onclick=\"rvDel()\">刪除</button></div>\n"
+  ],
+  [
+   "  }\n  if (TT.n) {\n",
+   "  }\n  RV_TOT_HTML = '';\n  if (TT.n) {\n"
+  ],
+  [
+   "    h += `<div style=\"margin-top:8px;font-size:11px;\"><table class=\"pt-table\"><thead><tr><th>項目</th><th>左岸</th><th>右岸</th><th>合計</th></tr></thead><tbody><tr><td>段數／實長 m</td>${[T2[0], T2[1], TT].map(t => `<td style=\"text-align:right;\">${t.n}／${rvF(t.lenB, 1)}</td>`).join('')}</tr>${keys.map(k => `<tr><td>${k.it} (${k.u})</td>${[T2[0], T2[1], TT].map(t => `<td style=\"text-align:right;\">${rvF(val(t, k), ['處', '支', '座'].includes(k.u) ? 0 : 1)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;\n",
+   "    RV_TOT_HTML = `<div style=\"margin-top:8px;font-size:11px;\"><table class=\"pt-table\"><thead><tr><th>項目</th><th>左岸</th><th>右岸</th><th>合計</th></tr></thead><tbody><tr><td>段數／實長 m</td>${[T2[0], T2[1], TT].map(t => `<td style=\"text-align:right;\">${t.n}／${rvF(t.lenB, 1)}</td>`).join('')}</tr>${keys.map(k => `<tr><td>${k.it} (${k.u})</td>${[T2[0], T2[1], TT].map(t => `<td style=\"text-align:right;\">${rvF(val(t, k), ['處', '支', '座'].includes(k.u) ? 0 : 1)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;\n    h += `<div style=\"margin-top:8px;font-size:11px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;\"><span>全線護岸 <b>${TT.n}</b> 段，實長 <b>${rvF(TT.lenB, 1)}</b> m（左 ${T2[0].n}／右 ${T2[1].n} 段）</span><button class=\"btn\" style=\"padding:0 6px;\" onclick=\"v103RvTot()\" title=\"在專頁開啟全線數量總表\">📊 數量總表</button></div>`;\n"
+  ],
+  [
+   "  c.strokeStyle = '#64748b'; c.lineWidth = 1; c.beginPath(); for (let a = x0; a <= x1; a += 0.1) { const y = Y(gz(Math.max(0, a))); a === x0 ? c.moveTo(X(a), y) : c.lineTo(X(a), y); } c.stroke();\n",
+   "  c.strokeStyle = '#64748b'; c.lineWidth = 0.7; c.beginPath(); for (let a = x0; a <= x1; a += 0.1) { const y = Y(gz(Math.max(0, a))); a === x0 ? c.moveTo(X(a), y) : c.lineTo(X(a), y); } c.stroke();\n"
+  ],
+  [
+   "  G.polys.forEach(pg => { const M = RV_MAT[pg.m] || RV_MAT.conc; c.fillStyle = M.f.replace(/0\\.\\d+\\)$/, '0.25)'); c.strokeStyle = M.c; c.lineWidth = thumb ? 1 : 1.5; c.beginPath(); pg.pts.forEach((q, i) => (i ? c.lineTo(X(q[0]), Y(q[1])) : c.moveTo(X(q[0]), Y(q[1])))); c.closePath(); c.fill(); c.stroke(); });\n",
+   "  G.polys.forEach(pg => { const M = RV_MAT[pg.m] || RV_MAT.conc; c.fillStyle = M.f.replace(/0\\.\\d+\\)$/, '0.25)'); c.strokeStyle = M.c; c.lineWidth = thumb ? 0.7 : 0.9; c.beginPath(); pg.pts.forEach((q, i) => (i ? c.lineTo(X(q[0]), Y(q[1])) : c.moveTo(X(q[0]), Y(q[1])))); c.closePath(); c.fill(); c.stroke(); });\n"
+  ],
+  [
+   "  Object.entries(D).forEach(([kk, sg]) => { if (!sg) return; const on = kk === focus; c.strokeStyle = on ? '#fde047' : 'rgba(226,232,240,.45)'; c.fillStyle = c.strokeStyle; c.lineWidth = on ? 2.5 : 1; c.beginPath(); c.moveTo(X(sg[0][0]), Y(sg[0][1])); c.lineTo(X(sg[1][0]), Y(sg[1][1])); c.stroke(); [sg[0], sg[1]].forEach(q => { c.beginPath(); c.arc(X(q[0]), Y(q[1]), on ? 3 : 2, 0, 7); c.fill(); }); const q = T.params.find(x => x.k === kk); c.fillText(kk + (on && q ? ' ' + q.nm.replace(/\\s*\\(.*?\\)/g, '') : ''), (X(sg[0][0]) + X(sg[1][0])) / 2 + 4, (Y(sg[0][1]) + Y(sg[1][1])) / 2 - 4); });\n",
+   "  Object.entries(D).forEach(([kk, sg]) => { if (!sg) return; const on = kk === focus; c.strokeStyle = on ? '#fde047' : 'rgba(226,232,240,.45)'; c.fillStyle = c.strokeStyle; c.lineWidth = on ? 1.6 : 0.7; c.beginPath(); c.moveTo(X(sg[0][0]), Y(sg[0][1])); c.lineTo(X(sg[1][0]), Y(sg[1][1])); c.stroke(); [sg[0], sg[1]].forEach(q => { c.beginPath(); c.arc(X(q[0]), Y(q[1]), on ? 3 : 2, 0, 7); c.fill(); }); const q = T.params.find(x => x.k === kk); c.fillText(kk + (on && q ? ' ' + q.nm.replace(/\\s*\\(.*?\\)/g, '') : ''), (X(sg[0][0]) + X(sg[1][0])) / 2 + 4, (Y(sg[0][1]) + Y(sg[1][1])) / 2 - 4); });\n"
+  ],
+  [
+   "  if (!st || state.stAccSel || !sbIsDam(st) || !(st.p.h1 > 0)) { el.innerHTML = ''; return; }\n",
+   "  if (!st || state.stAccSel || !sbIsDam(st) || !(st.p.h1 > 0 || (typeof sltOn === 'function' && sltOn(st)))) { el.innerHTML = ''; return; }\n"
+  ],
+  [
+   "  const L = (state.structs || []).filter(st => sbIsDam(st) && st.p.h1 > 0); if (!L.length) return null;\n",
+   "  const L = (state.structs || []).filter(st => sbIsDam(st) && (st.p.h1 > 0 || (typeof sltOn === 'function' && sltOn(st)))); if (!L.length) return null;\n"
+  ],
+  [
+   "  const add = (x, y) => { const pr = projectWorldPointToAlignment(x, y); if (!pr || pr.dist > 60) return; const g = getPointAndNormalAtStation(pr.sta); if (!g) return; if (pr.sta < al.startSta - 0.01 || pr.sta > al.endSta + 0.01) return; out.push({ s: pr.sta, o: -((x - g.x) * g.nx + (y - g.y) * g.ny) }); };\n",
+   "  const add = (x, y) => { const pr = projectWorldPointToAlignment(x, y); if (!pr || pr.dist > (window.V103EX ? V103EX.range : 60)) return; const g = getPointAndNormalAtStation(pr.sta); if (!g) return; if (pr.sta < al.startSta - 0.01 || pr.sta > al.endSta + 0.01) return; out.push({ s: pr.sta, o: -((x - g.x) * g.nx + (y - g.y) * g.ny) }); };\n"
+  ],
+  [
+   "  let d = document.getElementById('v100XDlg'); if (d) d.remove(); d = document.createElement('div'); d.id = 'v100XDlg';\n",
+   "  let d = document.getElementById('v100XDlg'); if (d) d.remove(); d = document.createElement('div'); d.id = 'v100XDlg'; d.classList.add('dz-light');\n"
+  ],
+  [
+   "  const add = (x, y) => { const pr = projectWorldPointToAlignment(x, y); if (!pr || pr.dist > 80) return; const g = getPointAndNormalAtStation(pr.sta); if (!g) return; if (pr.sta < al.startSta - 0.01 || pr.sta > al.endSta + 0.01) return; out.push([+pr.sta.toFixed(3), +(-((x - g.x) * g.nx + (y - g.y) * g.ny)).toFixed(3)]); };\n",
+   "  const add = (x, y) => { const pr = projectWorldPointToAlignment(x, y); if (!pr || pr.dist > (window.V103EX ? Math.max(80, V103EX.range) : 80)) return; const g = getPointAndNormalAtStation(pr.sta); if (!g) return; if (pr.sta < al.startSta - 0.01 || pr.sta > al.endSta + 0.01) return; out.push([+pr.sta.toFixed(3), +(-((x - g.x) * g.nx + (y - g.y) * g.ny)).toFixed(3)]); };\n"
+  ],
+  [
+   "  if (!el) { el = document.createElement('div'); el.id = 'v101DcPop'; document.body.appendChild(el); }\n",
+   "  if (!el) { el = document.createElement('div'); el.id = 'v101DcPop'; el.classList.add('dz-light'); document.body.appendChild(el); }\n"
+  ],
+  [
+   "    return { sd, st, x0, x1, o0: d * (x0 + off), o1: d * (x1 + off), z0: pl.zS + zA + dz, z1: pl.zS + S.zOut + dz, uC: SW.uC, len }; }).filter(Boolean);\n",
+   "    const zLo = Math.min(zA, S.zOut), sl = Math.abs(S.zOut - zA); return { sd, st, x0, x1, o0: d * (x0 + off), o1: d * (x1 + off), z0: pl.zS + zLo + dz, z1: pl.zS + zLo + dz, uC: SW.uC, len, slope: sl }; }).filter(Boolean);   // 翼頂有緩坡：石籠底面平放（取翼頂低處），並提醒翼頂要平\n"
+  ],
+  [
+   "  Object.values(G).forEach(L => { L.sort((p, r) => p.s0 - r.s0); const M = []; L.forEach(o => { const m = M[M.length - 1]; if (m && o.s0 - m.s1 < 2) { m.s1 = Math.max(m.s1, o.s1); m.n++; m.qs.push(o.q); } else M.push({ q: o.q, qs: [o.q], s0: o.s0, s1: o.s1, n: 1 }); });\n",
+   "  Object.values(G).forEach(L => { L.sort((p, r) => p.s0 - r.s0); const M = []; L.forEach(o => { const m = M[M.length - 1]; if (m && o.s0 - m.s1 < ((q0 => q0 && (q0.kind === 'dam' || q0.kind === 'culv'))(o.q) ? 0 : 2)) { m.s1 = Math.max(m.s1, o.s1); m.n++; m.qs.push(o.q); } else M.push({ q: o.q, qs: [o.q], s0: o.s0, s1: o.s1, n: 1 }); });\n"
+  ],
+  [
+   "        const top = Math.max(zT, zb + (+q.h || 2)), bot = zb - Math.max(1, (+q.h || 2) * 0.35); out.dam.push({ s0, s1, sc, top, bot, txt }); return; }\n",
+   "        const top = ((typeof v103DamTop === 'function' && v103DamTop(m)) || Math.max(zT, zb + (+q.h || 2))), bot = zb - Math.max(1, (+q.h || 2) * 0.35); out.dam.push({ s0, s1, sc, top, bot, txt }); return; }\n"
+  ],
+  [
+   "function v102StabDam(st) { if (!st || st.par || !(typeof sbIsDam === 'function' && sbIsDam(st)) || !(st.p.h1 > 0) || (st.type || 'dam') === 'dam') return null; try { return sbCalc(st); } catch (e) { return null; } }\n",
+   "function v102StabDam(st) { if (!st || st.par || !(typeof sbIsDam === 'function' && sbIsDam(st)) || !(st.p.h1 > 0 || (typeof sltOn === 'function' && sltOn(st))) || (st.type || 'dam') === 'dam') return null; try { return sbCalc(st); } catch (e) { return null; } }\n"
+  ],
+  [
+   "    const R = _w.apply(this, arguments); R.rv = rv; const o = R.P.ov || {}; if (!(o.pp === 1 || o.pp === '1' || o.pp === true)) return R;\n",
+   "    const R = _w.apply(this, arguments); R.rv = rv; const o = R.P.ov || {}; if (o.pp === 0 || o.pp === '0' || o.pp === false) return R;   // v10.3：根入 D>0 預設計入前方被動土壓（本牆可取消）\n"
+  ],
+  [
+   "    let h = _h.apply(this, arguments); if (!h) return h; const S = v102WcStations(rv), ng = S.filter(x => !x.pass), o = ((state.wc || {})[rv.id]) || {}, pp = o.pp === 1 || o.pp === '1';\n",
+   "    let h = _h.apply(this, arguments); if (!h) return h; const S = v102WcStations(rv), ng = S.filter(x => !x.pass), o = ((state.wc || {})[rv.id]) || {}, pp = !(o.pp === 0 || o.pp === '0' || o.pp === false);\n"
+  ],
+  [
+   "    const ppRow = `<label style=\"display:flex;gap:6px;align-items:center;margin-top:3px;\" title=\"勾選後計入牆趾前方（河床或地面以下）被動土壓為抵抗力；不勾＝不計（偏安全，預設）\"><input type=\"checkbox\"${pp ? ' checked' : ''} onchange=\"v102WcSet('${rv.id}','pp',this.checked?1:'')\"> 計入前方被動土壓（Rankine Kp）</label>`;\n",
+   "    const ppRow = `<label style=\"display:flex;gap:6px;align-items:center;margin-top:3px;\" title=\"勾選＝計入牆趾前方（河床或地面以下）被動土壓為抵抗力（根入 D>0 時預設計入）；取消勾選＝不計（偏安全）\"><input type=\"checkbox\"${pp ? ' checked' : ''} onchange=\"v102WcSet('${rv.id}','pp',this.checked?1:0)\"> 計入前方被動土壓（Rankine Kp；根入 D>0 預設計入）</label>`;\n"
+  ],
+  [
+   "    h = h.replace('不計前方被動土壓（偏安全）', pp ? '已計前方被動土壓（本牆勾選）' : '不計前方被動土壓（偏安全，可在下方勾選）');\n",
+   "    h = h.replace('不計前方被動土壓（偏安全）', pp ? '前方被動土壓：根入 D>0 時預設計入（本牆可在下方取消）' : '不計前方被動土壓（本牆已取消，偏安全）');\n"
+  ],
+  [
+   "window.addEventListener('mousedown', e => { if (e.button !== 0 || e.target.id !== 'cadCanvas' || state.viewMode !== '2D' || !V102PH.H.length || state.panMode) return;\n",
+   "function v102PhDown(e) { if (V102PH.drag || e.button !== 0 || !e.target || (e.target.id !== 'cadCanvas' && e.target.id !== 'axisOverlay') || state.viewMode !== '2D' || !V102PH.H.length || state.panMode) return;\n"
+  ],
+  [
+   "  e.stopPropagation(); e.preventDefault(); pushUndoSnapshot(); V102PH.drag = { h, st: h.st, sta0: h.st.sta, off0: +h.st.p.off || 0 }; updateStatus(h.k === 'sta' ? `↔ 拖曳「${h.st.name}」沿中心線移動（樁號）；放開確定` : `↔ 拖曳「${h.st.name}」左右偏移；放開確定`); }, true);\nwindow.addEventListener('mousemove', e => { const D = V102PH.drag; if (!D) return; e.stopPropagation(); const cv = document.getElementById('cadCanvas'), r = cv.getBoundingClientRect(), w = screenToWorld2D(e.clientX - r.left, e.clientY - r.top), al = state.alignment;\n",
+   "  e.stopPropagation(); e.stopImmediatePropagation(); e.preventDefault(); V102PH.drag = { h, st: h.st, sta0: h.st.sta, off0: +h.st.p.off || 0, pushed: false }; updateStatus(h.k === 'sta' ? `↔ 拖曳「${h.st.name}」沿中心線移動（樁號）；放開確定` : `↔ 拖曳「${h.st.name}」左右偏移；放開確定`); }\nwindow.v102PhDown = v102PhDown;\nwindow.addEventListener('mousemove', e => { const D = V102PH.drag; if (!D) return; e.stopPropagation(); if (!D.pushed) { D.pushed = true; pushUndoSnapshot(); } const cv = document.getElementById('cadCanvas'), r = cv.getBoundingClientRect(), w = screenToWorld2D(e.clientX - r.left, e.clientY - r.top), al = state.alignment;\n"
+  ],
+  [
+   "  st._it = 0; st._boost = 0; st._gk = null; const cur = st; state.structs.sort((a, c) => a.sta - c.sta); state.structSel = state.structs.indexOf(cur); ST_SIG = ''; RV_ZDIRTY = true; rebuildAlignmentAndSections();\n  updateStatus(D.h.k === 'sta' ? `✅ 「${st.name}」已移到 ${formatStation(st.sta)}（原 ${formatStation(D.sta0)}；可復原）` : `✅ 「${st.name}」左右偏移 off＝${st.p.off} m（原 ${D.off0}；可復原）`); }, true);\n",
+   "  st._it = 0; st._boost = 0; st._gk = null; const cur = st; state.structs.sort((a, c) => a.sta - c.sta); state.structSel = state.structs.indexOf(cur); ST_SIG = ''; RV_ZDIRTY = true; rebuildAlignmentAndSections();\n  try { if (typeof v103DropCheck === 'function') setTimeout(() => v103DropCheck(st, D), 0); } catch (e) { }\n  updateStatus(D.h.k === 'sta' ? `✅ 「${st.name}」已移到 ${formatStation(st.sta)}（原 ${formatStation(D.sta0)}；可復原）` : `✅ 「${st.name}」左右偏移 off＝${st.p.off} m（原 ${D.off0}；可復原）`); }, true);\n"
+  ],
+  [
+   "  const lf = document.createElement('aside'); lf.id = 'pgLeft';\n",
+   "  const lf = document.createElement('aside'); lf.id = 'pgLeft'; lf.classList.add('dz-light');\n"
+  ],
+  [
+   "  if (PG.kind === 'rv' && typeof v102RvCutHTML === 'function') h += v102RvCutHTML(o);\n  if (x._h !== h) { x.innerHTML = h; x._h = h; }\n",
+   "  if (PG.kind === 'rv' && typeof v102RvCutHTML === 'function') h += v102RvCutHTML(o);\n  if (PG.kind === 'rv' && typeof RV_TOT_HTML === 'string' && RV_TOT_HTML) h += `<details class=\"pg-grp\" id=\"pgTot\" style=\"margin-top:8px;\"${PG.totOpen ? ' open' : ''} ontoggle=\"PG.totOpen=this.open\"><summary class=\"pg-gh\" style=\"cursor:pointer;font-size:11.5px;font-weight:700;color:#0369a1;padding:4px 8px;\">📊 全線護岸數量總表（左岸／右岸／合計）</summary><div class=\"pg-gb\" style=\"padding:4px 8px;\">${RV_TOT_HTML}</div></details>`;\n  if (x._h !== h) { x.innerHTML = h; x._h = h; }\n"
+  ],
+  [
+   "      const tab = (document.querySelector('.panel-tab.active') || {}).dataset || {}, onRv = tab.tab === 'tab-earth' && typeof earthGrp !== 'undefined' && (EARTH_GROUPS[earthGrp] || {}).name === '護岸';\n      if (!onRv && state.structs[state.structSel]) { e.preventDefault(); pgOpen('st', state.structSel); }\n",
+   "      const tab = (document.querySelector('.panel-tab.active') || {}).dataset || {}, onRv = tab.tab === 'tab-earth' && typeof earthGrp !== 'undefined' && (EARTH_GROUPS[earthGrp] || {}).name === '護岸';\n      const gn = tab.tab === 'tab-earth' && typeof earthGrp !== 'undefined' ? (EARTH_GROUPS[earthGrp] || {}).name : ''; if (tab.tab !== 'tab-earth' || (gn !== '護岸' && gn !== '結構物')) return;   // v10.3：只在結構物／護岸分頁才用 E 鍵開專頁\n      if (!onRv && state.structs[state.structSel]) { e.preventDefault(); pgOpen('st', state.structSel); }\n"
+  ],
+  [
+   "if (typeof renderLoop === 'function') { const _rl = renderLoop; renderLoop = function () { const nr = typeof needsRedraw !== 'undefined' ? needsRedraw : true; const r = _rl.apply(this, arguments); if (nr && PG.on) { try { pgDim(); } catch (e) { } } return r; }; }\n",
+   "if (typeof renderLoop === 'function') { const _rl = renderLoop; renderLoop = function () { const nr = typeof needsRedraw !== 'undefined' ? needsRedraw : true; const r = _rl.apply(this, arguments); if (PG.on && !pgObj()) { try { pgClose(); updateStatus('ℹ 專頁的物件已被刪除或復原掉，已回到圖面。'); } catch (e) { } return r; } if (nr && PG.on) { try { pgDim(); } catch (e) { } } return r; }; }\n"
+  ]
+ ]
+}
