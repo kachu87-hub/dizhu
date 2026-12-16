@@ -2,7 +2,7 @@ const L=require('./lib.js');const {step,ch,sec,para,table,V,tab,view,T,card,fold
 (async()=>{const {b,pg,errs}=await L.open();await L.load(pg);const W=ms=>pg.waitForTimeout(ms);
 const LPF={x:0,y:55,width:520,height:845};
 const side=async id=>{await pg.evaluate(id=>{const el=document.querySelector('.panel-tab[data-tab="'+id+'"]');if(el&&!el.classList.contains('active'))switchSideTab(id,el);},id);await W(500);};
-ch('第 16 章　v11.6～v12.5 新增功能');
+ch('第 16 章　v11.6～v12.6 新增功能');
 para('本章介紹 v11.5 說明書之後加入的功能。各版完整說明見 GitHub 的 CHANGELOG 與 docs 資料夾。');
 sec('16.1 特徵線（v12.3，v12.5 改版介面）');
 para('測點不夠時，三角網會把明明是平的路面連成斜面。特徵線強制三角網沿著指定的線連接（例如兩條路邊線），讓橫斷面的地形變正確。做法同 Civil 3D 的 Breakline。');
@@ -24,13 +24,34 @@ await T('特徵線',async()=>{await view(pg,'2D');await side('tab-tin');await fo
  await step(pg,'地形編輯與最小化平坦','① 🔄 交換邊：點兩個三角形的共用邊，換對角線；② ✂ 刪三角形；③ 📍 改測點高程或刪點；④ ➕ 補高程點。交換邊與刪三角形記成清單，每次重建三角網時重放，可個別取消。⑤「最小化平坦區域」：等高線轉地形時，溪谷與山脊常出現三點同高的平三角形，勾選後自動換邊並補點。',{hl:[{text:'🔄 交換邊',n:1},{text:'✂ 刪三角形',n:2},{text:'📍 改測點高程',n:3},{text:'➕ 補高程點',n:4},{sel:'#v123MinFlat',n:5}],clip:LPF});
  para('匯入 DXF 時，測點（圖塊點、高程文字）不再依網格抽稀，只去掉 5 cm 內的重複點；等高線點維持原本的抽稀。');
 });
-sec('16.2 既有物與路邊線（v12.4）');
+sec('16.2 地形分析（v12.6）');
+para('「圖層」分頁的「📐 地形分析」卡片（在特徵線卡片下方）提供五項比照 Civil 3D 的分析工具：快速剖面、水滴路徑、特徵線投影到縱斷面、橫斷面設計後地形線、依特徵線放坡。快速剖面不存檔；水滴路徑與放坡會存在專案裡。');
+await T('地形分析',async()=>{await view(pg,'2D');await side('tab-tin');await fold(pg);
+ await pg.evaluate(()=>{const g=s=>getPointAndNormalAtStation(s);V123.brk=V123.brk.filter(L=>L.src!=='man126');
+  const mk=(off,s0,s1)=>{const P=[];for(let s=s0;s<=s1;s+=5){const t=g(s),x=t.x+t.nx*off,y=t.y+t.ny*off;P.push({x,y,z:v126GZ(x,y)+0.3});}return P;};
+  v123AddPolys([{pts:mk(6,10,90)}],'man126');
+  const P7=[];for(let s=20;s<=60;s+=4){const t=g(s),x=t.x-t.nx*12,y=t.y-t.ny*12;P7.push({x,y,z:v126GZ(x,y)+1});}const L=v123NewLine(P7,{});L.src='man126';L.name='便道邊線';V123.brk.push(L);const li=V123.brk.length-1;L.pts.forEach((p,k)=>p.z=P7[k].z);
+  V126.gr=[];V126.wd=[];v126GrAdd(li,'R',1,2,0.5,1.5);for(const [s,o] of [[30,-14],[60,14]]){const t=g(s);v126WDAdd(t.x+t.nx*o,t.y+t.ny*o);}
+  V126.open=true;const c=document.getElementById('v123card');if(c)c.classList.add('folded');v126UI();document.getElementById('v126card').scrollIntoView({block:'start'});});await W(500);
+ await step(pg,'地形分析卡片','① 📈 快速剖面；② 💧 水滴路徑，下方列出每條路徑的長度、落差、平均坡度、止於何處、穿過哪些特徵線（含樁號）；③ 勾選後把中心線兩側指定距離內的特徵線畫到縱斷面；④ 勾選後橫斷面畫設計後地形線；⑤ 依特徵線放坡：選線、左右側、平台寬與橫坡、挖方與填方坡比，按「新增放坡」，表中列出挖方、填方 m³ 與面積 m²。',{hl:[{sel:'#v126QPBtn',n:1},{sel:'#v126WDBtn',n:2},{sel:'#v126Proj',n:3},{sel:'#v126Fin',n:4},{sel:'#v126GAdd',n:5}],clip:LPF});
+ await pg.evaluate(()=>{const g=s=>getPointAndNormalAtStation(s);const A=g(25),B=g(75);V126.qp={pts:[{x:A.x+A.nx*16,y:A.y+A.ny*16},{x:B.x-B.nx*16,y:B.y-B.ny*16}],done:true};V126.qpR=v126QPCalc();v126QPShow();try{const t=g(45);focusWorldPos(t.x,t.y);}catch(e){}requestRedraw();});await W(700);
+ await step(pg,'快速剖面','按「📈 快速剖面」後在平面圖依序點兩點以上，雙擊、Enter 或右鍵結束。右下角跳出剖面視窗：白線＝原地形（三角網）、橘虛線＝DEM、青線＝設計後地形、▲＝特徵線。標題列有長度、起終高程、高差、平均坡與最陡坡；滑鼠移到剖面上，下方顯示該點高程、挖填與最近樁號，平面圖同步標黃圈。「複製表」可貼到 Excel。視窗標題列可拖曳，✕ 關閉。',{hl:[{sel:'#v126QPHd',n:1}]});
+ await pg.evaluate(()=>v126QPClose());await W(300);
+ await step(pg,'水滴路徑與放坡（平面）','① 水滴路徑：藍線＋箭頭，起點標編號、長度與平均坡度，穿過特徵線處畫紅圈（林道上該處可考慮設橫向排水）。② 放坡：棕色範圍為放坡面，接地線挖方段橘色虛線、填方段綠色虛線，並畫長短坡線與挖填方量。輸出 DXF 時放在 WATER_DROP、GRADING_DAYLIGHT、GRADING_SLOPE 圖層。',{});
+});
+await T('投影',async()=>{await view(pg,'PROFILE');await W(600);
+ await step(pg,'特徵線投影到縱斷面','中心線兩側指定距離內（預設 10 m）的特徵線依樁號畫在縱斷面：左側綠色、右側粉紅，線名後標距中心線距離。用來同時檢查路邊、溝底與設計線的高程關係。輸出 DXF 時放在 PROF_BRK 圖層。',{});
+ await pg.evaluate(()=>{V126.fin.cross=true;});await view(pg,'CROSS');await W(700);
+ await step(pg,'橫斷面設計後地形線','勾選「橫斷面畫設計後地形線」後，青色虛線畫出開挖、回填與放坡後的完成面（與原地形相同處不畫）。縱斷面的設計線本身就是中心線上的完成面，所以不另畫。',{});
+ await pg.evaluate(()=>{V126.fin.cross=false;V126.gr=[];V126.wd=[];V123.brk=V123.brk.filter(L=>L.src!=='man126');requestRedraw();});await view(pg,'2D');
+});
+sec('16.3 既有物與路邊線（v12.4）');
 para('橫斷面會自動延伸到能看到既有物（再多 3 m），引線文字放不下時翻到另一側。平面上已指認的既有擋土牆以橘色加粗並畫刻線。DXF 的路邊線圖層不再預設當成擋土牆；擋土牆若在 DXF 是兩條平行線，厚度取兩線間距。');
-sec('16.3 匯出 HEC-RAS（v12.4）');
+sec('16.4 匯出 HEC-RAS（v12.4）');
 await T('HEC',async()=>{await pg.evaluate(()=>{V91W.forEach(w=>V91.work.add(w.k));uimRail();});await W(400);await tab(pg,'水力');await fold(pg);await card(pg,'水力檢核');
  await pg.evaluate(()=>{const e=document.getElementById('v124HecBtn');e&&e.scrollIntoView({block:'center'})});await W(400);
  await step(pg,'「匯出 HEC-RAS」','水力檢核卡片最下方的按鈕。先按「計算水面線」確認有流量與邊界條件，再按此鈕下載 zip，內含 HEC-RAS 6 的專案檔 .prj、幾何檔 .g01（各斷面、曼寧 n、岸點；壩轉成 Inline Weir）、穩定流量檔 .f01 與計畫檔 .p01。解壓後在 HEC-RAS 開 .prj 即可計算。',{hl:[{sel:'#v124HecBtn',n:1}],clip:LPF});});
-sec('16.4 出圖包（v11.8～v12.5）');
+sec('16.5 出圖包（v11.8～v12.5）');
 table(['項目','現在的做法'],[
 ['數量表','每座結構物的數量改成格線表（項目｜計算式｜數量｜單位），放在該座詳圖同一張；另有工程數量總表。'],
 ['縱斷面','固定跨距分張；高程差太大時同一張圖分段斷基準（標 DATUM），最多 4 段。'],
@@ -40,7 +61,7 @@ table(['項目','現在的做法'],[
 ['平面詳圖','預設沿中心線方向旋轉取景（指北針跟著轉，全區平面上的範圍框也是斜的）；出圖包「平面詳圖」比例旁可取消「沿中心線旋轉」。'],
 ['文字','自動避開重疊，移太遠時拉引線；不再標「斜交」。'],
 ['文字張','空白範本，可匯入 DXF（含圖塊、填充）與文字。']]);
-sec('16.5 護岸與結構物操作（v11.6～v12.2）');
+sec('16.6 護岸與結構物操作（v11.6～v12.2）');
 table(['功能','說明'],[
 ['護岸控制點表','選取護岸後，控制點表在平面圖下方的「護岸控制點」頁籤，多欄顯示；另有偏距 e－樁號折線圖。'],
 ['中心線置中','按「⇔ 中心線置中」後，橫斷面停在原本的樁號。'],
