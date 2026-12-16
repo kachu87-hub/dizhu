@@ -1,3 +1,4 @@
+// v12.2：62 曲型副壩依護岸實際位置截斷 → u.tcproj 左岸護岸1 實長 420.733→416.561、數量 2158.361→2136.958
 // v10.5 87 號：護岸偏移自交裁切＋圓角、實長／數量、建議 R、平滑化、中心線置中保持護岸位置；塊狀護欄轉彎檢核；全部 OK 印 noerr
 const ENV=require('./env.cjs');
 const {chromium}=require('playwright');const fs=require('fs');
@@ -7,7 +8,7 @@ await pg.goto(ENV.URL);await pg.waitForTimeout(1500);
 await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(3000);
 const rev=()=>pg.evaluate(()=>state.revs.map(rv=>{const P=rvPlanLines(rv,1);let n=0;P.pieces.forEach(pc=>['toe','top','back'].forEach(k=>{const L=pc[k];for(let j=0;j+1<L.length;j++){const pr=projectWorldPointToAlignment((L[j][0]+L[j+1][0])/2,(L[j][1]+L[j+1][1])/2);const g=getPointAndNormalAtStation(pr.sta);if((L[j+1][0]-L[j][0])*g.tx+(L[j+1][1]-L[j][1])*g.ty<-1e-6)n++;}}));return n;}));
 const q0=await pg.evaluate(()=>state.revs.map(r=>[+r._q.lenB.toFixed(3),+r._q.V.toFixed(3),r._warn,(r._v105cut||[]).map(c=>c.map(v=>+v.toFixed(1)))]));console.log('q0',JSON.stringify(q0));
-if(q0[0][0]!==420.733||q0[0][1]!==2158.361||q0[0][2])fail('左護岸實長／數量 '+JSON.stringify(q0[0]));if(!q0[0][3].length)fail('沒有裁切區');
+if(q0[0][0]!==416.561||q0[0][1]!==2136.958||q0[0][2])fail('左護岸實長／數量 '+JSON.stringify(q0[0]));if(!q0[0][3].length)fail('沒有裁切區');
 const r0=await rev();console.log('reversed',r0);if(r0.some(n=>n>0))fail('平面仍有折回 '+r0);
 const ex=await pg.evaluate(()=>{const s=286,R=rvAt(state.revs[0],s,rvEDefAt(s));return [R.e,R.eOrig];});console.log('e@286',ex);if(!(ex[1]>0&&Math.abs(ex[0]-ex[1])>0.01))fail('裁切區 e 未修正 '+ex);
 const dxf=await pg.evaluate(()=>{const D=makeDXFWriter();rvDxfPlan(D);return 1;}).catch(e=>'ERR '+e.message);if(dxf!==1)fail('護岸 DXF '+dxf);
@@ -26,5 +27,5 @@ const r1=await rev();console.log('reversed after center',r1);if(r1.reduce((a,b)=
 const sm=await pg.evaluate(()=>{const rv=state.revs[2],n0=rv.cps.length;v105Smooth(2);return [n0,rv.cps.length];});console.log('smooth',sm);if(sm[1]>sm[0])fail('平滑化 '+sm);
 // 塊狀護欄
 const bk=await pg.evaluate(()=>{const o=[];[[2,30],[30,60]].forEach(([a,c])=>{state.dns=[];dnAdd('A','blk');const d=state.dns[0];d.s0=a;d.s1=c;d._k=null;rebuildAlignmentAndSections();o.push(v97Checks(d).filter(x=>/淨距/.test(x.t)).map(x=>x.t).join());});return o;});console.log('blk',bk);
-if(!/直線/.test(bk[0])||!/本段最小半徑/.test(bk[1]))fail('塊狀護欄檢核 '+bk);
+if(bk.some(x=>x))fail('塊狀護欄檢核應已取消（v11.9） '+bk);
 console.log(errs.length?errs:'noerr');await b.close();})();

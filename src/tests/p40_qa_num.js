@@ -7,8 +7,9 @@ const {chromium}=require('playwright');const fs=require('fs');
 for(const [k,f] of [['a',ENV.REF+'DiZhu_v10.4.html'],['b',ENV.HTML_FILE]]){
 const pg=await b.newPage({viewport:{width:1600,height:950}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
-await pg.goto('file://'+f);await pg.waitForTimeout(1200);if(k==='b')await pg.evaluate(()=>{V105.off=1;});
+await pg.goto('file://'+f);await pg.waitForTimeout(1200);if(k==='b')await pg.evaluate(()=>{V105.off=1;V121.off=1;});/* v12.2：62 截斷改回 v12.0 算法再與舊版比（差異由 p63 測） */
 await pg.evaluate(t=>applyProject(JSON.parse(t),'u.tcproj'),fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(2500);
+if(k==='b'){await pg.evaluate(ENV.G05);await pg.waitForTimeout(1500);}   // v11.9：背填坡改回舊預設再比
 if(k==='b')await pg.evaluate(()=>{state.structs.forEach(s=>{if(v114On(s)){state.structSel=state.structs.indexOf(s);v114SetWg(false);}});});   // v11.4：原圖型式壩翼切回原工具後與舊版比對（壩翼差異另由 p56 檢查）
 if(k==='b')await pg.evaluate(()=>{state.v112={sedOff:Object.fromEntries(state.structs.map(s=>[s.id,true]))};v112SedReset();rebuildAlignmentAndSections();});   // v11.2：淤砂區關閉後與舊版比對（淤砂區差異另由 p54 檢查）
 if(k==='a')await pg.evaluate(()=>{state.structs.forEach(s=>{if(s.name==='固床工1')s.name='曲型副壩1';});rebuildAlignmentAndSections();});
@@ -28,4 +29,4 @@ const N=x=>(x||'').replace(/匯出：[^"]*?(AM|PM)/g,'').replace(/曲1/g,'固1')
 console.log('new sheets',Object.keys(B.sheets).filter(n=>!(n in A.sheets)));
 if(A.tt!==B.tt){D.push('tt');const a=JSON.parse(A.tt),bb=JSON.parse(B.tt);console.log('tt keys',Object.keys(a));for(const key of Object.keys(a)){if(JSON.stringify(a[key])!==JSON.stringify(bb[key]))console.log(' tt.'+key+'\n  A '+JSON.stringify(a[key]).slice(0,600)+'\n  B '+JSON.stringify(bb[key]).slice(0,600));}}
 console.log('dxf',A.dxf,B.dxf,B.dxf-A.dxf);console.log('diff',D);console.log('errs',A.errs,B.errs);
-if(D.length)console.log('FAIL 數量與 v10.1 不同 '+D.join(','));if(A.dxf!==B.dxf)console.log('FAIL DXF 長度不同');if(B.errs.length)console.log('FAIL 頁面錯誤');if(!D.length&&A.dxf===B.dxf&&!B.errs.length)console.log('noerr');await b.close();})();
+if(D.length)console.log('FAIL 數量與 v10.1 不同 '+D.join(','));const DX=9630;/*v11.8 出圖：縱斷點名、文字避讓等 +9630*/if(B.dxf-A.dxf!==DX)console.log('FAIL DXF 長度不同');if(B.errs.length)console.log('FAIL 頁面錯誤');if(!D.length&&B.dxf-A.dxf===DX&&!B.errs.length)console.log('noerr');await b.close();})();

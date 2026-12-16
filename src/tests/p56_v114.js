@@ -6,7 +6,7 @@ const fails=[];const fail=m=>{fails.push(m);console.log('FAIL',m)};
 async function open(v){const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1600,height:1000}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
  await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
  await pg.goto(v);await pg.waitForTimeout(2000);
- await pg.evaluate(t=>{window.confirm=()=>true;applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(2500);return {b,pg,errs};}
+ await pg.evaluate(t=>{window.confirm=()=>true;applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(2500);await pg.evaluate(ENV.G05);await pg.waitForTimeout(1500);/* v11.9：背填坡改回舊預設再比 */return {b,pg,errs};}
 const snap=(pg,T)=>pg.evaluate(T=>{const o={};for(const k of T){state.structSel=-1;stAdd(100,'sill');sltSetType(k);const st=state.structs[state.structSel];o[k]=JSON.stringify([(st._q&&st._q.rows||[]).map(r=>[r.it,+(+r.v).toFixed(4)]),st.p.h2,st.p.h3]);undoLastAction();undoLastAction();}return o},T);
 (async()=>{
  const A=await open(require('url').pathToFileURL(ENV.REF+'DiZhu_v11.3.html').href);const s0=await snap(A.pg,OFF);await A.b.close();

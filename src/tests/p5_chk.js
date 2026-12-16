@@ -28,6 +28,7 @@ await pg.screenshot({path:'/tmp/p5_chk.png'});
 await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(3000);
 const r3=await pg.evaluate(()=>{const t=performance.now();const L=chkRun();return {ms:performance.now()-t,n:chkCount(),L:L.map(x=>x.sev+' '+x.cat+' '+x.obj)}});
 // v10.1：曲型副壩不再套固床工 1.0 m 規定（-1）；兩段重力式護岸加穩定檢核（+2）
-if(r3.n.err!==0||r3.n.warn!==2)fail('u.tcproj 檢核數變了 '+JSON.stringify(r3));
+// v11.9：護岸安定檢核取消（-2）
+if(r3.n.err!==0||r3.n.warn!==0)fail('u.tcproj 檢核數變了 '+JSON.stringify(r3));
 console.log(JSON.stringify({demo:r1.map(x=>x.slice(0,3).join(' ')),stale:st,rows:nRow,go:g.vm,u:r3.L,ms:+r3.ms.toFixed(1)}));
 console.log(errs.join('\n')||'noerr');await b.close();})();

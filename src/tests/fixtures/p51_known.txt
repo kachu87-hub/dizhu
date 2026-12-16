@@ -27,3 +27,4 @@
 結構物 只有專頁 sbSet:Sp8gp0
 結構物 只有專頁 stPickHere:Sp8gp0
 結構物 只有專頁 v102CutSet:Sp8gp0
+護岸 只有側欄 v105Smooth

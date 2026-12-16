@@ -27,7 +27,7 @@ const near=(a,b,t)=>Math.abs(a-b)<=(t||0.005);
 // 崁石：同原圖案例（W 800）
 if(!near(row('cst',/280kg\/cm²混凝土（牆身）/),18.652,0.002))fail('cst conc');if(!near(row('cst',/逆坡段塊石/),26.381,0.002))fail('cst rock');
 // 雪山坑：280 混凝土 115.275、植筋 22 孔
-if(!near(row('gcg',/^280混凝土/),115.275,0.002))fail('gcg conc');if(row('gcg',/^植筋/)!==22)fail('gcg dowel');
+/* v12.2 補：v11.4 起壩翼改防砂壩引擎另列（44 號），壩身 280 混凝土 115.275→73.527（壩翼 119.363 另列） */if(!near(row('gcg',/^280混凝土/),73.527,0.002))fail('gcg conc');if(row('gcg',/^植筋/)!==22)fail('gcg dowel');
 // 防砂壩修復：140.256、植筋 638
 if(!near(row('dsr',/^280混凝土/),140.256,0.002))fail('dsr conc');if(row('dsr',/^植筋/)!==638)fail('dsr dowel');
 // 雪山坑階梯式：417.752、植筋 282
@@ -45,7 +45,7 @@ const fr=(t,re)=>{const d=R.fac.find(x=>x.t===t);const x=d&&d.rows.find(r=>re.te
 if(fr('eco',/基礎板/)!==4||fr('eco',/魚巢/)!==32||fr('eco',/植生預鑄/)!==16||fr('eco',/蓋板/)!==8)fail('eco cnt');if(!near(fr('eco',/混凝土/),14.689,0.005))fail('eco conc');
 // 護坡 10 m：乾砌石 (2.0+0.6)×√3.25×10＝46.87、格框 54.08、錨釘 ceil(2×5.408×10)＝109
 if(!near(fr('hp',/乾砌石/),46.872,0.01))fail('hp stone '+fr('hp',/乾砌石/));if(!near(fr('hp',/蜂巢格框/),54.083,0.01))fail('hp cell');if(fr('hp',/^錨釘 ø/)!==109)fail('hp anc');
-R.fac.forEach(d=>{if(d.std<150)fail('fstd '+d.t);if(d.sec<2)fail('fsec '+d.t);if(d.chk<3)fail('fchk '+d.t);if(!/\d$/.test(d.n)||/undefined/.test(d.n))fail('name '+d.n);});
+R.fac.forEach(d=>{if(d.std<150)fail('fstd '+d.t);if(d.sec<2)fail('fsec '+d.t);if(d.chk!==0)fail('fchk '+d.t)/* v12.2 補：v11.9 起安定檢核只留壩與擋土牆（53 號），沿線護岸不再有檢核 */;if(!/\d$/.test(d.n)||/undefined/.test(d.n))fail('name '+d.n);});
 ['靜水池','魚道','防砂壩修復','護岸／護坡（沿線設施）'].forEach(c=>{if(!R.tt.includes(c))fail('tt '+c);});
 if(R.cat.length!==7)fail('cat '+R.cat);
 if(R.rt.join()!==K.join())fail('rt '+R.rt);

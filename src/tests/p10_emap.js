@@ -19,7 +19,7 @@ const r=await pg.evaluate(async()=>{const c=document.createElement('canvas');c.w
   // 橫斷面
   const dec=s=>s.replace(/\\U\+([0-9A-F]{4})/g,(m,h)=>String.fromCharCode(parseInt(h,16)));
   const sec=R2.sheets.filter(s=>s.kind==='sec');out.secScale=[...new Set(sec.map(s=>s.scale))];out.nSec=sec.length;
-  const t=dec(R2.files.find(f=>f.name.startsWith(sec[0].lay)).data);out.vol=/挖方：\d+\.\d\dm3/.test(t)&&/填方：\d+\.\d\dm3/.test(t);
+  const t=dec(R2.files.find(f=>f.name.startsWith(sec[0].lay)).data);out.vol=/挖方：\s*\d+\.\d\d\s*m(3|2|²|\\U\+00B2)/.test(t)&&/填方：\s*\d+\.\d\d\s*m(3|2|²|\\U\+00B2)/.test(t);/*v11.8 改標斷面積 m²*/
   out.pt=state.sections.filter(s=>s.ptName).length;const names=[...new Set(state.sections.filter(s=>s.ptName).map(s=>s.ptName))];
   const all=R2.sheets.filter(s=>s.kind==='sec').map(s=>dec(R2.files.find(f=>f.name.startsWith(s.lay)).data)).join('');out.ptIn=names.filter(n=>new RegExp('\\d '+n+'\\n').test(all)).length;
   out.qi=/－起/.test(all);

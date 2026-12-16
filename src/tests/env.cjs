@@ -15,3 +15,5 @@ exports.FX = slash(path.join(T, 'fixtures'));
 exports.REF = slash(process.env.DIZHU_REF || path.join(ROOT, 'src', 'tcv4', 'ref'));
 exports.OUT = slash(process.env.DIZHU_OUT || path.join(os.tmpdir(), 'dizhu-test'));
 ['', 'p2', 'p3', 'man63', 's57', 'prev/shots'].forEach(d => fs.mkdirSync(path.join(exports.OUT, d), { recursive: true }));
+// v11.9：背填面坡度預設改 0（57 號）。與舊版比對的測試在新版載入後執行此段，改回舊預設 0.05 再比（g 的差異由 p61 檢查）
+exports.G05 = `if (typeof V119 !== 'undefined') { TC_COMMON_DEF.g = 0.05; RV_DEF.g = 0.05; (state.revs || []).forEach(r => { r.p.g = 0.05; }); RV_SIG = ''; RV_ZDIRTY = true; rebuildAlignmentAndSections(); }`;

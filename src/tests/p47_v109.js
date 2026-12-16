@@ -1,10 +1,11 @@
+// v12.2：62 曲型副壩依護岸實際位置截斷 → u.tcproj 左岸護岸1 實長 420.733→416.561、數量 2158.361→2136.958
 // v10.9 固定測試（使用者回報與 92 號 BUG 各一條）：B1 截開不跳、B2 點壩後 Delete 不刪護岸、B4 改鋼筋等級數量更新、B5 路邊／坡面存檔與復原、
 const ENV=require('./env.cjs');
 // B6 重疊路邊線不折返、B7 復原關預覽、B8 水力分段換算、B9 參數 0 不出 NaN、U4 第二次置中不再加點、U7 新增設施展開卡片、
 // 29 匯入 DXF 保留中心線、30 既有壩只標位置、31 鎖樁號、32 專頁 ◀▶、33 專頁拖樁號線上控制點＋雙擊加點＋右鍵刪點；全部 OK 印 noerr
 const L=require('./lib109.cjs');const fs=require('fs');
 (async()=>{const {b,pg,errs,fail}=await L.open({proj:ENV.PROJ});
-const q0=await pg.evaluate(()=>state.revs.map(r=>[+r._q.lenB.toFixed(3),+r._q.V.toFixed(3)]));if(q0[0][0]!==420.733||q0[0][1]!==2158.361)fail('u.tcproj 數量變了 '+q0[0]);
+const q0=await pg.evaluate(()=>state.revs.map(r=>[+r._q.lenB.toFixed(3),+r._q.V.toFixed(3)]));if(q0[0][0]!==416.561||q0[0][1]!==2136.958)fail('u.tcproj 數量變了 '+q0[0]);
 // B1
 const b1=await pg.evaluate(()=>{const rv0=state.revs[0],eAt=(rv,s)=>rvAt(rv,s,rvEDefAt(s)).e,ss=[20,60,99,201,260,350,420],bf=ss.map(s=>eAt(rv0,s));
  const c=rvNorm(JSON.parse(JSON.stringify(Object.assign({},rv0,{id:null}))));c.s0=100;c.s1=200;c.cps=[];state.revs.push(c);RV_SIG='';rebuildAlignmentAndSections();v105RvCut(state.revs.length-1);

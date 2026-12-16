@@ -1,3 +1,4 @@
+// v12.2：62 曲型副壩依護岸實際位置截斷 → u.tcproj 左岸護岸1 實長 420.733→416.561、數量 2158.361→2136.958
 // v10.7：15 原圖左右（中心線＝左右分界、標準圖下游視鏡射）、1 把手（護岸卡片小圖、崩塌地剖面）、3 配筋；全部 OK 印 noerr
 const ENV=require('./env.cjs');
 const {chromium}=require('playwright');const fs=require('fs');
@@ -5,7 +6,7 @@ const {chromium}=require('playwright');const fs=require('fs');
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
 await pg.goto(ENV.URL);await pg.waitForTimeout(1500);
 await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(3000);
-const q0=await pg.evaluate(()=>state.revs.map(r=>[+r._q.lenB.toFixed(3),+r._q.V.toFixed(3)]));if(q0[0][0]!==420.733||q0[0][1]!==2158.361)fail('u.tcproj 數量變了 '+JSON.stringify(q0[0]));
+const q0=await pg.evaluate(()=>state.revs.map(r=>[+r._q.lenB.toFixed(3),+r._q.V.toFixed(3)]));if(q0[0][0]!==416.561||q0[0][1]!==2136.958)fail('u.tcproj 數量變了 '+JSON.stringify(q0[0]));
 // ---- 15：不等寬中心線
 const lr=await pg.evaluate(()=>{const o={};[['r0607','p_WhL'],['a0608','p_W0'],['s0603','p_eL'],['g604','p_extL']].forEach(([k,key])=>{const q=TCO_S[k].PR.find(x=>x.k===key);const sp={p_LReq:'0',__wg:'0'};sp[key]=(+q.def)+200;SLT_VC.clear();const V=sltViews({type:'sill',sty:k,sp,p:{off:0},sta:0,dir:1,id:'x'});let a=1e9,c=-1e9;V.elev.forEach(o=>o.p.forEach(p=>{a=Math.min(a,p[0]);c=Math.max(c,p[0]);}));o[k]=[+a.toFixed(2),+c.toFixed(2),+V.e.whL.toFixed(2),+V.e.whR.toFixed(2)];});return o;});
 console.log('lr',JSON.stringify(lr));Object.entries(lr).forEach(([k,v])=>{if(Math.abs(-v[0]-v[2])>0.02||Math.abs(v[1]-v[3])>0.02||!(v[2]>v[3]))fail('15 中心線 '+k+' '+v);});

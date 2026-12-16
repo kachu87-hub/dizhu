@@ -48,7 +48,7 @@ R.rows.forEach(r=>r.rows.forEach(x=>{if(['支','處','個'].includes(x[1])&&!Num
 R.std.forEach((s,i)=>{if(s[0]<150)fail('std '+K[i]+' '+s[0]);if(s[1]<1)fail('std table '+K[i]);});
 R.sec.forEach((s,i)=>{if(!s.ok||s.n<1||s.H!==0)fail('sec '+K[i]);});
 R.calc.forEach((c,i)=>{if(c[0]!==0||c[1]!==0||c[2]!==null)fail('calc '+K[i]+' '+c);});
-R.chk.forEach((n,i)=>{if(n<1)fail('chk '+K[i]);});
+R.chk.forEach((n,i)=>{const w=/^(lwp|wcf)$/.test(K[i]);if(w?n<1:n>0)fail((w?'chk 擋土牆應保留 ':'chk 應已取消（v11.9 只留壩及擋土牆） ')+K[i]);});
 if(!R.ov)fail('rows override');if(R.tt!==5)fail('tt '+R.tt);if(R.rt.join()!==K.join())fail('rt');
 if(!R.flip)fail('flip');
 // 面板
