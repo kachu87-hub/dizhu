@@ -29,4 +29,4 @@ const N=x=>(x||'').replace(/匯出：[^"]*?(AM|PM)/g,'').replace(/曲1/g,'固1')
 console.log('new sheets',Object.keys(B.sheets).filter(n=>!(n in A.sheets)));
 if(A.tt!==B.tt){D.push('tt');const a=JSON.parse(A.tt),bb=JSON.parse(B.tt);console.log('tt keys',Object.keys(a));for(const key of Object.keys(a)){if(JSON.stringify(a[key])!==JSON.stringify(bb[key]))console.log(' tt.'+key+'\n  A '+JSON.stringify(a[key]).slice(0,600)+'\n  B '+JSON.stringify(bb[key]).slice(0,600));}}
 console.log('dxf',A.dxf,B.dxf,B.dxf-A.dxf);console.log('diff',D);console.log('errs',A.errs,B.errs);
-if(D.length)console.log('FAIL 數量與 v10.1 不同 '+D.join(','));const DX=9630;/*v11.8 出圖：縱斷點名、文字避讓等 +9630*/if(B.dxf-A.dxf!==DX)console.log('FAIL DXF 長度不同');if(B.errs.length)console.log('FAIL 頁面錯誤');if(!D.length&&B.dxf-A.dxf===DX&&!B.errs.length)console.log('noerr');await b.close();})();
+if(D.length)console.log('FAIL 數量與 v10.1 不同 '+D.join(','));const DX=7020;/*v11.8 出圖：縱斷點名、文字避讓等 +9630；v12.4 拿掉斜交字、頂寬改 cm → +7020*/if(B.dxf-A.dxf!==DX)console.log('FAIL DXF 長度不同');if(B.errs.length)console.log('FAIL 頁面錯誤');if(!D.length&&B.dxf-A.dxf===DX&&!B.errs.length)console.log('noerr');await b.close();})();

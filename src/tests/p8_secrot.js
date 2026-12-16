@@ -20,7 +20,7 @@ if(r1.rot!==15||Math.abs(a1-15)>0.01)fail('偏角 '+r1.rot+' '+a1);
 if(Math.hypot(r1.other[0]-r0.other[0],r1.other[1]-r0.other[1])>1e-9)fail('其他斷面被改');
 // 2. DXF：長度變、含斜交字樣
 const dx=await pg.evaluate(()=>{const t=buildFullDXF();return {L:t.length,has:/斜交|\\U\+659C\\U\+4EA4/.test(t)}});
-if(!dx.has)fail('DXF 無斜交標註');
+if(dx.has)fail('DXF 不應再有斜交標註（v12.4 拿掉）');
 // 3. 復原
 await pg.evaluate(()=>undoLastAction());await pg.waitForTimeout(500);
 const r3=await pg.evaluate(k=>state.sections[k].rot,r0.k);if(r3)fail('復原後偏角仍在 '+r3);
