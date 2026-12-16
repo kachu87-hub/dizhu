@@ -4,7 +4,7 @@ const ENV=require('./env.cjs');const {chromium}=require('playwright');const fs=r
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
 await pg.goto(ENV.URL);await pg.waitForTimeout(1200);
 await pg.evaluate(t=>{window.confirm=()=>true;applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(2500);
-const q=()=>pg.evaluate(()=>({t:/v12\.2/.test(document.title),off:V121.off,n:state.sections.length,rv:[+state.revs[0]._q.lenB.toFixed(3),+state.revs[0]._q.V.toFixed(3)],dxf:buildFullDXF().length,j:JSON.stringify(collectProject().revs||collectProject().rv||'')}));
+const q=()=>pg.evaluate(()=>({t:/v12\.[2-9]/.test(document.title),off:V121.off,n:state.sections.length,rv:[+state.revs[0]._q.lenB.toFixed(3),+state.revs[0]._q.V.toFixed(3)],dxf:buildFullDXF().length,j:JSON.stringify(collectProject().revs||collectProject().rv||'')}));
 const a=await q();await pg.evaluate(()=>v122Cut62(false));const c=await q();await pg.evaluate(()=>v122Cut62(true));const d=await q();
 console.log(JSON.stringify([a,c,d].map(x=>[x.t,x.off,x.n,x.rv,x.dxf])));
 if(!a.t)fail('標題非 v12.2');if(a.off!==0||a.n!==64||a.rv[0]!==416.561||a.dxf!==9985995)fail('預設應為 v12.1 截斷');
