@@ -22,6 +22,7 @@ jobs:
         run: |
           python3 src/tcv4/build.py -o site/index.html
           touch site/.nojekyll
+          cp docs/manual/DiZhu_manual.pdf site/ 2>/dev/null || true
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
       - id: d

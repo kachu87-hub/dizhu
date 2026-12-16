@@ -6,6 +6,8 @@
 
 **線上使用：<https://kachu87-hub.github.io/dizhu/>**　｜　離線：下載 [`index.html`](index.html) 直接用瀏覽器開啟（建議 Chrome／Edge）
 
+**操作說明書（PDF）：<https://kachu87-hub.github.io/dizhu/DiZhu_manual.pdf>**（[repo 內檔案](docs/manual/DiZhu_manual.pdf)；工具右上「設定 ▾」也有下載連結）
+
 ![橫斷面上直接拖曳結構物尺寸](docs/img/cross_drag.gif)
 
 | 平面配置 | 3D 檢視 | 出圖 DXF（橫斷面詳圖） |

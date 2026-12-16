@@ -116115,6 +116115,17 @@ function v124HecExport() {
     try { const b = document.querySelector('button[onclick="hyClear()"]'); if (b && !document.getElementById('v124HecBtn')) b.insertAdjacentHTML('afterend', '<button id="v124HecBtn" class="btn" style="width:100%;margin-top:4px;" title="寫出 HEC-RAS 專案（.prj／.g01 斷面＋岸點＋曼寧 n＋壩內嵌堰／.f01 各重現期流量＋邊界／.p01），HEC-RAS 直接開 .prj" onclick="v124HecExport()">📤 匯出 HEC-RAS（.prj／.g01／.f01／.p01）</button>'); } catch (e) { }
     return r; }; }
 
+/* 說明書下載（設定選單）：網站上的 PDF 隨每版更新 */
+const V124_MAN = (/github\.io$/.test(location.hostname) ? new URL('DiZhu_manual.pdf', location.href).href : 'https://kachu87-hub.github.io/dizhu/DiZhu_manual.pdf');
+function v124ManUI() {
+  const pop = document.getElementById('uimSetPop'); if (!pop || pop.querySelector('#v124Man')) return;
+  const d = document.createElement('div');
+  d.innerHTML = `<a id="v124Man" class="uim-row" href="${V124_MAN}" target="_blank" rel="noopener" download style="gap:6px;padding:4px 2px;color:#0e7490;font-size:13px;font-weight:600;text-decoration:none;display:flex;" title="下載最新版操作說明書（PDF，需網路）">📖 操作說明書（PDF 下載）</a>`;
+  pop.appendChild(d);
+}
+window.addEventListener('load', () => { [200, 1400, 3200].forEach(t => setTimeout(() => { try { v124ManUI(); } catch (e) { } }, t)); });
+if (typeof uimPop === 'function') { const _up4 = uimPop; uimPop = function () { try { v124ManUI(); } catch (e) { } return _up4.apply(this, arguments); }; }
+
 </script>
 </body>
 </html>
