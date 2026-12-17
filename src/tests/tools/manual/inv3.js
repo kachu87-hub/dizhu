@@ -1,5 +1,7 @@
 const L=require('./lib.js');const fs=require('fs');
 (async()=>{const {b,pg,errs}=await L.open(1600,900);await L.load(pg);
+// v12.7：附錄要一次展開全部卡片，暫時切回傳統手風琴
+await pg.evaluate(()=>{if(typeof v127SetDD==='function')v127SetDD(false);});
 // 顯示全部工項分頁
 await pg.evaluate(()=>{V91W.forEach(w=>V91.work.add(w.k));uimRail();});await pg.waitForTimeout(400);
 await pg.setViewportSize({width:1600,height:4000});await pg.waitForTimeout(500);

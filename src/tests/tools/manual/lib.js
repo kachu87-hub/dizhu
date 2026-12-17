@@ -31,7 +31,7 @@ function V(pg,text,exact){return pg.getByText(text,{exact:!!exact}).locator('vis
 async function tab(pg,label){await pg.evaluate(l=>{const t=[...document.querySelectorAll('.panel-tab')].find(e=>e.offsetWidth&&e.textContent.trim().startsWith(l));if(t&&!t.classList.contains('active'))t.click();},label);await pg.waitForTimeout(400);}
 async function view(pg,m){await pg.evaluate(m=>setViewMode(m),m);await pg.waitForTimeout(1200);}
 async function T(name,fn){try{await fn()}catch(e){console.log('  !! FAIL',name,e.message.split('\n')[0].slice(0,150))}}
-async function card(pg,title){await pg.evaluate(t=>{const c=[...document.querySelectorAll('.sec-card')].find(c=>c.offsetWidth&&c.innerText.includes(t));if(c){c.classList.remove('folded');c.scrollIntoView({block:'start'});const p=c.closest('.panel-content,.tab-content,.side-panel');}},title);await pg.waitForTimeout(400);}
-async function fold(pg){await pg.evaluate(()=>document.querySelectorAll('.sec-card').forEach(c=>{if(c.offsetWidth)c.classList.add('folded')}));}
+async function card(pg,title){await pg.evaluate(t=>{if(typeof v127Back==='function')v127Back();const c=[...document.querySelectorAll('.sec-card')].find(c=>c.offsetWidth&&c.innerText.includes(t));if(c){c.classList.remove('folded');c.scrollIntoView({block:'start'});const p=c.closest('.panel-content,.tab-content,.side-panel');}},title);await pg.waitForTimeout(400);}
+async function fold(pg){await pg.evaluate(()=>{if(typeof v127Back==='function')v127Back();document.querySelectorAll('.sec-card').forEach(c=>{if(c.offsetWidth)c.classList.add('folded')});});await pg.waitForTimeout(100);}
 const LP={x:0,y:55,width:520,height:800};
 module.exports={T,card,fold,LP,tab,view,V,open,load,hl,clr,ch,sec,para,table,step,save,M};

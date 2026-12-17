@@ -58,6 +58,7 @@ for(const [W,H] of [[1912,893],[1280,700]])for(const sc of [1.0,1.4,2.0]){
   chk(await p.evaluate(()=>{const c=document.getElementById('uimSetBtn').getBoundingClientRect();return {a:[0,0,0,0],c:[c.left,c.right],W:innerWidth,H:innerHeight};}));
   if(W===1280&&sc===2.0){const v=await p.evaluate(()=>[localStorage.getItem('tc_ui2'),state.uiScale]);if(v[0]!=='2'||!(v[1]<2))fail('76 自動縮回（只本次） '+v);}
   await p.evaluate(()=>document.getElementById('uimSetBtn').click());await p.waitForTimeout(200);chk(await gg());
+  if(!(await p.evaluate(()=>{const a=document.getElementById('v127Reset'),c=document.getElementById('v127DDcb');return !!(a&&a.offsetWidth&&c&&c.offsetWidth);})))fail('76 設定面板缺重設鈕／鑽入式開關');
   for(const d of [0.1,0.1,-0.1,-0.1,-0.1]){await p.evaluate(d=>changeUIScale(d),d);await p.waitForTimeout(250);chk(await gg());}
   if(bad.length)fail(`76 ${W} ${sc}× 面板出界 `+JSON.stringify(bad[0]));
   if(W===1912&&sc===1.4){await p.keyboard.press('Control+Alt+0');await p.waitForTimeout(200);const v=await p.evaluate(()=>[state.uiScale,state.textScale,localStorage.getItem('tc_ui2')]);if(v[0]!==1.4||v[1]!==1.3||v[2]!=='1.4')fail('76 Ctrl+Alt+0 '+v);}

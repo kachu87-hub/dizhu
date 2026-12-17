@@ -276,6 +276,7 @@ function v127SetUI() {
   p.appendChild(d);
 }
 
+if (typeof uimPop === 'function') { const _up = uimPop; uimPop = function (id) { if (id === 'uimSetPop') { try { v127SetUI(); } catch (e) { } } return _up.apply(this, arguments); }; }
 (function () {
   const s = document.createElement('style');
   s.textContent = `
@@ -293,5 +294,5 @@ window.addEventListener('load', () => setTimeout(() => {
   try { V127.mo = new MutationObserver(muts => { if (muts.some(m => !(m.type === 'attributes' && m.target.id === 'v127Nav'))) v127Kick(); }); v127Observe(); } catch (e) { }
   try { v127FoldAll(); } catch (e) { }
   try { v127FitTop(); } catch (e) { }
-  [1100, 2500].forEach(t => setTimeout(() => { try { v127FitTop(); } catch (e) { } }, t));
+  [1100, 2500].forEach(t => setTimeout(() => { try { v127SetUI(); v127FitTop(); } catch (e) { } }, t));
 }, 400));
