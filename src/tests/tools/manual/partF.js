@@ -2,9 +2,22 @@ const L=require('./lib.js');const {step,ch,sec,para,table,V,tab,view,T,card,fold
 (async()=>{const {b,pg,errs}=await L.open();await L.load(pg);const W=ms=>pg.waitForTimeout(ms);
 const LPF={x:0,y:55,width:520,height:845};
 const side=async id=>{await pg.evaluate(id=>{const el=document.querySelector('.panel-tab[data-tab="'+id+'"]');if(el&&!el.classList.contains('active'))switchSideTab(id,el);},id);await W(500);};
-ch('第 16 章　v11.6～v12.6 新增功能');
+ch('第 16 章　v11.6～v12.7 新增功能');
 para('本章介紹 v11.5 說明書之後加入的功能。各版完整說明見 GitHub 的 CHANGELOG 與 docs 資料夾。');
-sec('16.1 特徵線（v12.3，v12.5 改版介面）');
+sec('16.1 左側面板兩層操作與介面大小（v12.7）');
+para('左側面板改成兩層：第 1 層只列卡片標題；點標題進入第 2 層，只顯示那張卡。回清單有三種方式：頂端「← 回上層」、按 Esc（滑鼠在左側面板上）、再點一次左側目前的圖示。開專案時所有分頁一律先顯示清單。不習慣的話，「設定 ▾」取消「左側面板鑽入式」可切回傳統手風琴。');
+await T('兩層',async()=>{await view(pg,'2D');await side('tab-tin');await pg.evaluate(()=>v127Back());await W(400);
+ await step(pg,'第 1 層：卡片清單','「圖層」分頁的第 1 層：每張卡片只顯示標題。點任一標題進入該卡。',{clip:LPF});
+ await pg.evaluate(()=>{const c=document.getElementById('v123card');c.querySelector('.sec-title').click();});await W(500);
+ await step(pg,'第 2 層：只顯示一張卡','① 「← 回上層」回到清單；② 目前位置（分頁 › 卡片名稱）。其他卡片暫時藏起來，不用再往下拉找。',{hl:[{sel:'#v127Back',n:1},{sel:'#v127Crumb',n:2}],clip:LPF});
+ await pg.evaluate(()=>v127Back());await W(300);
+ await pg.evaluate(()=>document.getElementById('uimSetBtn').click());await W(400);
+ const r=await pg.evaluate(()=>{const a=document.getElementById('uimSetPop').getBoundingClientRect();return {x:Math.max(0,a.left-260),y:0,width:Math.min(1600,a.right+8)-Math.max(0,a.left-260),height:Math.min(900,a.bottom+10)};});
+ await step(pg,'設定：重設介面大小、左側面板模式','① 「↺ 重設介面大小」把介面與圖面文字倍率回到預設（快捷鍵 Ctrl+Alt+0，Ctrl＋K 搜尋「重設」也找得到）；② 左側面板鑽入式開關。放大縮小時設定面板會跟著按鈕，不再跑出畫面；視窗太窄、設定鈕擠到畫面外時，本次自動暫縮介面（不存檔）。',{hl:[{sel:'#v127Reset',n:1},{sel:'#v127DDcb',n:2}],clip:r});
+ await pg.evaluate(()=>document.getElementById('uimSetBtn').click());await W(200);
+});
+para('地面高程模型用「等高線內插法」時，DXF 裡高程不合理的線（例如「隱藏線」圖層 Z=-1618 的圖框、高程超出測點範圍 50 m 以上、軸向矩形框）不再當成等高線，地面高程模型卡會列出略過哪些線；等高線範圍外的斷面改用三角網高程。檢核會列出地面高程超出測點範圍 100 m 以上的斷面。');
+sec('16.2 特徵線（v12.3，v12.5 改版介面）');
 para('測點不夠時，三角網會把明明是平的路面連成斜面。特徵線強制三角網沿著指定的線連接（例如兩條路邊線），讓橫斷面的地形變正確。做法同 Civil 3D 的 Breakline。');
 await T('特徵線',async()=>{await view(pg,'2D');await side('tab-tin');await fold(pg);
  await pg.evaluate(()=>{const c=document.getElementById('v123card');if(c){c.classList.remove('folded');V123.open=true;c.scrollIntoView({block:'start'})}});await W(500);
@@ -24,7 +37,7 @@ await T('特徵線',async()=>{await view(pg,'2D');await side('tab-tin');await fo
  await step(pg,'地形編輯與最小化平坦','① 🔄 交換邊：點兩個三角形的共用邊，換對角線；② ✂ 刪三角形；③ 📍 改測點高程或刪點；④ ➕ 補高程點。交換邊與刪三角形記成清單，每次重建三角網時重放，可個別取消。⑤「最小化平坦區域」：等高線轉地形時，溪谷與山脊常出現三點同高的平三角形，勾選後自動換邊並補點。',{hl:[{text:'🔄 交換邊',n:1},{text:'✂ 刪三角形',n:2},{text:'📍 改測點高程',n:3},{text:'➕ 補高程點',n:4},{sel:'#v123MinFlat',n:5}],clip:LPF});
  para('匯入 DXF 時，測點（圖塊點、高程文字）不再依網格抽稀，只去掉 5 cm 內的重複點；等高線點維持原本的抽稀。');
 });
-sec('16.2 地形分析（v12.6）');
+sec('16.3 地形分析（v12.6）');
 para('「圖層」分頁的「📐 地形分析」卡片（在特徵線卡片下方）提供五項比照 Civil 3D 的分析工具：快速剖面、水滴路徑、特徵線投影到縱斷面、橫斷面設計後地形線、依特徵線放坡。快速剖面不存檔；水滴路徑與放坡會存在專案裡。');
 await T('地形分析',async()=>{await view(pg,'2D');await side('tab-tin');await fold(pg);
  await pg.evaluate(()=>{const g=s=>getPointAndNormalAtStation(s);V123.brk=V123.brk.filter(L=>L.src!=='man126');
@@ -45,13 +58,13 @@ await T('投影',async()=>{await view(pg,'PROFILE');await W(600);
  await step(pg,'橫斷面設計後地形線','勾選「橫斷面畫設計後地形線」後，青色虛線畫出開挖、回填與放坡後的完成面（與原地形相同處不畫）。縱斷面的設計線本身就是中心線上的完成面，所以不另畫。',{});
  await pg.evaluate(()=>{V126.fin.cross=false;V126.gr=[];V126.wd=[];V123.brk=V123.brk.filter(L=>L.src!=='man126');requestRedraw();});await view(pg,'2D');
 });
-sec('16.3 既有物與路邊線（v12.4）');
+sec('16.4 既有物與路邊線（v12.4）');
 para('橫斷面會自動延伸到能看到既有物（再多 3 m），引線文字放不下時翻到另一側。平面上已指認的既有擋土牆以橘色加粗並畫刻線。DXF 的路邊線圖層不再預設當成擋土牆；擋土牆若在 DXF 是兩條平行線，厚度取兩線間距。');
-sec('16.4 匯出 HEC-RAS（v12.4）');
+sec('16.5 匯出 HEC-RAS（v12.4）');
 await T('HEC',async()=>{await pg.evaluate(()=>{V91W.forEach(w=>V91.work.add(w.k));uimRail();});await W(400);await tab(pg,'水力');await fold(pg);await card(pg,'水力檢核');
  await pg.evaluate(()=>{const e=document.getElementById('v124HecBtn');e&&e.scrollIntoView({block:'center'})});await W(400);
  await step(pg,'「匯出 HEC-RAS」','水力檢核卡片最下方的按鈕。先按「計算水面線」確認有流量與邊界條件，再按此鈕下載 zip，內含 HEC-RAS 6 的專案檔 .prj、幾何檔 .g01（各斷面、曼寧 n、岸點；壩轉成 Inline Weir）、穩定流量檔 .f01 與計畫檔 .p01。解壓後在 HEC-RAS 開 .prj 即可計算。',{hl:[{sel:'#v124HecBtn',n:1}],clip:LPF});});
-sec('16.5 出圖包（v11.8～v12.5）');
+sec('16.6 出圖包（v11.8～v12.5）');
 table(['項目','現在的做法'],[
 ['數量表','每座結構物的數量改成格線表（項目｜計算式｜數量｜單位），放在該座詳圖同一張；另有工程數量總表。'],
 ['縱斷面','固定跨距分張；高程差太大時同一張圖分段斷基準（標 DATUM），最多 4 段。'],
@@ -61,7 +74,7 @@ table(['項目','現在的做法'],[
 ['平面詳圖','預設沿中心線方向旋轉取景（指北針跟著轉，全區平面上的範圍框也是斜的）；出圖包「平面詳圖」比例旁可取消「沿中心線旋轉」。'],
 ['文字','自動避開重疊，移太遠時拉引線；不再標「斜交」。'],
 ['文字張','空白範本，可匯入 DXF（含圖塊、填充）與文字。']]);
-sec('16.6 護岸與結構物操作（v11.6～v12.2）');
+sec('16.7 護岸與結構物操作（v11.6～v12.2）');
 table(['功能','說明'],[
 ['護岸控制點表','選取護岸後，控制點表在平面圖下方的「護岸控制點」頁籤，多欄顯示；另有偏距 e－樁號折線圖。'],
 ['中心線置中','按「⇔ 中心線置中」後，橫斷面停在原本的樁號。'],

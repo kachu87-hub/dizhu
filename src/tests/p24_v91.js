@@ -63,6 +63,7 @@ const kept=await pg.evaluate(()=>JSON.parse(localStorage.getItem('dizhu.v91fold'
 await pg.reload();await W(1500);
 // v10.1（72 號）：手風琴後搜尋跳轉會收起其他張，改比對重新整理前存下的開合狀態
 const m2=await pg.evaluate(k=>{const A=[...document.querySelectorAll('#tab-align > .sec-card.acc')];const bad=A.filter(c=>c.dataset.v91k&&(k[c.dataset.v91k]===1)!==!c.classList.contains('folded')).map(c=>c.dataset.v91k);return{bad,open:A.filter(c=>!c.classList.contains('folded')).length,n:Object.keys(k).length,k:JSON.stringify(k),ls:localStorage.getItem('dizhu.v91fold')}},kept);
-if(m2.bad.length||!m2.n)fail('重新整理後開合 '+JSON.stringify(m2));
+// v12.7（135 號，柱：第 1 層一開始一律先收）：重新整理後全部收合，不再還原開合
+if(m2.open||!m2.n)fail('重新整理後應全部先收 '+JSON.stringify(m2));
 console.log(JSON.stringify({e0,a1,v1,r1,rt,f1:{n:f1.n},s1,m1,sp,q1,q2,fr,m2}));
 console.log(errs.length?errs.join('\n'):'noerr');await b.close()})();

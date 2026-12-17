@@ -35,7 +35,7 @@ const fails = []; const fail = m => { fails.push(m); console.log('FAIL', m); };
   await E(() => { stCommit && 0; undoLastAction(); }); await W(800);
 
   // B2：分頁卡片
-  const grp = async (view, tab) => { await E(v => setViewMode(v), view); await W(500); const ok = await E(t => { const e = [...document.querySelectorAll('.panel-tab')].find(x => x.offsetParent && x.textContent.trim() === t); if (e) e.click(); return !!e; }, tab); if (!ok) fail('找不到分頁 ' + view + ' ' + tab); await W(500);
+  const grp = async (view, tab) => { await E(v => setViewMode(v), view); await W(500); const ok = await E(t => { const e = [...document.querySelectorAll('.panel-tab')].find(x => x.offsetParent && x.textContent.trim() === t); if (e) e.click(); return !!e; }, tab); if (!ok) fail('找不到分頁 ' + view + ' ' + tab); await W(500); await E(() => { if (typeof v127Back === 'function') v127Back(); }); await W(200);
     return E(() => [...document.querySelectorAll('.side-panel .sec-card')].filter(e => e.offsetParent).map(e => e.id || (e.querySelector('.sec-title') || e).textContent.trim().slice(0, 8))); };
   const g1 = await grp('PROFILE', '縱坡'), g2 = await grp('PROFILE', '結構物'), g3 = await grp('2D', '整地'), g4 = await grp('2D', '護岸');
   console.log('B2', JSON.stringify({ g1, g2, g3, g4 }));
