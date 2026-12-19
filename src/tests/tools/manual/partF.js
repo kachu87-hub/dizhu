@@ -2,9 +2,35 @@ const L=require('./lib.js');const {step,ch,sec,para,table,V,tab,view,T,card,fold
 (async()=>{const {b,pg,errs}=await L.open();await L.load(pg);const W=ms=>pg.waitForTimeout(ms);
 const LPF={x:0,y:55,width:520,height:845};
 const side=async id=>{await pg.evaluate(id=>{const el=document.querySelector('.panel-tab[data-tab="'+id+'"]');if(el&&!el.classList.contains('active'))switchSideTab(id,el);},id);await W(500);};
-ch('第 16 章　v11.6～v12.7 新增功能');
+ch('第 16 章　v11.6～v12.8 新增功能');
 para('本章介紹 v11.5 說明書之後加入的功能。各版完整說明見 GitHub 的 CHANGELOG 與 docs 資料夾。');
-sec('16.1 左側面板兩層操作與介面大小（v12.7）');
+sec('16.1 專案健康檢查、護岸重疊、控制點（v12.8）');
+para('載入專案與存檔後，系統自動做「健康檢查」：同岸護岸重疊、整段被別段蓋住的護岸、控制點點到工地外或與專案原座標差超過 5 m、同型式結構物放在同一位置、斷面地面高異常等。有問題時右下角跳出提醒卡，點任一列跳到該位置；同樣的項目也列在頂部「✔ 檢核」清單裡。');
+await T('健康檢查',async()=>{await view(pg,'2D');
+ await pg.evaluate(async()=>{const d=collectProject();d.data.revs=(d.data.revs||[]).concat([{side:'R',type:'grav',s0:null,s1:null}]);applyProject(d,'demo.tcproj');await new Promise(r=>setTimeout(r,2600));});await W(400);
+ const r=await pg.evaluate(()=>{const e=document.getElementById('v128Hc');if(!e)return null;const a=e.getBoundingClientRect();return {x:Math.max(0,a.left-10),y:Math.max(0,a.top-10),width:Math.min(1600-Math.max(0,a.left-10),a.width+20),height:Math.min(900-Math.max(0,a.top-10),a.height+20)};});
+ await step(pg,'健康檢查提醒卡','範例：右岸多加了一段全線護岸。① 點任一列跳到位置；② 「開啟檢核清單」看全部檢核；③ 勾「這次開啟不再提醒」本次不再跳出。',{hl:[{sel:'#v128Hc .v128hc-row',n:1},{sel:'#v128HcAll',n:2},{sel:'#v128HcMute',n:3}],clip:r||'full'});
+ await pg.evaluate(()=>{const e=document.getElementById('v128Hc');if(e)e.remove();});
+ await pg.evaluate(()=>pgOpen('rv',state.revs.length-1,'CROSS'));await W(1500);
+ await step(pg,'被蓋住的護岸：專頁與橫斷面都會提示','同岸兩段護岸重疊時，重疊段以起點較後（起點相同時以清單較後）的那段為準：① 專頁上方寫明哪一段被誰取代；② 橫斷面寫「本樁號被…取代（不畫、不計數量）」。被蓋住的段落不再重複計算數量。開專頁時會自動跳到這段護岸實際生效的樁號。',{hl:[{sel:'#v128PgOvl',n:1}]});
+ await step(pg,'專頁「顯示地形線」','① 取消勾選後，專頁的橫斷面、縱斷面不畫地面線，只看結構物本身；② 「出圖含地形線」只影響匯出 DXF。',{hl:[{sel:'#pgTopoCk',n:1},{sel:'#pgTopoOutCk',n:2}],clip:{x:900,y:0,width:700,height:48}});
+ await pg.evaluate(()=>pgClose());await W(300);
+ await L.load(pg);
+});
+para('新增護岸時，若該岸已沒有空檔，新段會接在最後一段之後（把最後一段的後半讓給新段），兩段不重疊；之後可再改起迄樁號，按 Ctrl+Z 一步復原。');
+para('控制點（圖層分頁 › 國土測繪中心底圖・控制點）：專案座標看起來已是 TWD97 時，「比例固定 1」一律勾選；要取消會先確認，而且只在這次開啟有效、不存進專案。誤差欄另顯示「原座標差」（真實座標－專案原座標），超過 5 m 標「可能點錯」。「🛰 用 DEM 檢查專案座標」下載公開 DEM（SRTM 約 30 m）比對測點高程，判斷專案座標是否本來就正確、根本不需要控制點；「🗑 清除全部控制點」刪掉全部控制點（可復原）。在地圖上點選真實位置時，若點在測量範圍外 50 m 以上，套用前會先提醒。');
+await T('控制點',async()=>{await view(pg,'2D');
+ await pg.evaluate(()=>{document.documentElement.style.setProperty('--uim-pw','450px');try{uimFixFixed();resizeCanvases();}catch(e){}});await W(300);
+ await pg.evaluate(()=>{window.__raw=ctlRawOK;ctlRawOK=()=>true;const p=state.points[10],q=state.points[200];state.dzCtrl=[{px:p.x,py:p.y,mode:'tw',E:p.x+1.2,N:p.y-0.8},{px:q.x,py:q.y,mode:'tw',E:q.x-180,N:q.y+20}];CTL.key='';
+  const t=document.getElementById('dzMapBox').closest('[id^=tab-]');switchSideTab(t.id,document.querySelector('.panel-tab[data-tab="'+t.id+'"]'));if(typeof uimRail==='function')uimRail();ctlChanged();
+  const c=[...document.querySelectorAll('#dzMapBox .sec-card')].find(c=>/底圖/.test((c.querySelector('.sec-title')||{}).textContent||''));if(c)c.querySelector('.sec-title').click();});await W(600);
+ await pg.evaluate(()=>{const e=document.querySelector('.v128od');if(e)e.scrollIntoView({block:'start',inline:'nearest'});document.querySelectorAll('.side-panel,.panel-content,[id^=tab-]').forEach(x=>x.scrollLeft=0);});await W(300);
+ await step(pg,'控制點：原座標差與可能點錯','（範例資料）① 「原座標差」＝真實座標－專案原座標，點對的話應在 5 m 內；② 超過時標「可能點錯」。下方紅字列出可能點錯的點與原因。',{hl:[{sel:'.v128od',n:1},{sel:'.ctl-sus',n:2}],clip:{x:0,y:55,width:700,height:845}});
+ await pg.evaluate(()=>{const e=document.getElementById('v128DemBtn');if(e)e.scrollIntoView({block:'center',inline:'nearest'});document.querySelectorAll('.side-panel,.panel-content,[id^=tab-]').forEach(x=>x.scrollLeft=0);});await W(300);
+ await step(pg,'用 DEM 檢查、清除全部控制點','① 「🛰 用 DEM 檢查專案座標」：比對測點與公開 DEM 高程（需連網），顯示原座標與控制點套合各自的吻合度，以及原座標最佳平移量；在 DEM 解析度內就判定「專案座標已是 TWD97，建議不用控制點」。② 「🗑 清除全部控制點」。',{hl:[{sel:'#v128DemBtn',n:1},{sel:'#v128ClrBtn',n:2}],clip:{x:0,y:55,width:700,height:845}});
+ await pg.evaluate(()=>{ctlRawOK=window.__raw;state.dzCtrl=[{},{}];ctlChanged();document.documentElement.style.setProperty('--uim-pw',(UIM.pw||360)+'px');try{uimFixFixed();resizeCanvases();}catch(e){}});
+});
+sec('16.2 左側面板兩層操作與介面大小（v12.7）');
 para('左側面板改成兩層：第 1 層只列卡片標題；點標題進入第 2 層，只顯示那張卡。回清單有三種方式：頂端「← 回上層」、按 Esc（滑鼠在左側面板上）、再點一次左側目前的圖示。開專案時所有分頁一律先顯示清單。不習慣的話，「設定 ▾」取消「左側面板鑽入式」可切回傳統手風琴。');
 await T('兩層',async()=>{await view(pg,'2D');await side('tab-tin');await pg.evaluate(()=>v127Back());await W(400);
  await step(pg,'第 1 層：卡片清單','「圖層」分頁的第 1 層：每張卡片只顯示標題。點任一標題進入該卡。',{clip:LPF});
@@ -17,7 +43,7 @@ await T('兩層',async()=>{await view(pg,'2D');await side('tab-tin');await pg.ev
  await pg.evaluate(()=>document.getElementById('uimSetBtn').click());await W(200);
 });
 para('地面高程模型用「等高線內插法」時，DXF 裡高程不合理的線（例如「隱藏線」圖層 Z=-1618 的圖框、高程超出測點範圍 50 m 以上、軸向矩形框）不再當成等高線，地面高程模型卡會列出略過哪些線；等高線範圍外的斷面改用三角網高程。檢核會列出地面高程超出測點範圍 100 m 以上的斷面。');
-sec('16.2 特徵線（v12.3，v12.5 改版介面）');
+sec('16.3 特徵線（v12.3，v12.5 改版介面）');
 para('測點不夠時，三角網會把明明是平的路面連成斜面。特徵線強制三角網沿著指定的線連接（例如兩條路邊線），讓橫斷面的地形變正確。做法同 Civil 3D 的 Breakline。');
 await T('特徵線',async()=>{await view(pg,'2D');await side('tab-tin');await fold(pg);
  await pg.evaluate(()=>{const c=document.getElementById('v123card');if(c){c.classList.remove('folded');V123.open=true;c.scrollIntoView({block:'start'})}});await W(500);
@@ -37,7 +63,7 @@ await T('特徵線',async()=>{await view(pg,'2D');await side('tab-tin');await fo
  await step(pg,'地形編輯與最小化平坦','① 🔄 交換邊：點兩個三角形的共用邊，換對角線；② ✂ 刪三角形；③ 📍 改測點高程或刪點；④ ➕ 補高程點。交換邊與刪三角形記成清單，每次重建三角網時重放，可個別取消。⑤「最小化平坦區域」：等高線轉地形時，溪谷與山脊常出現三點同高的平三角形，勾選後自動換邊並補點。',{hl:[{text:'🔄 交換邊',n:1},{text:'✂ 刪三角形',n:2},{text:'📍 改測點高程',n:3},{text:'➕ 補高程點',n:4},{sel:'#v123MinFlat',n:5}],clip:LPF});
  para('匯入 DXF 時，測點（圖塊點、高程文字）不再依網格抽稀，只去掉 5 cm 內的重複點；等高線點維持原本的抽稀。');
 });
-sec('16.3 地形分析（v12.6）');
+sec('16.4 地形分析（v12.6）');
 para('「圖層」分頁的「📐 地形分析」卡片（在特徵線卡片下方）提供五項比照 Civil 3D 的分析工具：快速剖面、水滴路徑、特徵線投影到縱斷面、橫斷面設計後地形線、依特徵線放坡。快速剖面不存檔；水滴路徑與放坡會存在專案裡。');
 await T('地形分析',async()=>{await view(pg,'2D');await side('tab-tin');await fold(pg);
  await pg.evaluate(()=>{const g=s=>getPointAndNormalAtStation(s);V123.brk=V123.brk.filter(L=>L.src!=='man126');
@@ -58,13 +84,13 @@ await T('投影',async()=>{await view(pg,'PROFILE');await W(600);
  await step(pg,'橫斷面設計後地形線','勾選「橫斷面畫設計後地形線」後，青色虛線畫出開挖、回填與放坡後的完成面（與原地形相同處不畫）。縱斷面的設計線本身就是中心線上的完成面，所以不另畫。',{});
  await pg.evaluate(()=>{V126.fin.cross=false;V126.gr=[];V126.wd=[];V123.brk=V123.brk.filter(L=>L.src!=='man126');requestRedraw();});await view(pg,'2D');
 });
-sec('16.4 既有物與路邊線（v12.4）');
+sec('16.5 既有物與路邊線（v12.4）');
 para('橫斷面會自動延伸到能看到既有物（再多 3 m），引線文字放不下時翻到另一側。平面上已指認的既有擋土牆以橘色加粗並畫刻線。DXF 的路邊線圖層不再預設當成擋土牆；擋土牆若在 DXF 是兩條平行線，厚度取兩線間距。');
-sec('16.5 匯出 HEC-RAS（v12.4）');
+sec('16.6 匯出 HEC-RAS（v12.4）');
 await T('HEC',async()=>{await pg.evaluate(()=>{V91W.forEach(w=>V91.work.add(w.k));uimRail();});await W(400);await tab(pg,'水力');await fold(pg);await card(pg,'水力檢核');
  await pg.evaluate(()=>{const e=document.getElementById('v124HecBtn');e&&e.scrollIntoView({block:'center'})});await W(400);
  await step(pg,'「匯出 HEC-RAS」','水力檢核卡片最下方的按鈕。先按「計算水面線」確認有流量與邊界條件，再按此鈕下載 zip，內含 HEC-RAS 6 的專案檔 .prj、幾何檔 .g01（各斷面、曼寧 n、岸點；壩轉成 Inline Weir）、穩定流量檔 .f01 與計畫檔 .p01。解壓後在 HEC-RAS 開 .prj 即可計算。',{hl:[{sel:'#v124HecBtn',n:1}],clip:LPF});});
-sec('16.6 出圖包（v11.8～v12.5）');
+sec('16.7 出圖包（v11.8～v12.5）');
 table(['項目','現在的做法'],[
 ['數量表','每座結構物的數量改成格線表（項目｜計算式｜數量｜單位），放在該座詳圖同一張；另有工程數量總表。'],
 ['縱斷面','固定跨距分張；高程差太大時同一張圖分段斷基準（標 DATUM），最多 4 段。'],
@@ -74,7 +100,7 @@ table(['項目','現在的做法'],[
 ['平面詳圖','預設沿中心線方向旋轉取景（指北針跟著轉，全區平面上的範圍框也是斜的）；出圖包「平面詳圖」比例旁可取消「沿中心線旋轉」。'],
 ['文字','自動避開重疊，移太遠時拉引線；不再標「斜交」。'],
 ['文字張','空白範本，可匯入 DXF（含圖塊、填充）與文字。']]);
-sec('16.7 護岸與結構物操作（v11.6～v12.2）');
+sec('16.8 護岸與結構物操作（v11.6～v12.2）');
 table(['功能','說明'],[
 ['護岸控制點表','選取護岸後，控制點表在平面圖下方的「護岸控制點」頁籤，多欄顯示；另有偏距 e－樁號折線圖。'],
 ['中心線置中','按「⇔ 中心線置中」後，橫斷面停在原本的樁號。'],

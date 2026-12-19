@@ -41,7 +41,8 @@ const dxf1=await pg.evaluate(()=>buildFullDXF().length);if(dxf1!==dxf0)fail('dxf
 const c=await pg.evaluate(()=>{state.dzBm.fix1=true;state.dzCtrl=[{px:243964.081,py:2687373.272,E:243968,N:2687381},{px:243614.533,py:2687346.188,E:243440,N:2687362},{px:243700,py:2687300,E:243545,N:2687310},{px:243900,py:2687290,E:243905,N:2687297}];
  CTL.key='';dzMapUI();const D=ctlDiag();const o={bad:D.bad,sus:document.querySelectorAll('.ctl-sus').length,note:!!document.getElementById('ctlNote'),diag:!!document.getElementById('ctlDiag')};ctlOffBad();o.rms=dzGeo().rms;o.off=state.dzCtrl.map(c=>!!c.off);
  ctlMapPick(0);o.raw=!document.getElementById('ctlRaw').disabled;document.getElementById('ctlRaw').click();o.map=!!CTL.map;document.getElementById('ctlCancel').click();return o;});
-if(c.bad.join()!=='1,2'||c.sus!==2||!c.note||!c.diag||!(c.rms<10)||c.off.join()!=='false,true,true,false'||!c.raw||!c.map)fail('ctl '+JSON.stringify(c));
+// v12.8：專案座標像 TWD97 時改以「與原座標差 >5 m」判斷可能點錯（點1、點4 差 8.6 m 也算），不再用彼此距離推論
+if(c.bad.join()!=='0,1,2,3'||c.sus!==4||!c.note||!c.diag||c.off.join()!=='true,true,true,true'||!c.raw||!c.map)fail('ctl '+JSON.stringify(c));
 // DEM 卡片標題
 const dt=await pg.evaluate(()=>{const g=()=>[...document.querySelectorAll('#dzMapBox .sec-title span')].map(s=>s.textContent).filter(t=>/DEM|DTM/.test(t)).join('|');const a=g();DNET.on=true;DNET.src='terr';dzMapUI();const b=g();DNET.src='moi';dzMapUI();const c=g();DNET.on=false;DNET.src='terr';dzMapUI();return [a,b,c];});
 if(/20 m DEM/.test(dt[0])||!/SRTM/.test(dt[1])||!/內政部 20 m DTM/.test(dt[2]))fail('DEM title '+JSON.stringify(dt));

@@ -21,7 +21,7 @@ const pk=await pg.evaluate(async()=>{const R=await pkgMake();const fs=R.files.ma
 const rt0=await pg.evaluate(()=>{const o=collectProject();window.__rtz=!!(o.data.dz.dem&&o.data.dz.dem.z);applyProject(JSON.parse(JSON.stringify(o)),'rt.tcproj');return window.__rtz;});if(rt0)fail('線上 DEM 不應存格網');await W(3500);const rt=await pg.evaluate(()=>state.dzDem&&{net:state.dzDem.net,src:state.dzDem.src});if(!rt||!rt.net||rt.src!=='terr')fail('存檔載入 DEM 來源 '+JSON.stringify(rt));
 // P1：三點相似轉換（比例 1.0005、旋轉 1.5°）＋一點錯 30 m
 const c1=await pg.evaluate(()=>{const s=1.0005,a=1.5*Math.PI/180,cr=s*Math.cos(a),ci=s*Math.sin(a),T=(x,y)=>({E:250000+cr*(x-243500)-ci*(y-2687000),N:2687100+ci*(x-243500)+cr*(y-2687000)});
-  const P=[[243400,2686900],[243900,2687000],[243600,2687400]];state.dzBm.fix1=false;state.dzCtrl=P.map(([x,y])=>{const t=T(x,y);return {px:x,py:y,mode:'tw',E:t.E,N:t.N};});const G=dzGeo();
+  const P=[[243400,2686900],[243900,2687000],[243600,2687400]];state.dzBm.fix1=false;if(typeof V128!=='undefined')V128.free=true;state.dzCtrl=P.map(([x,y])=>{const t=T(x,y);return {px:x,py:y,mode:'tw',E:t.E,N:t.N};});const G=dzGeo();
   const t=G.f(243700,2687100),e=T(243700,2687100);const r0={ok:G.ok,n:G.n,s:G.s,rot:G.rot,rms:G.rms,err:Math.hypot(t.E-e.E,t.N-e.N),warn:G.warn.slice()};
   state.dzCtrl.push({px:243800,py:2686800,mode:'tw',E:T(243800,2686800).E+30,N:T(243800,2686800).N});const G2=dzGeo();const r1={n:G2.n,res3:G2.res[3],warn:G2.warn.slice()};
   state.dzCtrl[3].off=true;const G3=dzGeo();return {r0,r1,r2:{n:G3.n,rms:G3.rms,warn:G3.warn.slice()}};});
@@ -31,13 +31,13 @@ if(!(c1.r1.res3>15)||!c1.r1.warn.some(w=>/點4/.test(w)))fail('錯點未警告 '
 const u1=await pg.evaluate(()=>{dzMapUI();const n0=document.querySelectorAll('#dzMapBox table.pt-table tbody tr').length;ctlAdd();const n1=document.querySelectorAll('#dzMapBox table.pt-table tbody tr').length;ctlDel(4);const n2=document.querySelectorAll('#dzMapBox table.pt-table tbody tr').length;return {n0,n1,n2,sum:document.getElementById('ctlSum').textContent};});
 if(u1.n0!==4||u1.n1!==5||u1.n2!==4||!/最小平方|已定位/.test(u1.sum))fail('控制點表格 '+JSON.stringify(u1));
 // P3＋P4：使用者回報的兩點（點2 填錯）
-const c2=await pg.evaluate(()=>{state.dzCtrl=[{px:243964.081,py:2687373.27,mode:'tw',E:243968,N:2687381},{px:243614.533,py:2687346.18,mode:'tw',E:243462,N:2687362}];delete state.dzBm.fix1;const G=dzGeo();const a={fix:G.fix,s:G.s,warn:G.warn.slice()};state.dzBm.fix1=false;const G2=dzGeo();const r={a,b:{s:G2.s,warn:G2.warn.slice()}};delete state.dzBm.fix1;return r;});
+const c2=await pg.evaluate(()=>{state.dzCtrl=[{px:243964.081,py:2687373.27,mode:'tw',E:243968,N:2687381},{px:243614.533,py:2687346.18,mode:'tw',E:243462,N:2687362}];delete state.dzBm.fix1;if(typeof V128!=='undefined')V128.free=false;const G=dzGeo();const a={fix:G.fix,s:G.s,warn:G.warn.slice()};state.dzBm.fix1=false;if(typeof V128!=='undefined')V128.free=true;const G2=dzGeo();const r={a,b:{s:G2.s,warn:G2.warn.slice()}};delete state.dzBm.fix1;if(typeof V128!=='undefined')V128.free=false;return r;});
 if(!c2.a.fix||Math.abs(c2.a.s-1)>1e-9)fail('比例固定 1 預設 '+JSON.stringify(c2.a));if(!c2.b.warn.some(w=>/比例/.test(w)))fail('比例異常未警告 '+JSON.stringify(c2.b));
 // P3：比例固定 1、只有 1 點＝平移
-const c3=await pg.evaluate(()=>{state.dzCtrl=[{px:243000,py:2687000,mode:'tw',E:243003,N:2686996},{}];state.dzBm.fix1=true;const G=dzGeo(),t=G.f(243100,2687100);return {ok:G.ok,E:t.E,N:t.N};});
+const c3=await pg.evaluate(()=>{state.dzCtrl=[{px:243000,py:2687000,mode:'tw',E:243003,N:2686996},{}];state.dzBm.fix1=true;if(typeof V128!=='undefined')V128.free=false;const G=dzGeo(),t=G.f(243100,2687100);return {ok:G.ok,E:t.E,N:t.N};});
 if(!c3.ok||Math.abs(c3.E-243103)>1e-6||Math.abs(c3.N-2687096)>1e-6)fail('單點平移 '+JSON.stringify(c3));
 // P2：地圖小視窗點選
-await pg.evaluate(()=>{state.dzCtrl=[{px:243700,py:2687300},{}];delete state.dzBm.fix1;setViewMode('2D');ctlMapPick(0);});await W(500);
+await pg.evaluate(()=>{state.dzCtrl=[{px:243700,py:2687300},{}];delete state.dzBm.fix1;if(typeof V128!=='undefined')V128.free=false;setViewMode('2D');ctlMapPick(0);});await W(500);
 const box=await pg.evaluate(()=>{const r=document.getElementById('ctlMapCv').getBoundingClientRect();return {x:r.left+r.width/2+40,y:r.top+r.height/2-30};});
 await pg.mouse.move(box.x,box.y);await pg.mouse.down();await pg.mouse.up();await W(200);
 const exp=await pg.evaluate(([x,y])=>{const r=document.getElementById('ctlMapCv').getBoundingClientRect(),ll=CTL.map.toLL(x-r.left,y-r.top);return DZ_TM.fwd(ll.lat,ll.lon);},[box.x,box.y]);
@@ -45,7 +45,7 @@ await pg.screenshot({path:(process.env.OUT||'/tmp')+'/ctl_map.png'});
 await pg.click('#ctlOk');await W(300);
 const p2=await pg.evaluate(()=>({c:state.dzCtrl[0],open:!!document.getElementById('ctlMapOv')}));if(p2.open||Math.abs(p2.c.E-exp.E)>0.02||Math.abs(p2.c.N-exp.N)>0.02||p2.c.mode!=='tw')fail('地圖點選 '+JSON.stringify(p2)+' '+JSON.stringify(exp));
 // 存檔再載入：3 點以上
-const rt2=await pg.evaluate(()=>{state.dzCtrl=[{px:1,py:2,E:3,N:4,mode:'tw'},{px:5,py:6,E:7,N:8,mode:'tw'},{px:9,py:10,E:11,N:12,mode:'tw',off:true}];state.dzBm.fix1=false;const o=collectProject();applyProject(JSON.parse(JSON.stringify(o)),'rt2.tcproj');return {n:state.dzCtrl.length,off:state.dzCtrl[2].off,fix:state.dzBm.fix1};});
+const rt2=await pg.evaluate(()=>{state.dzCtrl=[{px:1,py:2,E:3,N:4,mode:'tw'},{px:5,py:6,E:7,N:8,mode:'tw'},{px:9,py:10,E:11,N:12,mode:'tw',off:true}];state.dzBm.fix1=false;if(typeof V128!=='undefined')V128.free=true;const o=collectProject();applyProject(JSON.parse(JSON.stringify(o)),'rt2.tcproj');return {n:state.dzCtrl.length,off:state.dzCtrl[2].off,fix:state.dzBm.fix1};});
 if(rt2.n!==3||!rt2.off||rt2.fix!==false)fail('控制點存檔 '+JSON.stringify(rt2));
 console.log(JSON.stringify({hits,t1,c1,c2,c3,p2:{E:p2.c.E,N:p2.c.N},rt2}));
 console.log(errs.length?errs.join('\n'):'noerr');await b.close();})();

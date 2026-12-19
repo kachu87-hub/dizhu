@@ -10,3 +10,4 @@ src/tcv4/ref/
 src/tests/fixtures/*.dxf
 __pycache__/
 node_modules/
+src/tests/fixtures/user/

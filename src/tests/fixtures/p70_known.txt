@@ -1,0 +1,20 @@
+# p70 開關自動掃描：只影響匯出／存檔、不影響畫面的開關（關鍵字<TAB>原因）
+pgTopoOut	匯出 DXF 才用（出圖含地形線）
+pgSwitch	切換專頁物件（換別的物件，不是開關）
+#chkExcludeZeroZ	匯入 DXF 時才用（高程過濾）
+#chkFilterZOutliers	匯入 DXF 時才用（異常點剔除）
+#chkDxfDensify	匯入 DXF 時才用（等高線加密）
+#csvOrder	匯入 CSV 時才用（欄位順序）
+#autoTLfix	只在相鄰曲線切線衝突時作用（示範專案沒有）
+v3dSet(	3D 視圖（WebGL 畫布，掃描只比平面、縱斷、橫斷）
+#lyrRawDXF	示範專案沒有 DXF 向量底圖
+#gmSource	示範專案沒有 DXF 等高線（自動與三角網結果相同）
+#gmSyncDisp	示範專案沒有 DXF 等高線
+#chkHideSliver	示範專案三角網沒有過長連線／銳角三角形
+#v126Proj	示範專案沒有特徵線
+#cxA3	匯出 DXF 才用（橫斷面 A3 分頁）
+#pfA3	匯出 DXF 才用（縱斷面 A3 分張）
+#pfSideManual	手動側高表空白時與自動相同
+#pfShowA	示範專案唯一的中間變坡點在結構物旁（該處本來就不標 A%）
+#segSel	只在平面圖且「定線」分頁開著時標示（掃描切換視圖時左側分頁會跟著換）
+#lyrWorkTbl	只影響匯出 DXF（畫面浮框 v8.6 起改由下方「物件清單」取代）
