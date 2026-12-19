@@ -5,7 +5,7 @@ const T=['cdam','comb','steel','rockc','dsr','scd','n1','gsp','gcg','s0603','r06
 const fails=[];const fail=m=>{fails.push(m);console.log('FAIL',m)};
 async function open(v){const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1600,height:1000}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
  await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
- await pg.goto(v);await pg.waitForTimeout(2000);
+ await pg.goto(v);await pg.waitForTimeout(2000);await pg.evaluate(()=>{try{localStorage.setItem("dizhu.v129fit","0")}catch(e){}});/* v12.9：與舊版比對時新放結構物不依溪床寬自動調寬 */
  await pg.evaluate(t=>{window.confirm=()=>true;applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(2500);await pg.evaluate(ENV.G05);await pg.waitForTimeout(1500);/* v11.9：背填坡改回舊預設再比 */return {b,pg,errs};}
 const snap=pg=>pg.evaluate(T=>{const o={};for(const k of T){state.structSel=-1;stAdd(100,'sill');sltSetType(k);const st=state.structs[state.structSel];const R=sltRun(st,true);o[k]=JSON.stringify([R.rows||'',st.p,v102SltWing(st)]);undoLastAction();undoLastAction();}return o},T);
 (async()=>{
