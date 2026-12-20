@@ -19,7 +19,9 @@ const r=await pg.evaluate(()=>{const E=[];
  const L=[...document.querySelectorAll('#planToolsGroup .v871-more button')].map(b=>b.textContent.trim()).join('|');if(!/補高程點/.test(L)||!/翻網格/.test(L)||!/尋找地形/.test(L)||!/純折線/.test(L))E.push('left tools '+L);
  if(document.querySelectorAll('#hudLegend .v871-lg').length!==3)E.push('legend');
  const miss=catItems().filter(it=>!catThumb(it)).map(it=>it.id);if(miss.length)E.push('no thumb '+miss.join(','));
- ['sl:steel','sl:rockc','sl:stepgs','sl:tgb','rv:rcbox','dn:gvrd','sl:gsp','sl:comb','tfr:1','bio:1'].forEach(k=>{if(catThumb(catItems().find(i=>i.id===k))!==V871_TH[k])E.push('orig thumb '+k);});
+ // v13.2：結構物／護岸／排水溝縮圖改由斷面圖規則產生（不再用 V871_TH 固定圖），其餘照舊
+ ['tfr:1','bio:1'].forEach(k=>{if(catThumb(catItems().find(i=>i.id===k))!==V871_TH[k])E.push('orig thumb '+k);});
+ ['sl:steel','sl:rockc','sl:stepgs','sl:tgb','rv:rcbox','dn:gvrd','sl:gsp','sl:comb'].forEach(k=>{const u=catThumb(catItems().find(i=>i.id===k));if(!u||u===V871_TH[k])E.push('section thumb '+k);});
  return E;});
 r.forEach(fail);
 await pg.evaluate(()=>loadDemoTerrain());await pg.waitForTimeout(800);await pg.evaluate(()=>{rvAdd('L',0,167,'rcbox');});await pg.waitForTimeout(2000);
