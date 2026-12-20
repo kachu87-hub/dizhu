@@ -1,3 +1,4 @@
+// v13.3：C 類護岸（grav 等）預設加 PC 打底＋背填礫石、9 型式橫斷照標準圖 → u.tcproj 全圖 DXF 10186175→10252462
 // v13.0：縱斷面護岸頂線／基礎底線預設打開（舊專案載入也打開）、平面護岸細節圖層 REV_PLAN_DET → u.tcproj 全圖 DXF 9983161→10186175（兩者都關掉時仍為 9983161；v12.0 算法 9632183→9836173）；數量不變
 // v12.4：橫斷面拿掉斜交字、護岸頂寬改 cm（67）→ u.tcproj 全圖 DXF 9985995→10186175（v12.0 算法 9634793→9632183）；數量不變
 // v12.2：62 曲型副壩依護岸實際位置截斷（v12.1）→ 截斷端點 0K+206.01、0K+214.95 新增 2 個斷面，u.tcproj 全圖 DXF 9634793→9985995；可用 v122Cut62(false) 還原 v12.0 算法
@@ -36,7 +37,7 @@ if(r.nos[0]!==`1/${r.n}`||r.nos[r.n-1]!==`${r.n}/${r.n}`)fail('圖號 '+r.nos[0]
 if(r.order.join()!=='index,loc,plan,detail,prof,sec,std,qty')fail('排序 '+r.order);
 if(r.pages[r.n-1]!==`${r.n}/${r.n}`)fail('張次');
 ['圖目錄.csv','出圖說明.txt','u_數量表.xlsx','T-全部圖紙（合併）.dxf'].forEach(f=>{if(!r.files.includes(f))fail('缺檔 '+f)});
-const full1=await pg.evaluate(()=>buildFullDXF().length);if(full0!==full1||full1!==10186175)fail('全圖 DXF 長度變了 '+full0+' '+full1);
+const full1=await pg.evaluate(()=>buildFullDXF().length);if(full0!==full1||full1!==10252462)fail('全圖 DXF 長度變了 '+full0+' '+full1);
 // 對話框 → 下載
 if(await pg.$('#uimExportBtn'))await pg.click('#uimExportBtn');await pg.click('#btnPkg');await pg.waitForTimeout(300);await pg.fill('#pkgProj','測試計畫');await pg.screenshot({path:'/tmp/p5_pkg_dlg.png'});
 const [dl]=await Promise.all([pg.waitForEvent('download'),pg.click('#pkgGo')]);const zp='/tmp/p5_pkg.zip';await dl.saveAs(zp);const z=fs.readFileSync(zp);

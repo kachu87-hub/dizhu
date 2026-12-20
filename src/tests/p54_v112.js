@@ -9,7 +9,7 @@ const L=require('./lib109.cjs');const {chromium}=require('playwright');
   return {on:on.f,off:off.f,V:I.map(o=>o.V),a:I.map(o=>[o.a,o.b]),back:back.f,j}});
  await pg.waitForTimeout(300);const card=await pg.evaluate(()=>(document.getElementById('v112Sed')||{}).innerText||'');
  console.log('sed',s.on,s.off,s.V,s.a,s.back);
- /* v11.4：曲型副壩改防砂壩式壩翼，壩體斷面置中位移→填方 +13.636；v11.9：背填面坡度 5%→0（拉高後水平）填方 −38.201 *//* v12.2：62 曲型副壩依護岸實際位置截斷，護岸開挖回填範圍改變 → 填方 +23.788（關）／+23.560（開），貯砂量 1539.0→1539.3（截斷端點新增 2 斷面） */if(!near(s.off,8836.595,0.01))fail('關閉淤砂區應等於 v11.1 填方 '+s.off);if(!near(s.on,7297.332,0.01))fail('淤砂區扣除後填方 '+s.on);
+ /* v11.4：曲型副壩改防砂壩式壩翼，壩體斷面置中位移→填方 +13.636；v11.9：背填面坡度 5%→0（拉高後水平）填方 −38.201 *//* v12.2：62 曲型副壩依護岸實際位置截斷，護岸開挖回填範圍改變 → 填方 +23.788（關）／+23.560（開），貯砂量 1539.0→1539.3（截斷端點新增 2 斷面） *//* v13.3：grav 預設 PC 打底＋背填礫石，回填 −274.637 */if(!near(s.off,8561.958,0.01))fail('關閉淤砂區應等於 v11.1 填方 '+s.off);if(!near(s.on,7022.695,0.01))fail('淤砂區扣除後填方 '+s.on);
  if(!near(s.off-s.on,s.V[0],0.01))fail('差額應等於貯砂量');if(!near(s.back,s.on,0.001))fail('復原 '+s.back);if(!/貯砂量 1539\.3/.test(card))fail('壩卡片 '+card);
  const tt=await pg.evaluate(()=>{const B=ttBuild();const e=B.E.find(x=>x.k==='sd');return [e&&e.v,B.bf]});if(!tt[0]||!near(tt[0],s.V[0],0.01))fail('數量總表貯砂量 '+tt);
  const dx=await pg.evaluate(()=>{const t=buildFullDXF();return (t.match(/SED_ZONE/g)||[]).length});if(!(dx>5))fail('縱斷面 DXF 淤砂區 '+dx);

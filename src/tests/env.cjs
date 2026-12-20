@@ -17,3 +17,5 @@ exports.OUT = slash(process.env.DIZHU_OUT || path.join(os.tmpdir(), 'dizhu-test'
 ['', 'p2', 'p3', 'man63', 's57', 'prev/shots'].forEach(d => fs.mkdirSync(path.join(exports.OUT, d), { recursive: true }));
 // v11.9：背填面坡度預設改 0（57 號）。與舊版比對的測試在新版載入後執行此段，改回舊預設 0.05 再比（g 的差異由 p61 檢查）
 exports.G05 = `if (typeof V119 !== 'undefined') { TC_COMMON_DEF.g = 0.05; RV_DEF.g = 0.05; (state.revs || []).forEach(r => { r.p.g = 0.05; }); RV_SIG = ''; RV_ZDIRTY = true; rebuildAlignmentAndSections(); }`;
+// v13.3：護岸橫斷照標準圖、C 類 PC 打底／背填礫石改回 v13.2（關閉）再與舊版比
+exports.V133 = `if (typeof V133 !== 'undefined') { V133_CW.forEach(k => { const T = TC_TYPES[k]; if (T) T.items = T.items.filter(x => x.k !== 'pc' && x.k !== 'gbf'); }); try { localStorage.setItem('dizhu.v133x', '0'); } catch (e) {} (state.revs || []).forEach(r => { if (V133_CW.includes(r.type)) { r.p.tpc = 0; r.p.tgv = 0; } }); RV_SIG = ''; RV_ZDIRTY = true; rebuildAlignmentAndSections(); try { rvRecalc(); } catch (e) {} }`;
