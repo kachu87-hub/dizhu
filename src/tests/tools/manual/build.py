@@ -25,7 +25,7 @@ for n,sz,c in [('Normal',10.5,None),('Heading 1',18,'0F4C5C'),('Heading 2',14,'0
 # footer page number
 def pagenum(p):
   r=p.add_run();f=OxmlElement('w:fldSimple');f.set(qn('w:instr'),'PAGE');r._r.append(f)
-fp=sec.footer.paragraphs[0];fp.alignment=WD_ALIGN_PARAGRAPH.CENTER;fp.add_run('砥柱 DiZhu v13.3 操作說明書　－ ');pagenum(fp);fp.add_run(' －')
+fp=sec.footer.paragraphs[0];fp.alignment=WD_ALIGN_PARAGRAPH.CENTER;fp.add_run('砥柱 DiZhu v13.4 操作說明書　－ ');pagenum(fp);fp.add_run(' －')
 for r in fp.runs:r.font.size=Pt(8)
 def P(t,bold=False,size=None,color=None,align=None,space=4):
   p=d.add_paragraph();r=p.add_run(t);r.bold=bold
@@ -59,7 +59,7 @@ def IMG(path,maxw=17,maxh=21):
 # ---------- cover
 for _ in range(6):d.add_paragraph()
 P('砥柱 DiZhu',True,40,'0F4C5C',WD_ALIGN_PARAGRAPH.CENTER)
-P('v13.3 操作說明書',True,26,'0E7490',WD_ALIGN_PARAGRAPH.CENTER)
+P('v13.4 操作說明書',True,26,'0E7490',WD_ALIGN_PARAGRAPH.CENTER)
 P('逐步圖解　每個功能都有說明',False,14,'475569',WD_ALIGN_PARAGRAPH.CENTER,20)
 P('平面・縱斷面・橫斷面設計與 DXF 輸出\n水土保持與野溪治理工程用',False,12,'475569',WD_ALIGN_PARAGRAPH.CENTER,40)
 P('2026 年 12 月 20 日',False,12,None,WD_ALIGN_PARAGRAPH.CENTER)
@@ -100,6 +100,7 @@ TABLE(['版本','新增或改變'],[
 ['v12.5','特徵線卡片改版（路面拉平、依圖層分組、合併線段）、橫斷面特徵線標記、平面詳圖沿中心線旋轉'],
  ['v12.6','地形分析：快速剖面、水滴路徑、特徵線投影到縱斷面、橫斷面設計後地形線、依特徵線放坡'],
  ['v12.7','左側面板兩層（點標題進入、← 回上層）、新卡預設摺疊、介面縮放後面板不跑出畫面＋重設介面大小、等高線略過不合理的線'],
+ ['v13.4','護岸橫斷面補齊植生、坡腳塊石、J 型錨釘、坡頂覆土（不再疊計算外形）；控制點預設套合、原座標差 20／50 m 分級、兩點太近警告、選點地圖顯示 DEM 高程'],
  ['v13.3','護岸橫斷面改畫原工具標準圖斷面圖線條（9 種）、重力式護岸與擋土牆加 PC 打底與背填礫石、B 型乾砌石貼混凝土斜肩並依實際幾何計量、護岸高程基準（跟設計線／固定）＋重新貼齊＋根入不足警告'],
  ['v13.2','排水溝平面放大畫細節（材料分界、箱籠格、砌石、植生、樁柱、接縫）、縱斷加溝頂與基礎底線、工項清單縮圖一律用斷面圖（76 種，統一線寬與材料填樣），數量不變'],
  ['v13.1','壩與固床工圖面比照標準圖（鋼構壩、梳子壩、階梯式固床工等 14 種原圖型式的平面、橫斷、縱斷改用標準圖視圖，數量不變）、慢型式效能改善'],

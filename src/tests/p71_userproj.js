@@ -15,7 +15,7 @@ const CASES = {
     if (o.r1 || !/整段.*右岸護岸2/.test(o.w)) fail('右岸護岸1 應整段被取代、不計數量 ' + o.w);
     if (!o.hc.some(x => /護岸重疊|範圍重疊/.test(x)) || !o.hc.some(x => /控制點3/.test(x))) fail('健康檢查應列出護岸重疊與控制點 ' + JSON.stringify(o.hc));
     if (!o.fix) fail('專案座標像 TWD97，比例應固定 1');
-    if (o.bad.join() !== '0,1,2,3') fail('四個控制點都應標可能點錯 ' + o.bad);
+    if (o.bad.join() !== '2,3') fail('v13.4 門檻 50 m：點3、點4（差約 195 m）標可能點錯 ' + o.bad);
   },
 };
 (async () => {

@@ -57,7 +57,7 @@ for (let i=0;i<4;i++) await focus('v96_rv'+i+'.png',`(()=>{const rv=state.revs[$
 await focus('v96_slp.png',`(()=>{const c=state.dzCases[state.dzCases.length-1],P=c.zone,x=P.reduce((a,q)=>a+q[0],0)/4,y=P.reduce((a,q)=>a+q[1],0)/4;return [x,y-6,dzZn(x,y)];})()`,7);
 // 回 2D：DXF 含新物件且穩定
 await pg.evaluate(()=>setViewMode('PLAN'));await pg.waitForTimeout(500);
-const d1=await pg.evaluate(()=>{const s=buildFullDXF();return [s.length,/REV_WOOD/.test(s),/DZ_FIX/.test(s),/DZ_PCF/.test(s)];}),d2=await pg.evaluate(()=>buildFullDXF().length);
+const d1=await pg.evaluate(()=>{const s=buildFullDXF();return [s.length,/REV_WOOD|REV_LINE/.test(s)/*v13.4 木樁類有原圖斷面線時不畫計算外形（REV_WOOD），改看原圖樁圖層*/,/DZ_FIX/.test(s),/DZ_PCF/.test(s)];}),d2=await pg.evaluate(()=>buildFullDXF().length);
 console.log('dxf',JSON.stringify(d1),d2);if(d1[0]!==d2)fail('dxf stable');if(!d1[1]||!d1[2]||!d1[3])fail('dxf layers');
 if(errs.length)console.log(errs.join('\n'));else console.log('noerr');
 await b.close();})();

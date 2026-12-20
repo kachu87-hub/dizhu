@@ -15,7 +15,7 @@ const r=await pg.evaluate(()=>{const R=pkgMake({proj:'測試',pre:'T-'});const k
   const txt=R.sheets.filter(s=>s.kind==='sec').map(s=>R.files.find(f=>f.name===s.file).data).join('\n');
   const cnt=(k,re)=>R.sheets.filter(s=>s.kind===k).map(s=>(R.files.find(f=>f.name===s.file).data.match(re)||[]).length);
   return {n:R.sheets.length,kinds,skew:/\\U\+659C\\U\+4EA4/.test(txt),st:V124.stat,plan:cnt('plan',/\nSTRUCT_PLAN\n/g),det:cnt('detail',/\nSTRUCT_PLAN\n/g),datum:cnt('prof',/DATUM /g)};});
-if(r.skew)fail('67 出圖包仍有「斜交」字');if(!r.st||r.st.tt>1/*v13.3 grav 加 PC／礫石線後 u.tcproj 0K+140～160 斷面張有 1 字找不到空位（記下一步）*/)fail('67 字疊字 '+JSON.stringify(r.st));
+if(r.skew)fail('67 出圖包仍有「斜交」字');if(!r.st||r.st.tt>0/*v13.4 外圈候選後應為 0*/)fail('67 字疊字 '+JSON.stringify(r.st));
 if(r.det.some(v=>v!==r.plan[0]))fail('66 平面詳圖結構物線數與全區不同 '+r.det+' vs '+r.plan);
 if(r.kinds.prof>3)fail('65 縱斷張數 '+r.kinds.prof);if(!r.datum.some(v=>v>=1))fail('65 沒有斷基準 '+r.datum);
 if(r.n>36)fail('68 出圖包張數 '+r.n);

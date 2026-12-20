@@ -35,7 +35,7 @@ const ENV = require('./env.cjs'); const { chromium } = require('playwright'); co
   if (o.k.includes('nJ') || !o.k.includes('gbf') || !(o.gbf > 1.2 && o.gbf < 1.8) || !(o.sec > 100)) fail('86 蜂巢數量／橫斷 ' + JSON.stringify(o));
   // ---- 控制點（專案座標平移成 TWD97）：只檢核不套合、套合時 >50 m 自動排除、健康檢查按鈕
   await load("const dx=250000,dy=2650000; o.data.points.forEach(p=>{p.x+=dx;p.y+=dy;}); (o.data.axisNodes||[]).forEach(p=>{p.x+=dx;p.y+=dy;});");
-  o = await E(() => { state.dzCtrl = [{ px: 250990, py: 2651960, E: 250991, N: 2651961 }, { px: 251010, py: 2651990, E: 251012, N: 2651989 }, { px: 251000, py: 2651970, E: 251300, N: 2651970 }]; ctlChanged(); const G = dzGeo(), f = G.f(251000, 2652000); v128Health('load');
+  o = await E(() => { state.dzCtrl = [{ px: 250990, py: 2651960, E: 250991, N: 2651961 }, { px: 251010, py: 2651990, E: 251012, N: 2651989 }, { px: 251000, py: 2651970, E: 251300, N: 2651970 }]; v130FitTW(false); /* v13.4 預設改套合，先切只檢核 */ ctlChanged(); const G = dzGeo(), f = G.f(251000, 2652000); v128Health('load');
     const r = { raw: ctlRawOK(), ok: G.ok, chk: G.chk, f: [f.E, f.N], btn: !!document.getElementById('v130HcClr') && !!document.getElementById('v130HcDem'), sum: /只檢核/.test(ctlSummaryHTML()) };
     v130FitTW(true); const H = dzGeo(); r.fit = { ok: H.ok, n: H.n, auto: (H.auto || []).map(a => a.k), rms: H.rms }; v130FitTW(false); return r; });
   if (!o.raw || o.ok || !o.chk || o.f[0] !== 251000 || o.f[1] !== 2652000 || !o.btn || !o.sum) fail('控制點只檢核 ' + JSON.stringify(o));
