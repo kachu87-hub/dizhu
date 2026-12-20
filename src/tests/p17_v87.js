@@ -31,7 +31,7 @@ const r=await pg.evaluate(()=>{const o={},near=(a,b,t)=>Math.abs(a-b)<=(t||0.01)
  o.dxf=buildFullDXF().length;
  // 五、C4
  const L0=state.alignment.totalLength,p0=[state.points[5].x,state.points[5].y],th=25*Math.PI/180,F=(x,y)=>({E:240000+Math.cos(th)*x-Math.sin(th)*y,N:2660000+Math.sin(th)*x+Math.cos(th)*y});
- const A=state.points[0],B=state.points[state.points.length-1];state.dzCtrl=[{px:A.x,py:A.y,mode:'tw',E:F(A.x,A.y).E,N:F(A.x,A.y).N},{px:B.x,py:B.y,mode:'tw',E:F(B.x,B.y).E,N:F(B.x,B.y).N}];state.dzBm.fix1=true;
+ const A=state.points[0],B=state.points[state.points.length-1];state.dzCtrl=[{px:A.x,py:A.y,mode:'tw',E:F(A.x,A.y).E,N:F(A.x,A.y).N},{px:B.x,py:B.y,mode:'tw',E:F(B.x,B.y).E,N:F(B.x,B.y).N}];state.dzBm.fix1=true;state.dzBm.fitTW=true;/*v13.0：TWD97 專案預設只檢核*/
  const sq=JSON.stringify(state.structs.map(s=>s._q.rows.map(r=>R(r.v))));v87C4Go();const t=F(p0[0],p0[1]);
  if(Math.hypot(state.points[5].x-t.E,state.points[5].y-t.N)>1e-6||!near(state.alignment.totalLength,L0,1e-6)||JSON.stringify(state.structs.map(s=>s._q.rows.map(r=>R(r.v))))!==sq)E.push('C4');
  const G=dzGeo();if(!G.ok||Math.abs(G.rot)>1e-6||G.rms>1e-6)E.push('C4 fit');v87C4Undo();if(Math.hypot(state.points[5].x-p0[0],state.points[5].y-p0[1])>1e-6)E.push('C4 undo');

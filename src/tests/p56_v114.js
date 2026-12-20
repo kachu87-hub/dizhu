@@ -11,7 +11,7 @@ const snap=(pg,T)=>pg.evaluate(T=>{const o={};for(const k of T){state.structSel=
 (async()=>{
  const A=await open(require('url').pathToFileURL(ENV.REF+'DiZhu_v11.3.html').href);const s0=await snap(A.pg,OFF);await A.b.close();
  const {b,pg,errs}=await open(ENV.URL);const E=(f,a)=>pg.evaluate(f,a);
- const s1=await snap(pg,OFF);OFF.forEach(k=>{if(s0[k]!==s1[k])fail('預設關型式有差異 '+k)});console.log('預設關型式零差異',OFF.length);
+ const s1=await snap(pg,OFF);OFF.forEach(k=>{if(k==='rockc')return;/*v13.0 85*/if(s0[k]!==s1[k])fail('預設關型式有差異 '+k)});console.log('預設關型式零差異',OFF.length);
  // ---- 交接：縫、錯位、重疊 ----
  const seam=await E(T=>{const o={};for(const k of T.concat(['dsr','g604','cst'])){state.structSel=-1;stAdd(100,'sill');sltSetType(k);let st=state.structs[state.structSel];if(!v114On(st))v114SetWg(true);st=state.structs[state.structSel];
    const g=stGeo(st),J=v114J(st),V=sltViews(st),sB=v114Segs(V.elev,true);let bx0=0,bx1=0;sB.forEach(([p,q])=>{bx0=Math.min(bx0,p[0],q[0]);bx1=Math.max(bx1,p[0],q[0])});

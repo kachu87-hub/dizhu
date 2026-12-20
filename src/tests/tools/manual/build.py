@@ -25,7 +25,7 @@ for n,sz,c in [('Normal',10.5,None),('Heading 1',18,'0F4C5C'),('Heading 2',14,'0
 # footer page number
 def pagenum(p):
   r=p.add_run();f=OxmlElement('w:fldSimple');f.set(qn('w:instr'),'PAGE');r._r.append(f)
-fp=sec.footer.paragraphs[0];fp.alignment=WD_ALIGN_PARAGRAPH.CENTER;fp.add_run('砥柱 DiZhu v12.9 操作說明書　－ ');pagenum(fp);fp.add_run(' －')
+fp=sec.footer.paragraphs[0];fp.alignment=WD_ALIGN_PARAGRAPH.CENTER;fp.add_run('砥柱 DiZhu v13.0 操作說明書　－ ');pagenum(fp);fp.add_run(' －')
 for r in fp.runs:r.font.size=Pt(8)
 def P(t,bold=False,size=None,color=None,align=None,space=4):
   p=d.add_paragraph();r=p.add_run(t);r.bold=bold
@@ -59,7 +59,7 @@ def IMG(path,maxw=17,maxh=21):
 # ---------- cover
 for _ in range(6):d.add_paragraph()
 P('砥柱 DiZhu',True,40,'0F4C5C',WD_ALIGN_PARAGRAPH.CENTER)
-P('v12.9 操作說明書',True,26,'0E7490',WD_ALIGN_PARAGRAPH.CENTER)
+P('v13.0 操作說明書',True,26,'0E7490',WD_ALIGN_PARAGRAPH.CENTER)
 P('逐步圖解　每個功能都有說明',False,14,'475569',WD_ALIGN_PARAGRAPH.CENTER,20)
 P('平面・縱斷面・橫斷面設計與 DXF 輸出\n水土保持與野溪治理工程用',False,12,'475569',WD_ALIGN_PARAGRAPH.CENTER,40)
 P('2026 年 12 月 19 日',False,12,None,WD_ALIGN_PARAGRAPH.CENTER)
@@ -100,6 +100,7 @@ TABLE(['版本','新增或改變'],[
 ['v12.5','特徵線卡片改版（路面拉平、依圖層分組、合併線段）、橫斷面特徵線標記、平面詳圖沿中心線旋轉'],
  ['v12.6','地形分析：快速剖面、水滴路徑、特徵線投影到縱斷面、橫斷面設計後地形線、依特徵線放坡'],
  ['v12.7','左側面板兩層（點標題進入、← 回上層）、新卡預設摺疊、介面縮放後面板不跑出畫面＋重設介面大小、等高線略過不合理的線'],
+ ['v13.0','護岸、擋土牆圖面比照標準圖（平面放大畫細節、縱斷岸頂／基礎底線預設開、堆疊式蜂巢橫斷與數量）、攔石工不當落差、控制點只檢核不套合、踏步式總高欄'],
  ['v12.9','起終點斷面偏角時護岸接斜斷面（數量跟著算）、新放壩／固床工寬度依兩岸護岸或河寬＋「依溪床寬」鈕、護岸「位置自動」只給擋土牆（切開不再跳岸）'],
  ['v12.8','專案健康檢查（載入／存檔自動提醒）、同岸護岸重疊不重複計量、新增護岸接在既有段後、控制點比例固定 1＋原座標差＋用 DEM 檢查、專頁「顯示地形線」接上']],[3,14])
 # ---------- body

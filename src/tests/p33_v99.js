@@ -24,9 +24,9 @@ const ex=await pg.evaluate(()=>{state.exo=[];v90ExAdd();const q=state.exo[0];v90
  return {side:'C',mn:Math.min(...xs),mx:Math.max(...xs),opt:/value="C"/.test(ui2),pl:!!pl,sv:J.data.v90.exo[0].side,sd2};});
 if(Math.abs(ex.mn+2)>1e-6||Math.abs(ex.mx-3.5)>1e-6||!ex.opt||!ex.pl||ex.sv!=='C'||ex.sd2!=='R')fail('exo C '+JSON.stringify(ex));
 // 3. 結構物偏移按鈕
-const of=await pg.evaluate(()=>{const a=state.alignment.startSta,o={};state.structs=[];stAdd(a+60,'sill');sltSetType('cst');stRenderUI();
+const of=await pg.evaluate(()=>{localStorage.setItem('dizhu.v129fit','0');/*v12.9 新放結構物依溪床寬置中，本段驗 off 步進*/const a=state.alignment.startSta,o={};state.structs=[];stAdd(a+60,'sill');sltSetType('cst');stRenderUI();
  o.fld=document.querySelectorAll('input[data-path="p.off"]').length;const st=state.structs[0],w0=stWorld(st,0,0);stOffStep(0.5);stOffStep(0.5);o.off=st.p.off;const w1=stWorld(st,0,0);o.mv=+Math.hypot(w1[0]-w0[0],w1[1]-w0[1]).toFixed(3);stOffStep(0);o.off0=st.p.off;
- stAdd(a+120,'dam');stRenderUI();o.fld2=document.querySelectorAll('input[data-path="p.off"]').length;return o;});
+ stAdd(a+120,'dam');stRenderUI();o.fld2=document.querySelectorAll('input[data-path="p.off"]').length;localStorage.removeItem('dizhu.v129fit');return o;});
 if(of.fld!==1||of.off!==1||Math.abs(of.mv-1)>0.01||of.off0!==0||of.fld2!==1)fail('off '+JSON.stringify(of));
 // 4. 附掛工
 const at=await pg.evaluate(()=>{const o={};state.att=[];const rv=state.revs[0];const L=rvLim(rv);

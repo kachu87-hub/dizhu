@@ -2,7 +2,7 @@ const {chromium}=require('playwright');const fs=require('fs');
 const OUT='/tmp/man/scr/';
 const M=[];let cur={ch:'',sec:''};let n=0;
 async function open(vw=1600,vh=900){const b=await chromium.launch();const pg=await b.newPage({viewport:{width:vw,height:vh},deviceScaleFactor:1.5});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());
- await pg.goto('file:///tmp/man/DiZhu_v12.9.html');await pg.waitForTimeout(1500);return {b,pg,errs};}
+ await pg.goto('file:///tmp/man/DiZhu_v13.0.html');await pg.waitForTimeout(1500);return {b,pg,errs};}
 async function load(pg){await pg.evaluate(t=>applyProject(JSON.parse(t),'demo.tcproj'),fs.readFileSync('/tmp/man/demo.tcproj','utf8'));await pg.waitForTimeout(2500);
  await pg.evaluate(()=>{try{setTool('PAN')}catch(e){}});}
 // targets: [{sel|loc|box|text, n, pad}]
