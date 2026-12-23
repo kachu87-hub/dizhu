@@ -6,7 +6,7 @@ const {chromium}=require('playwright');const fs=require('fs');
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
 await pg.goto(ENV.URL);await pg.waitForTimeout(1500);
 await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(3000);
-const q0=await pg.evaluate(()=>state.revs.map(r=>[+r._q.lenB.toFixed(3),+r._q.V.toFixed(3)]));if(q0[0][0]!==416.561||q0[0][1]!==2136.958)fail('u.tcproj 數量變了 '+JSON.stringify(q0[0]));
+const q0=await pg.evaluate(()=>state.revs.map(r=>[+r._q.lenB.toFixed(3),+r._q.V.toFixed(3)]));if(q0[0][0]!==416.561||q0[0][1]!==2145.374/* v13.5 曲型副壩前後斷面 */)fail('u.tcproj 數量變了 '+JSON.stringify(q0[0]));
 // 手算：H=1,D=1,s=b=1（be=min(1,3)=1）, Ka=1/3, Kp=3, g=1.8, q=0 → Ma=∫0..2 Ka g z(2-z)=Ka g*4/3, Mp=∫1..2 Kp g(z-1)(2-z)=Kp g/6 → FS=Kp/8/Ka=1.125
 const h=await pg.evaluate(()=>{const r=v106Pile(1,1,1,1,1.8,1/3,3,0);return [r.FS,r.Mmax];});console.log('hand',h);if(Math.abs(h[0]-1.125)>0.005)fail('FS 手算 '+h);
 // 彎矩：M(z) 最大在 V=0：Ka g z²/2 = Kp g (z-1)²/2 → z=1/(1-1/3)=1.5 → M=Ka g z³/6 - Kp g (z-1)³/6 =0.3375-0.1125=0.225（t·m）

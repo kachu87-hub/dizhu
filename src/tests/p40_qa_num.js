@@ -6,7 +6,7 @@ const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const out={};
 for(const [k,f] of [['a',ENV.REF+'DiZhu_v10.4.html'],['b',ENV.HTML_FILE]]){
 const pg=await b.newPage({viewport:{width:1600,height:950}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
-await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}))}catch(e){}});
+await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));localStorage.setItem('dizhu.v135','0')/* v13.5 關閉後與舊版比（前後斷面等差異由 p79、p71 測） */}catch(e){}});
 await pg.goto('file://'+f);await pg.waitForTimeout(1200);if(k==='b')await pg.evaluate(()=>{V105.off=1;V121.off=1;});/* v12.2：62 截斷改回 v12.0 算法再與舊版比（差異由 p63 測） */
 await pg.evaluate(t=>applyProject(JSON.parse(t),'u.tcproj'),fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(2500);
 if(k==='b'){await pg.evaluate(ENV.G05);await pg.evaluate(ENV.V133);await pg.waitForTimeout(1500);}   // v13.3：PC／礫石／標準圖斷面關閉   // v11.9：背填坡改回舊預設再比

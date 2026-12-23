@@ -9,7 +9,7 @@ const h=s=>crypto.createHash('md5').update(s).digest('hex').slice(0,12);
 await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await W(2500);await pg.evaluate(ENV.G05);await pg.evaluate(()=>v122Cut62(false));await W(1500);   // v12.2：截斷用 v12.0 算法（62 新增 2 斷面另由 p63 測）；v11.9：背填坡改回舊預設再比
 const r1=await pg.evaluate(()=>{state.hy.Q=[{s0:null,s1:null,q25:300,q50:400}];hyRun();const R=state.hyRes;return {n:R.nodes.length,W:[25,50].map(k=>R.runs[k].W.map(v=>+v.toFixed(6)).join(',')).join('|'),V:[25,50].map(k=>R.runs[k].V.map(v=>+(+v).toFixed(6)).join(',')).join('|'),sh:JSON.stringify(hySheet().rows),bad:hyBad().length,dxf:buildFullDXF().length,pf:state.hy.pf.map(p=>p.name).join(','),interp:state.hy.interp,src:state.hy.src,hec:typeof hecLoadFiles,h5:typeof hecReadHdf}});
 const f1={n:r1.n,W:h(r1.W),V:h(r1.V),sh:h(r1.sh),bad:r1.bad};
-if(JSON.stringify(f1)!==JSON.stringify({n:117,W:'069445f02f37',V:'deaf70b62c5e',sh:'8eec8fb9e076',bad:13}))fail('預設結果與 v9.4 不同 '+JSON.stringify(f1));
+if(JSON.stringify(f1)!==JSON.stringify({n:118,W:'c9e618373d42',V:'acfff0ce37fb',sh:'fb9bd9a4c555',bad:16}/* v13.5 曲型副壩前後斷面多一個節點 */))fail('預設結果與 v9.4 不同 '+JSON.stringify(f1));
 if(r1.pf!=='Q25,Q50'||r1.interp!==true||r1.src!=='dz')fail('預設剖面／設定 '+JSON.stringify([r1.pf,r1.interp,r1.src]));
 if(r1.hec!=='undefined'||r1.h5!=='undefined')fail('HEC 讀檔仍在 '+r1.hec+r1.h5);
 // 舊專案（沒有 pf）與 v9.4 存的 HEC 專案（src=hec）讀入後正常

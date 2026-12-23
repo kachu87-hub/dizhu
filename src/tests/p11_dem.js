@@ -1,4 +1,5 @@
-// v13.3：C 類護岸（grav 等）預設加 PC 打底＋背填礫石、9 型式橫斷照標準圖 → u.tcproj 全圖 DXF 10186175→10252462
+/* v13.5：曲型副壩補前／後斷面 64→65 樁，DXF +348537、左護岸數量 2136.958→2145.374 */
+// v13.3：C 類護岸（grav 等）預設加 PC 打底＋背填礫石、9 型式橫斷照標準圖 → u.tcproj 全圖 DXF 10186175→10600999
 // v13.0：縱斷面護岸頂線／基礎底線預設打開（舊專案載入也打開）、平面護岸細節圖層 REV_PLAN_DET → u.tcproj 全圖 DXF 9983161→10186175（兩者都關掉時仍為 9983161；v12.0 算法 9632183→9836173）；數量不變
 // v12.4：橫斷面拿掉斜交字、護岸頂寬改 cm（67）→ u.tcproj 全圖 DXF 9985995→10186175（v12.0 算法 9634793→9632183）；數量不變
 // v12.2：62 曲型副壩依護岸實際位置截斷（v12.1）→ 截斷端點 0K+206.01、0K+214.95 新增 2 個斷面，u.tcproj 全圖 DXF 9634793→9985995；可用 v122Cut62(false) 還原 v12.0 算法
@@ -10,7 +11,7 @@ const fail=m=>errs.push('FAIL '+m);const W=t=>pg.waitForTimeout(t);const OUT=pro
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});
 await pg.goto(ENV.URL);await W(1200);
 await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await W(3000);
-const dxf0=await pg.evaluate(()=>buildFullDXF().length);if(dxf0!==10252462)fail('DXF 長度（無 DEM）'+dxf0);
+const dxf0=await pg.evaluate(()=>buildFullDXF().length);if(dxf0!==10600999)fail('DXF 長度（無 DEM）'+dxf0);
 // G＋H
 const g=await pg.evaluate(()=>{setViewMode('2D');const tb=document.getElementById('dzMapBox').closest('.tab-content, [id^=tab-]');switchSideTab(tb.id,document.querySelector(`.panel-tab[data-tab="${tb.id}"]`));dzMapUI();const c=[...document.querySelectorAll('#dzMapBox > .sec-card.demfold')];return {n:c.length,fold:c.map(x=>x.classList.contains('folded')),terrIn:!!(c[0]&&c[0].contains(document.getElementById('terrOp'))),fade:!!(c[0]&&c[0].contains(document.getElementById('terrFade')))};});
 if(g.n!==2||g.fold.some(f=>!f))fail('卡片收合 '+JSON.stringify(g));if(!g.terrIn||!g.fade)fail('地形線透明度未移入底圖卡片');
@@ -52,6 +53,6 @@ const p=await pg.evaluate(async()=>{const R=await pkgMake();const sec=R.sheets.f
 if(!p.demLy)fail('出圖包 DEM 標示 '+JSON.stringify(p));   // v8.9：橫斷面圖不再加註 DEM 來源（虛線圖層保留）
 const fd=await pg.evaluate(()=>{const s=buildFullDXF();return {len:s.length,dem:(s.match(/SEC_GROUND_DEM/g)||[]).length};});if(!fd.dem)fail('全圖 DXF 無 SEC_GROUND_DEM');
 // 關掉 DEM 補注 → 回到無 DEM 長度
-await pg.evaluate(()=>{dzDemToggle(false);});await W(800);const dxf1=await pg.evaluate(()=>buildFullDXF().length);if(dxf1!==10252462)fail('關閉 DEM 後 DXF 長度 '+dxf1);
+await pg.evaluate(()=>{dzDemToggle(false);});await W(800);const dxf1=await pg.evaluate(()=>buildFullDXF().length);if(dxf1!==10600999)fail('關閉 DEM 後 DXF 長度 '+dxf1);
 console.log(JSON.stringify({g,g2,asc,a1,a2,a3,c1,p,fd}));
 console.log(errs.length?errs.join('\n'):'noerr');await b.close();})();

@@ -5,7 +5,7 @@ const ENV=require('./env.cjs');
 // 29 匯入 DXF 保留中心線、30 既有壩只標位置、31 鎖樁號、32 專頁 ◀▶、33 專頁拖樁號線上控制點＋雙擊加點＋右鍵刪點；全部 OK 印 noerr
 const L=require('./lib109.cjs');const fs=require('fs');
 (async()=>{const {b,pg,errs,fail}=await L.open({proj:ENV.PROJ});
-const q0=await pg.evaluate(()=>state.revs.map(r=>[+r._q.lenB.toFixed(3),+r._q.V.toFixed(3)]));if(q0[0][0]!==416.561||q0[0][1]!==2136.958)fail('u.tcproj 數量變了 '+q0[0]);
+const q0=await pg.evaluate(()=>state.revs.map(r=>[+r._q.lenB.toFixed(3),+r._q.V.toFixed(3)]));if(q0[0][0]!==416.561||q0[0][1]!==2145.374/* v13.5 曲型副壩前後斷面 */)fail('u.tcproj 數量變了 '+q0[0]);
 // B1
 const b1=await pg.evaluate(()=>{const rv0=state.revs[0],eAt=(rv,s)=>rvAt(rv,s,rvEDefAt(s)).e,ss=[20,60,99,201,260,350,420],bf=ss.map(s=>eAt(rv0,s));
  const c=rvNorm(JSON.parse(JSON.stringify(Object.assign({},rv0,{id:null}))));c.s0=100;c.s1=200;c.cps=[];state.revs.push(c);RV_SIG='';rebuildAlignmentAndSections();v105RvCut(state.revs.length-1);

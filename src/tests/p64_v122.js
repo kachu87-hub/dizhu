@@ -10,7 +10,7 @@ await pg.evaluate(t=>{window.confirm=()=>true;applyProject(JSON.parse(t),'u.tcpr
 const q=()=>pg.evaluate(()=>({t:/v1(2\.[2-9]|3\.\d)/.test(document.title),off:V121.off,n:state.sections.length,rv:[+state.revs[0]._q.lenB.toFixed(3),+state.revs[0]._q.V.toFixed(3)],dxf:buildFullDXF().length,j:JSON.stringify(collectProject().revs||collectProject().rv||'')}));
 const a=await q();await pg.evaluate(()=>v122Cut62(false));const c=await q();await pg.evaluate(()=>v122Cut62(true));const d=await q();
 console.log(JSON.stringify([a,c,d].map(x=>[x.t,x.off,x.n,x.rv,x.dxf])));
-if(!a.t)fail('標題非 v12.2');if(a.off!==0||a.n!==64||a.rv[0]!==416.561||a.dxf!==10252462)fail('預設應為 v12.1 截斷');
-if(c.n!==62||c.rv[0]!==420.733||c.rv[1]!==2158.361||c.dxf!==9901798)fail('關閉後應等於 v12.0');
+if(!a.t)fail('標題非 v12.2');if(a.off!==0||a.n!==65||a.rv[0]!==416.561||a.dxf!==10600999/* v13.5 曲型副壩前後斷面 */)fail('預設應為 v12.1 截斷');
+if(c.n!==63||c.rv[0]!==420.733||c.rv[1]!==2175.514||c.dxf!==10251277)fail('關閉後應等於 v12.0');
 if(d.n!==a.n||d.rv.join()!==a.rv.join()||d.dxf!==a.dxf)fail('再打開應回到 v12.1');if(a.j!==c.j)fail('開關不應影響存檔內容');
 console.log(errs);await b.close();console.log(errs.length?'FAIL':'noerr');})();

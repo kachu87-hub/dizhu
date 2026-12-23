@@ -30,7 +30,7 @@ for(const v of ['CROSS','PROFILE','3D']){await pg.evaluate(v=>setViewMode(v),v);
 // U4
 await pg.evaluate(()=>setViewMode('PROFILE'));await pg.waitForTimeout(500);
 const d0=await pg.evaluate(()=>({h:cadCanvas.height,in:!!document.querySelector('#v83Drawer #staTableBody')&&!!document.querySelector('#v83Drawer #ptTableBody')&&!!document.querySelector('#v83Drawer #ipEditor'),open:document.getElementById('v83Drawer').classList.contains('open'),n:document.getElementById('v83N_sta').textContent}));
-if(!d0.in||d0.open||!/64/.test(d0.n))fail('抽屜初始 '+JSON.stringify(d0));
+if(!d0.in||d0.open||!/65/.test(d0.n)/* v13.5 曲型副壩前後斷面 64→65 */)fail('抽屜初始 '+JSON.stringify(d0));
 // 左側「樁號表」圖示 → 開抽屜
 await pg.evaluate(()=>{document.querySelector('#profileFloatingBar .v110sta').click();});await pg.waitForTimeout(600);
 const d1=await pg.evaluate(()=>({h:cadCanvas.height,open:document.getElementById('v83Drawer').classList.contains('open'),rows:document.querySelectorAll('#staTableBody tr').length,vis:document.getElementById('staTableBody').offsetParent!==null,
@@ -50,6 +50,6 @@ await pg.evaluate(()=>v83DrClose());await pg.waitForTimeout(500);const h3=await 
 // 記住狀態
 await pg.evaluate(()=>v83DrOpen('ip'));const ls=await pg.evaluate(()=>JSON.parse(localStorage.getItem('tc_v83_dr')));if(!ls.open||ls.pg!=='ip')fail('記住 '+JSON.stringify(ls));
 await pg.evaluate(()=>v83DrClose());
-if(W===1366){await pg.screenshot({path:ENV.OUT+'p15_ui.png'});const L=await pg.evaluate(()=>buildFullDXF().length);if(L!==10252462)fail('DXF '+L);}
+if(W===1366){await pg.screenshot({path:ENV.OUT+'p15_ui.png'});const L=await pg.evaluate(()=>buildFullDXF().length);if(L!==10600999)/* v13.5 */fail('DXF '+L);}
 await pg.close();}
 console.log(errs.length?errs.join('\n'):'noerr');await b.close();})();

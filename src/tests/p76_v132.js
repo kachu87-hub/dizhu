@@ -31,7 +31,7 @@ const ENV = require('./env.cjs'); const { chromium } = require('playwright'); co
   // 放大才畫：畫面縮小時不畫細節、放大時畫（不出錯）
   await E(() => { const A = state.alignment, a = A.startSta || 0, L = (A.endSta || A.totalLength) - a; state.dns = []; dnAdd('A', 'gab'); Object.assign(state.dns[0], { s0: a + L * 0.3, s1: a + L * 0.6, side: 'L', e: 5 }); setViewMode('2D'); const q = dnAt(state.dns[0], a + L * 0.45); state.cam2D.cx = q.x; state.cam2D.cy = q.y; state.cam2D.scale = 60; requestRedraw(); }); await W(600);
   // 縮圖：結構物、護岸、排水溝全部用新規則產生
-  const t = await E(() => { V132.TH.clear(); const R = []; catItems().filter(it => ['st', 'rv', 'dn'].includes(it.kind)).forEach(it => { const u = catThumb(it); R.push([it.id, !!u && u.length > 500, V132.TH.has(it.id), (v132Prims(it) || []).length]); }); return R; });
+  const t = await E(() => { if (typeof V135 !== 'undefined') for (const k in V135.TH) delete V135.TH[k];/* v13.5：先清掉內嵌縮圖再驗產生規則（壩類改立面，仍走 v13.2 繪製） */ V132.TH.clear(); const R = []; catItems().filter(it => ['st', 'rv', 'dn'].includes(it.kind)).forEach(it => { const u = catThumb(it); R.push([it.id, !!u && u.length > 500, V132.TH.has(it.id), (v132Prims(it) || []).length]); }); return R; });
   t.forEach(([id, ok, mine, n]) => { if (!ok) fail(id + ' 縮圖空白'); if (!mine) fail(id + ' 縮圖不是斷面圖規則'); if (!n) fail(id + ' 斷面圖元 0'); });
   if (t.length < 70) fail('縮圖項目數 ' + t.length);
   // 箱涵用橫向正視圖（斷面圖）
