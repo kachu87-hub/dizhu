@@ -18,7 +18,7 @@ await T('加入',async()=>{await pg.evaluate(()=>{const i=[...document.querySele
  await step(pg,'平面上的結構物','壩軸垂直中心線，兩端為壩翼。平移工具下可直接拖曳結構物沿中心線移動；按 Delete 刪除（Ctrl＋Z 復原）。放置時按住 Alt 可暫時不吸附樁號。',{});});
 sec('7.2 結構物專頁');
 await T('專頁',async()=>{const i=await pg.evaluate(()=>state.structs.length-1);await pg.evaluate(i=>pgOpen('st',i),i);await W(1800);
- await step(pg,'開啟專頁','在清單列、物件清單或右鍵選「專頁」。專頁左邊是參數，右邊是圖：① 回圖面；② 切換同類物件；③ 圖幅：橫斷、縱斷、平面、標準圖；④ 上一樁／下一樁；⑤ 顯示地形線與範圍；⑥ 匯出這座的 DXF 或 PNG。頂端四格是混凝土量、開挖量、鋼筋量與檢核結果。',{hl:[{text:'← 回圖面',n:1},{sel:'#pgSw',n:2},{text:'橫斷',n:3,exact:true},{text:'上一樁',n:4},{text:'顯示地形線',n:5},{text:'匯出 DXF',n:6}]});
+ await step(pg,'開啟專頁','在清單列、物件清單或右鍵選「專頁」。專頁左邊是參數，右邊是圖：① 回圖面；② 切換同類物件；③ 圖幅：三視圖（v13.6 預設，三窗同時看現地橫斷、本體平面與斷面，見 16.1）、橫斷、縱斷、平面、標準圖單窗；④ 上一樁／下一樁；⑤ 顯示地形線與範圍；⑥ 匯出這座的 DXF 或 PNG。頂端四格是混凝土量、開挖量、鋼筋量與檢核結果。',{hl:[{text:'← 回圖面',n:1},{sel:'#pgSw',n:2},{text:'橫斷',n:3,exact:true},{text:'上一樁',n:4},{text:'顯示地形線',n:5},{text:'匯出 DXF',n:6}]});
  await pg.evaluate(()=>{const x=[...document.querySelectorAll('#pgBar button')].find(b=>b.textContent.trim()==='標準圖');x&&x.click()});await W(1500);
  await step(pg,'標準圖圖幅','「標準圖」圖幅畫出正視、斷面、平面三視圖與尺寸標註，與匯出的標準圖 DXF 相同。',{hl:[{text:'標準圖',n:1,exact:true}]});
  await pg.evaluate(()=>{const x=[...document.querySelectorAll('#pgBar button')].find(b=>b.textContent.trim()==='橫斷');x&&x.click()});await W(1200);
