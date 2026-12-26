@@ -18,7 +18,7 @@ const r=await pg.evaluate(()=>{const R=pkgMake({proj:'測試',pre:'T-'});const k
 if(r.skew)fail('67 出圖包仍有「斜交」字');if(!r.st||r.st.tt>0/*v13.4 外圈候選後應為 0*/)fail('67 字疊字 '+JSON.stringify(r.st));
 if(r.det.some(v=>v!==r.plan[0]))fail('66 平面詳圖結構物線數與全區不同 '+r.det+' vs '+r.plan);
 if(r.kinds.prof>3)fail('65 縱斷張數 '+r.kinds.prof);if(!r.datum.some(v=>v>=1))fail('65 沒有斷基準 '+r.datum);
-if(r.n>36)fail('68 出圖包張數 '+r.n);
+if(r.n>40)/* v13.7 橫斷區帶 */fail('68 出圖包張數 '+r.n);
 // 67：頂寬改 cm（重力式護岸頂寬 0.45 m → 45）
 // 64：HEC-RAS（demo 有防砂壩 → 內嵌堰）
 await pg.evaluate(t=>{applyProject(JSON.parse(t),'demo.tcproj')},fs.readFileSync(ENV.DEMO,'utf8'));await pg.waitForTimeout(2500);

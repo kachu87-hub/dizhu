@@ -2,9 +2,46 @@ const L=require('./lib.js');const {step,ch,sec,para,table,V,tab,view,T,card,fold
 (async()=>{const {b,pg,errs}=await L.open();await L.load(pg);const W=ms=>pg.waitForTimeout(ms);
 const LPF={x:0,y:55,width:520,height:845};
 const side=async id=>{await pg.evaluate(id=>{const el=document.querySelector('.panel-tab[data-tab="'+id+'"]');if(el&&!el.classList.contains('active'))switchSideTab(id,el);},id);await W(500);};
-ch('第 16 章　v11.6～v13.6 新增功能');
+ch('第 16 章　v11.6～v13.7 新增功能');
 para('本章介紹 v11.5 說明書之後加入的功能。各版完整說明見 GitHub 的 CHANGELOG 與 docs 資料夾。');
-sec('16.1 專頁三視圖：調參數時同時看平面、立面、斷面（v13.6）');
+sec('16.1 緩和曲線、橫斷面資料區帶與洪水位、游標樁號、縱斷岸頂線、護坦跟彎與材料（v13.7）');
+para('緩和曲線（回旋曲線）：IP 資料曲線表（平面圖下方）與左側 IP 表多一欄「A（回旋）」。填 A 值（0＝不用）後，該 IP 改成「直線→回旋→圓弧→回旋→直線」，緩和段長 Ls＝A²／R；主樁號改為 TS、SC、CS、ST（取代 BC、EC），平面圖標出四點，橫斷面自動加這四個樁號。兩段回旋角合計超過交角時無法安排，該 IP 退回單純圓曲線並在狀態列提示。');
+para('橫斷面資料區帶：每張橫斷面下方加一條表格列，標「偏距」「地面高」「設計高」，可勾選再加「挖填深」。螢幕、全部 DXF（圖層 SEC_BAND）與出圖包橫斷面圖都有；開關在橫斷面工具列「更多」裡的「區帶」「挖填深」。矩陣（多斷面）模式開區帶時每頁最多 3 列。');
+para('橫斷面洪水位：「更多」裡的「洪水位」下拉可選「全部重現期／Q25／Q50…／不顯示」。選某個重現期時，橫斷面與 DXF 只畫該重現期水位線與出水高；還沒算水理而已有流量時會自動先算。');
+para('平面圖游標樁號：滑鼠在平面圖移動時，下方狀態列多一欄「樁號：0K+xxx 左／右 d」，d 是離中心線的偏距（m）。');
+para('縱斷面左右岸頂線：縱斷面加畫左岸頂（綠色點鏈線）、右岸頂（粉紅點鏈線）；有護岸的段落取護岸頂，其他段取左右偏距（縱斷設定 offL／offR）處地面高。縱斷設定可分別勾選，DXF 圖層 PROF_BANK。');
+para('壩下游護坦、側牆、尾檻跟著中心線彎：下游河道轉彎時，附屬構造改沿中心線弧長排列（原本沿壩址切線直出），數量依內外岸長度修正；直線段結果不變。壩專頁「附屬構造」加「護坦材料」（混凝土／拋石／乾砌石；拋石、乾砌石不計模板、平面畫塊石）與「末端巨石一排」（巨石直徑，數量以塊計、取整數）。不想跟彎可在主控台輸入 localStorage.setItem(\'dizhu.v137bend\',\'0\') 後重新整理。');
+await T('v137',async()=>{await view(pg,'2D');
+ const I=await pg.evaluate(()=>{let L=state.alignment.ipList;const i=L.findIndex(p=>p.r>0);state.axisNodes[i].y+=30;state.axisNodes[i].r=25;rebuildAlignmentAndSections();L=state.alignment.ipList;const p=L[i];const A=+Math.sqrt(p.r*p.r*p.deflRad*0.6).toFixed(1);v137SetA(i,A);rebuildAlignmentAndSections();openIPEditor&&openIPEditor();const q=state.alignment.ipList[i];
+   if(typeof zoomToBox==='function'){}return {i,A,ts:q.bcSta,st:q.ecSta,mc:q.mcSta,x:q.x,y:q.y};});
+ await pg.evaluate(I=>{state.cam2D.x=I.x;state.cam2D.y=I.y-12;state.cam2D.scale=9;requestRedraw();},I);await W(1500);
+ await step(pg,'緩和曲線：A 欄與 TS／SC／CS／ST','① IP 資料曲線表的「A（回旋）」欄（範例 A＝'+I.A+'）；② 平面圖標出 TS、SC、CS、ST 四點。',{clip:{x:0,y:0,width:1600,height:900},hl:[{text:'A（回旋）',n:1}]});
+ // 游標樁號
+ const pt=await pg.evaluate(()=>{const c=document.querySelector('#viewportWrap canvas')||document.querySelector('canvas');const r=c.getBoundingClientRect();return {x:r.x+r.width*0.5,y:r.y+r.height*0.5};});
+ await pg.mouse.move(pt.x,pt.y);await W(300);await pg.mouse.move(pt.x+3,pt.y+2);await W(500);
+ await step(pg,'平面圖游標樁號','① 狀態列「樁號」顯示游標位置的樁號與左右偏距。',{clip:{x:0,y:800,width:1600,height:100},hl:[{sel:'#v137Sta',n:1}]});
+ await pg.evaluate(()=>{try{closeIPEditor()}catch(e){}});
+ // 護坦跟彎
+ await pg.evaluate(I=>{const s=+(I.st+4).toFixed(1);const old=new Set(state.structs);stAdd(s,'dam');rebuildAlignmentAndSections();const i=state.structs.findIndex(x=>!old.has(x));const st=state.structs[i];st.dir=I.mc<s?-1:1;state.structSel=i;ST_SIG='';stAccAdd(i,'wall');v137ApSet('mat',1);v137ApSet('bn',1);v137ApSet('bD',1.0);rebuildAlignmentAndSections();try{pgClose()}catch(e){}
+   const g=stGeo(st),p=getPointAndNormalAtStation(s+st.dir*8);if(typeof v126ZoomTo==='function')v126ZoomTo(p.x,p.y,40);else if(state.view){state.view.cx=p.x;state.view.cy=p.y;}requestRedraw();},I);await W(2000);
+ await pg.evaluate(()=>{const st=state.structs[state.structSel];const p=getPointAndNormalAtStation(st.sta+st.dir*14);state.cam2D.x=p.x;state.cam2D.y=p.y;state.cam2D.scale=7;requestRedraw();});await W(800);
+ await step(pg,'壩下游護坦沿彎道（拋石＋末端巨石）','範例在緩和曲線出口放一座壩：① 護坦（拋石，畫塊石）與兩側側牆沿中心線轉彎；② 末端一排巨石。',{clip:{x:0,y:0,width:1600,height:900}});
+ await pg.evaluate(()=>{pgOpen('st',state.structSel)});await W(2500);await pg.evaluate(()=>{stSelectAcc(state.structSel,'apron')});await W(2000);
+ await pg.evaluate(()=>{const e=document.getElementById('v137ApMat');if(e){const p=e.closest('.sec-card');if(p)p.classList.remove('folded');e.scrollIntoView({block:'center'});}});await W(600);
+ await step(pg,'護坦材料與末端巨石欄位','壩專頁點選護坦（附屬構造）後，① 參數下方「護坦材料」下拉；② 「末端巨石」勾選與粒徑。',{clip:{x:0,y:0,width:1600,height:900},hl:[{sel:'#v137ApMat',n:1},{sel:'#v137ApBD',n:2}]});
+ await pg.evaluate(()=>{try{pgClose()}catch(e){}});await W(300);
+ // 橫斷區帶＋洪水位
+ await pg.evaluate(()=>{state.hy.Q=[{s0:null,s1:null,q25:40,q50:60}];v137SetXK('50');});
+ await view(pg,'CROSS');await W(800);await pg.evaluate(()=>{const b=[...document.querySelectorAll('#crossFloatingBar button')].find(b=>b.offsetWidth&&/單樁放大/.test(b.textContent));if(b)b.click();const S=state.sections||[];let k=0,d=1e9;S.forEach((q,i)=>{const e=Math.abs(q.sta-40);if(e<d){d=e;k=i;}});state.selectedStaIdx=k;requestRedraw();});await W(1500);
+ await step(pg,'橫斷面資料區帶與 Q50 洪水位','① 下方區帶：偏距、地面高、設計高；② 選 Q50 時只畫 Q50 水位線與出水高。',{clip:{x:0,y:0,width:1600,height:900}});
+ await pg.evaluate(()=>{const m=[...document.querySelectorAll('button')].find(b=>b.offsetWidth&&/更多/.test(b.textContent)&&b.closest('#crossFloatingBar'));if(m)m.click();});await W(600);
+ await step(pg,'區帶與洪水位開關','橫斷面工具列「更多」：① 區帶、挖填深勾選；② 洪水位下拉（全部／各重現期／不顯示）。',{clip:{x:0,y:0,width:1600,height:900},hl:[{sel:'#v137Band',n:1},{sel:'#v137XK',n:2}]});
+ await pg.keyboard.press('Escape');
+ await L.load(pg);await view(pg,'PROFILE');await W(1500);
+ await step(pg,'縱斷面左右岸頂線','① 綠色點鏈線＝左岸頂；② 粉紅點鏈線＝右岸頂（有護岸取護岸頂，否則取偏距處地面）。',{clip:{x:0,y:0,width:1600,height:900}});
+ await L.load(pg);
+});
+sec('16.2 專頁三視圖：調參數時同時看平面、立面、斷面（v13.6）');
 para('打開壩、副壩、固床工、護岸、擋土牆的專頁，右側預設分成三個窗：上方一大窗、下方左右兩小窗，改參數時三張圖一起看。與橫斷面同方向的那一窗預設畫「現地橫斷」（含地形與開挖線）：壩、副壩、固床工在上方窗，護岸、擋土牆在右下窗。其他兩窗畫標準圖本體（平面、正視、側視或剖面）；護岸沒有本體平面時，左下畫「本段平面」（中心線、牆腳、岸頂、背填線與樁號）。');
 para('每一窗標題列的下拉選單可換成別的圖：「現地」有橫斷、縱斷、平面，「本體」列出標準圖各視圖。同一時間只有一窗是現地圖，換別窗成現地時，原來的現地窗自動改成本體圖。標題列「全圖」重新縮放；「⤢」放大成單窗，再按一次還原。滑鼠滾輪縮放、拖曳平移、雙擊全圖。工具列「三視圖」鈕切回三窗；「橫斷」「縱斷」「平面」「標準圖」仍是原本的單窗。「上一樁」「下一樁」在現地窗是橫斷時可用。PNG 匯出三窗合成一張「三視圖.png」。');
 para('游標放在左側參數欄（或專頁參數卡）時，本體窗用洋紅色亮出這個參數會改到的線，現地窗照舊反亮；某窗沒有變動時，標題列寫「此窗範圍內無變動線」或「不影響此圖」。不想用三窗，可在瀏覽器主控台輸入 localStorage.setItem(\'dizhu.v136\',\'0\') 後重新整理。排水溝沒有專頁，不適用。');
@@ -19,7 +56,7 @@ await T('三視圖',async()=>{await view(pg,'2D');
  await pg.evaluate(()=>{try{pgClose();}catch(e){}});await W(300);
  await L.load(pg);
 });
-sec('16.2 壩前後斷面、鋼構壩縱斷側視、縮圖改立面、護岸數量取整（v13.5）');
+sec('16.3 壩前後斷面、鋼構壩縱斷側視、縮圖改立面、護岸數量取整（v13.5）');
 para('每座壩、副壩與固床工在落差處都保證有「前」「後」兩個斷面，不會再被護岸「接壩起／迄」樁號取代，所以挖填陰影在結構物樁號依落差垂直切開，不再出現紅色三角形。分段階梯式固床工：壩趾到壩軸的設計河床拉平到壩頂，下游再漸變回原設計線；溝式固床工、鋼構潛壩、框式潛壩的頂面貼齊設計河床。鋼構壩縱斷面改成側視（切在上游第一支溢流座主管），鋼構中心對齊樁號，畫出底板、PC、主管、中間與頂部橫桿與埋入段虛線。');
 para('工項清單縮圖：壩、副壩、固床工用立面（正視）圖；階梯式、魚道、靜水池等順水流的長形型式仍用斷面圖。縮圖預先畫好內嵌在檔案裡，打開清單不必等。護岸：溪流專案匯出 DXF 不再出錯；數量總表以「支、個、塊」計的件數一律取整數，且等於各段相加；洩水管間距、土袋尺寸、A 型護岸第二排錨筋間距、木樁間距等原本寫死的值改成參數（預設＝原值）；只影響出圖的參數在欄名後加「（圖）」。隱藏類別的擋土牆或護岸新增、改型式時自動顯示該類別。護岸卡片與專頁的小預覽圖改照標準圖。左側「特徵線」卡片畫完後不再跳到套地圖卡。');
 await T('v13.5',async()=>{await view(pg,'2D');
@@ -33,7 +70,7 @@ await T('v13.5',async()=>{await view(pg,'2D');
  await pg.evaluate(()=>{try{catClose();}catch(e){}});await W(300);
  await L.load(pg);
 });
-sec('16.3 護岸橫斷面補齊植生、坡腳塊石、錨釘；控制點預設套合（v13.4）');
+sec('16.4 護岸橫斷面補齊植生、坡腳塊石、錨釘；控制點預設套合（v13.4）');
 para('v13.3 疊上的標準圖斷面線，有些部分被濾掉了。v13.4 把它們補回來，包括植生、坡腳塊石、J 型錨釘、坡頂覆土與排塊石、錨定溝，以及木樁捲包的背填砂。展開式蜂巢、混凝土格籠、木樁捲包、木排樁、B 型的差別最明顯。有標準圖線條時，不再疊畫計算外形的黃線與填色，畫面與 DXF 都是如此；數量照舊依計算外形計算。渠底拋石照舊不畫。');
 para('控制點：專案座標像 TWD97 時，預設改回依控制點套合，比例固定 1，原座標差超過 50 m 的點自動排除。不勾選就是只檢核，「依控制點套合」勾選框已移到控制點表正上方。原座標差分三級：20 m 以內綠色；20～50 m 黃色，標示「請確認」；超過 50 m 紅色，標示「可能點錯」。兩點相距不到測區長 1/3 時，會警告「兩點太近，旋轉不可靠」，並列出每點對旋轉的影響。在地圖選點時，工具列會顯示游標處的 DEM 高程與該控制點的專案高程，兩者相差超過 10 m 會寫紅字「不是同一點」。');
 await T('護岸橫斷面補齊細部',async()=>{
@@ -42,7 +79,7 @@ await T('護岸橫斷面補齊細部',async()=>{
  await pg.evaluate(()=>{try{pgClose();}catch(e){}});await W(300);
  await L.load(pg);
 });
-sec('16.4 護岸橫斷面照標準圖、重力式／擋土牆細部、護岸高程基準（v13.3）');
+sec('16.5 護岸橫斷面照標準圖、重力式／擋土牆細部、護岸高程基準（v13.3）');
 para('B 型、A 型、預鑄 RC 箱、植生塊、預鑄舖排、混凝土格籠、展開式蜂巢、木樁捲包、木排樁 9 種護岸的橫斷面，不再只畫外框示意，改畫原工具標準圖「斷面圖」的線條（塊石、RC 箱內格與鋼筋、蜂巢格與錨釘、捲包填石、排樁、立椿、植生），自動對齊牆腳與設計河床、左右岸翻轉；原圖的示意地形、水位、渠底拋石與底版不畫。畫面、專頁、DXF、出圖包、工項縮圖都一樣，數量不變。重力式護岸與三種擋土牆加 PC 打底（預設厚 10 cm、前後各寬 10 cm，開挖底＝PC 底）與背填透水礫石（預設寬 30 cm），兩者都列入數量，設 0 即不設。B 型護岸乾砌石下緣貼到混凝土斜肩，數量改依實際幾何（前緣、背緣斜長平均），上段乾砌石低於 100 cm 時檢核提醒。');
 para('護岸卡片（或專頁）的「高程基準」：預設「跟設計線」，護岸頂、基礎底隨縱斷面設計線移動；改成「固定高程」時，記下目前每個樁號的基準河床高，之後調固床工、改設計線，護岸都不動。設計河床降到使根入不足時，橫斷面寫紅字、卡片與檢核清單提醒；按「重新貼齊設計線」把固定高程重設成目前設計線。');
 await T('護岸橫斷面照標準圖',async()=>{
@@ -53,7 +90,7 @@ await T('護岸橫斷面照標準圖',async()=>{
  await pg.evaluate(()=>{try{pgClose();}catch(e){}});await W(300);
  await L.load(pg);
 });
-sec('16.5 排水溝平面細節、縱斷溝頂線、工項清單縮圖（v13.2）');
+sec('16.6 排水溝平面細節、縱斷溝頂線、工項清單縮圖（v13.2）');
 para('排水溝 26 種型式的平面圖：畫面放大到看得清楚時，才在外緣線之間畫出細節（各材料分界線、箱籠格線、砌石、土袋、植生、樁柱、混凝土接縫），縮小時只畫外緣、內緣、中心三條線；匯出 DXF 時細節放在圖層 DN_PLAN_DET。縱斷面的排水溝除了溝底線，再加溝頂（虛線）與基礎底（中心線型）；路面、護欄、擋土牆、護坡類維持原本一條線。工項清單（＋加入的型式卡片）縮圖一律用斷面圖：結構物、護岸、擋土牆、排水溝共 76 種都從各型式的實際斷面幾何產生，線寬一致，材料用統一填樣（混凝土淡灰、塊石橢圓、籠格網、碎石點、木料棕、植生綠、鋼材紅）；箱涵的斷面圖是橫向正視圖。數量都不變。');
 await T('排水溝平面細節',async()=>{await view(pg,'2D');
  await pg.evaluate(()=>{const A=state.alignment,a=A.startSta||0,L=(A.endSta||A.totalLength)-a;dnAdd('A','gab');const d=state.dns[state.dns.length-1];Object.assign(d,{s0:a+L*0.3,s1:a+L*0.6,side:'L',e:6});d._k=null;state.dnSel=-1;rebuildAlignmentAndSections();const q=dnAt(d,a+L*0.45);state.cam2D.cx=q.x;state.cam2D.cy=q.y;state.cam2D.scale=55;requestRedraw();});await W(1500);
@@ -63,7 +100,7 @@ await T('排水溝平面細節',async()=>{await view(pg,'2D');
  await pg.evaluate(()=>{try{catClose();}catch(e){}});await W(300);
  await L.load(pg);
 });
-sec('16.6 壩與固床工圖面比照標準圖（v13.1）');
+sec('16.7 壩與固床工圖面比照標準圖（v13.1）');
 para('原圖移植的壩與固床工型式（鋼格框潛壩、截水溝、靜水池、魚道、階梯式、複式階梯、分段階梯、損壞壩修復、丁壩、槽式、梯形砌塊石、砌石階梯、防汛階梯、崁石）：平面、縱斷面、橫斷面改畫原工具標準圖本身的平面圖、剖面圖、正視圖（含塊石、鋼筋、鋼格構件、分格、保護工），參數改了跟著原圖一起變；DXF 與出圖包相同。數量、開挖仍照原本的計算外形，數量不變。分段階梯的設計線落差在下游趾，正視圖畫在落差樁號上游側的斷面。崁石、中段缺口固床工改參數時的把手試算加了時間上限，不再卡住畫面。');
 await T('壩與固床工圖面',async()=>{await view(pg,'2D');
  await pg.evaluate(()=>{state.structSel=-1;stAdd(40,'sill');sltSetType('tro');});await W(1500);
@@ -75,7 +112,7 @@ await T('壩與固床工圖面',async()=>{await view(pg,'2D');
  await pg.evaluate(()=>pgClose());await W(300);
  await L.load(pg);
 });
-sec('16.7 護岸、擋土牆圖面比照標準圖、攔石工、控制點只檢核、踏步式總高（v13.0）');
+sec('16.8 護岸、擋土牆圖面比照標準圖、攔石工、控制點只檢核、踏步式總高（v13.0）');
 para('護岸與擋土牆 18 種型式的平面圖：畫面放大到看得清楚時，才在牆腳線與岸頂線之間畫出細節（階梯線、箱籠／蜂巢格線、砌石、坡腳拋石、木樁、混凝土伸縮縫），縮小時只畫外框三條線；匯出 DXF 時細節放在圖層 REV_PLAN_DET。縱斷面的護岸頂線、基礎底線改成預設打開（舊專案載入時也會打開一次）。');
 await T('平面細節',async()=>{await view(pg,'2D');
  await pg.evaluate(()=>{state.revs.push(...[]);rvAdd('L',62,95,'hc13');rebuildAlignmentAndSections();const rv=state.revs[state.revs.length-1],s=78,g=getPointAndNormalAtStation(s),R=rvAt(rv,s,rvEDefAt(s)),G=rvGeo(R,0),e=(R.e+G.a0b)/2,sg=rvSg(rv);state.rvSel=-1;state.cam2D.cx=g.x-g.nx*sg*e;state.cam2D.cy=g.y-g.ny*sg*e;state.cam2D.scale=45;requestRedraw();});await W(1500);
@@ -97,7 +134,7 @@ await T('踏步式總高',async()=>{await view(pg,'2D');
  await pg.evaluate(()=>pgClose());await W(300);
  await L.load(pg);
 });
-sec('16.8 斜斷面接護岸、新放結構物依溪床寬、護岸位置（v12.9）');
+sec('16.9 斜斷面接護岸、新放結構物依溪床寬、護岸位置（v12.9）');
 para('起點、終點（或護岸端點所在）的橫斷面調了偏角之後，護岸的趾線、頂線、背線與收頭封牆會延伸或截短，接到斜的斷面線上；數量（實長、體積）依新端點計算。斜斷面的橫斷圖上，護岸位置換算成沿斜線的距離（e÷cosθ）。');
 await T('斜斷面接護岸',async()=>{await view(pg,'2D');
  await pg.evaluate(()=>{secRotSet(20,25,true);state.rvSel=1;const g=getPointAndNormalAtStation(20);state.cam2D.cx=g.x+4;state.cam2D.cy=g.y;state.cam2D.scale=14;requestRedraw();});await W(1200);
@@ -116,7 +153,7 @@ await T('依溪床寬',async()=>{await view(pg,'2D');
  await L.load(pg);
 });
 para('護岸的「位置：自動／上邊坡／下邊坡」（依地形決定放左岸或右岸）只用在擋土牆類；溪流護岸不再顯示，舊專案的溪流護岸一律改成手動、維持原來的左右岸。切開、拆開或複製護岸時，新段沿用原段的左右岸，位置改為手動。擋土牆依地形自動換岸時，狀態列與健康檢查會提示。');
-sec('16.9 專案健康檢查、護岸重疊、控制點（v12.8）');
+sec('16.10 專案健康檢查、護岸重疊、控制點（v12.8）');
 para('載入專案與存檔後，系統自動做「健康檢查」：同岸護岸重疊、整段被別段蓋住的護岸、控制點點到工地外或與專案原座標差超過 5 m、同型式結構物放在同一位置、斷面地面高異常等。有問題時右下角跳出提醒卡，點任一列跳到該位置；同樣的項目也列在頂部「✔ 檢核」清單裡。');
 await T('健康檢查',async()=>{await view(pg,'2D');
  await pg.evaluate(async()=>{const d=collectProject();d.data.revs=(d.data.revs||[]).concat([{side:'R',type:'grav',s0:null,s1:null}]);applyProject(d,'demo.tcproj');await new Promise(r=>setTimeout(r,2600));});await W(400);
@@ -142,7 +179,7 @@ await T('控制點',async()=>{await view(pg,'2D');
  await step(pg,'用 DEM 檢查、清除全部控制點','① 「🛰 用 DEM 檢查專案座標」：比對測點與公開 DEM 高程（需連網），顯示原座標與控制點套合各自的吻合度，以及原座標最佳平移量；在 DEM 解析度內就判定「專案座標已是 TWD97，建議不用控制點」。② 「🗑 清除全部控制點」。',{hl:[{sel:'#v128DemBtn',n:1},{sel:'#v128ClrBtn',n:2}],clip:{x:0,y:55,width:700,height:845}});
  await pg.evaluate(()=>{ctlRawOK=window.__raw;state.dzCtrl=[{},{}];ctlChanged();document.documentElement.style.setProperty('--uim-pw',(UIM.pw||360)+'px');try{uimFixFixed();resizeCanvases();}catch(e){}});
 });
-sec('16.10 左側面板兩層操作與介面大小（v12.7）');
+sec('16.11 左側面板兩層操作與介面大小（v12.7）');
 para('左側面板改成兩層：第 1 層只列卡片標題；點標題進入第 2 層，只顯示那張卡。回清單有三種方式：頂端「← 回上層」、按 Esc（滑鼠在左側面板上）、再點一次左側目前的圖示。開專案時所有分頁一律先顯示清單。不習慣的話，「設定 ▾」取消「左側面板鑽入式」可切回傳統手風琴。');
 await T('兩層',async()=>{await view(pg,'2D');await side('tab-tin');await pg.evaluate(()=>v127Back());await W(400);
  await step(pg,'第 1 層：卡片清單','「圖層」分頁的第 1 層：每張卡片只顯示標題。點任一標題進入該卡。',{clip:LPF});
@@ -155,7 +192,7 @@ await T('兩層',async()=>{await view(pg,'2D');await side('tab-tin');await pg.ev
  await pg.evaluate(()=>document.getElementById('uimSetBtn').click());await W(200);
 });
 para('地面高程模型用「等高線內插法」時，DXF 裡高程不合理的線（例如「隱藏線」圖層 Z=-1618 的圖框、高程超出測點範圍 50 m 以上、軸向矩形框）不再當成等高線，地面高程模型卡會列出略過哪些線；等高線範圍外的斷面改用三角網高程。檢核會列出地面高程超出測點範圍 100 m 以上的斷面。');
-sec('16.11 特徵線（v12.3，v12.5 改版介面）');
+sec('16.12 特徵線（v12.3，v12.5 改版介面）');
 para('測點不夠時，三角網會把明明是平的路面連成斜面。特徵線強制三角網沿著指定的線連接（例如兩條路邊線），讓橫斷面的地形變正確。做法同 Civil 3D 的 Breakline。');
 await T('特徵線',async()=>{await view(pg,'2D');await side('tab-tin');await fold(pg);
  await pg.evaluate(()=>{const c=document.getElementById('v123card');if(c){c.classList.remove('folded');V123.open=true;c.scrollIntoView({block:'start'})}});await W(500);
@@ -175,7 +212,7 @@ await T('特徵線',async()=>{await view(pg,'2D');await side('tab-tin');await fo
  await step(pg,'地形編輯與最小化平坦','① 🔄 交換邊：點兩個三角形的共用邊，換對角線；② ✂ 刪三角形；③ 📍 改測點高程或刪點；④ ➕ 補高程點。交換邊與刪三角形記成清單，每次重建三角網時重放，可個別取消。⑤「最小化平坦區域」：等高線轉地形時，溪谷與山脊常出現三點同高的平三角形，勾選後自動換邊並補點。',{hl:[{text:'🔄 交換邊',n:1},{text:'✂ 刪三角形',n:2},{text:'📍 改測點高程',n:3},{text:'➕ 補高程點',n:4},{sel:'#v123MinFlat',n:5}],clip:LPF});
  para('匯入 DXF 時，測點（圖塊點、高程文字）不再依網格抽稀，只去掉 5 cm 內的重複點；等高線點維持原本的抽稀。');
 });
-sec('16.12 地形分析（v12.6）');
+sec('16.13 地形分析（v12.6）');
 para('「圖層」分頁的「📐 地形分析」卡片（在特徵線卡片下方）提供五項比照 Civil 3D 的分析工具：快速剖面、水滴路徑、特徵線投影到縱斷面、橫斷面設計後地形線、依特徵線放坡。快速剖面不存檔；水滴路徑與放坡會存在專案裡。');
 await T('地形分析',async()=>{await view(pg,'2D');await side('tab-tin');await fold(pg);
  await pg.evaluate(()=>{const g=s=>getPointAndNormalAtStation(s);V123.brk=V123.brk.filter(L=>L.src!=='man126');
@@ -196,13 +233,13 @@ await T('投影',async()=>{await view(pg,'PROFILE');await W(600);
  await step(pg,'橫斷面設計後地形線','勾選「橫斷面畫設計後地形線」後，青色虛線畫出開挖、回填與放坡後的完成面（與原地形相同處不畫）。縱斷面的設計線本身就是中心線上的完成面，所以不另畫。',{});
  await pg.evaluate(()=>{V126.fin.cross=false;V126.gr=[];V126.wd=[];V123.brk=V123.brk.filter(L=>L.src!=='man126');requestRedraw();});await view(pg,'2D');
 });
-sec('16.13 既有物與路邊線（v12.4）');
+sec('16.14 既有物與路邊線（v12.4）');
 para('橫斷面會自動延伸到能看到既有物（再多 3 m），引線文字放不下時翻到另一側。平面上已指認的既有擋土牆以橘色加粗並畫刻線。DXF 的路邊線圖層不再預設當成擋土牆；擋土牆若在 DXF 是兩條平行線，厚度取兩線間距。');
-sec('16.14 匯出 HEC-RAS（v12.4）');
+sec('16.15 匯出 HEC-RAS（v12.4）');
 await T('HEC',async()=>{await pg.evaluate(()=>{V91W.forEach(w=>V91.work.add(w.k));uimRail();});await W(400);await tab(pg,'水力');await fold(pg);await card(pg,'水力檢核');
  await pg.evaluate(()=>{const e=document.getElementById('v124HecBtn');e&&e.scrollIntoView({block:'center'})});await W(400);
  await step(pg,'「匯出 HEC-RAS」','水力檢核卡片最下方的按鈕。先按「計算水面線」確認有流量與邊界條件，再按此鈕下載 zip，內含 HEC-RAS 6 的專案檔 .prj、幾何檔 .g01（各斷面、曼寧 n、岸點；壩轉成 Inline Weir）、穩定流量檔 .f01 與計畫檔 .p01。解壓後在 HEC-RAS 開 .prj 即可計算。',{hl:[{sel:'#v124HecBtn',n:1}],clip:LPF});});
-sec('16.15 出圖包（v11.8～v12.5）');
+sec('16.16 出圖包（v11.8～v12.5）');
 table(['項目','現在的做法'],[
 ['數量表','每座結構物的數量改成格線表（項目｜計算式｜數量｜單位），放在該座詳圖同一張；另有工程數量總表。'],
 ['縱斷面','固定跨距分張；高程差太大時同一張圖分段斷基準（標 DATUM），最多 4 段。'],
@@ -212,7 +249,7 @@ table(['項目','現在的做法'],[
 ['平面詳圖','預設沿中心線方向旋轉取景（指北針跟著轉，全區平面上的範圍框也是斜的）；出圖包「平面詳圖」比例旁可取消「沿中心線旋轉」。'],
 ['文字','自動避開重疊，移太遠時拉引線；不再標「斜交」。'],
 ['文字張','空白範本，可匯入 DXF（含圖塊、填充）與文字。']]);
-sec('16.16 護岸與結構物操作（v11.6～v12.2）');
+sec('16.17 護岸與結構物操作（v11.6～v12.2）');
 table(['功能','說明'],[
 ['護岸控制點表','選取護岸後，控制點表在平面圖下方的「護岸控制點」頁籤，多欄顯示；另有偏距 e－樁號折線圖。'],
 ['中心線置中','按「⇔ 中心線置中」後，橫斷面停在原本的樁號。'],

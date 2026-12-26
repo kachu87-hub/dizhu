@@ -1,5 +1,6 @@
 /* v13.5：曲型副壩補前／後斷面 64→65 樁，DXF +348537、左護岸數量 2136.958→2145.374 */
-// v13.3：grav 預設 PC 打底＋背填礫石、9 型式橫斷照標準圖 → DXF 10186175→10600999
+// v13.7：橫斷區帶 SEC_BAND＋縱斷岸頂線 PROF_BANK → u.tcproj 全圖 DXF 10600999→10864374
+// v13.3：grav 預設 PC 打底＋背填礫石、9 型式橫斷照標準圖 → DXF 10186175→10864374
 // v13.0：縱斷面護岸頂線／基礎底線預設打開（舊專案載入也打開）、平面護岸細節圖層 REV_PLAN_DET → u.tcproj 全圖 DXF 9983161→10186175（兩者都關掉時仍為 9983161；v12.0 算法 9632183→9836173）；數量不變
 // v12.4：橫斷面拿掉斜交字、護岸頂寬改 cm（67）→ u.tcproj 全圖 DXF 9985995→10186175（v12.0 算法 9634793→9632183）；數量不變
 // v12.2：62 曲型副壩依護岸實際位置截斷（v12.1）→ 截斷端點 0K+206.01、0K+214.95 新增 2 個斷面，u.tcproj 全圖 DXF 9634793→9985995；可用 v122Cut62(false) 還原 v12.0 算法
@@ -10,7 +11,7 @@ const {chromium}=require('playwright');const fs=require('fs');
 const fail=m=>errs.push('FAIL '+m);const W=t=>pg.waitForTimeout(t);
 await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});await pg.goto(ENV.URL);await W(1200);
 await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await W(3000);
-const dxf0=await pg.evaluate(()=>buildFullDXF().length);if(dxf0!==10600999)fail('DXF 長度 '+dxf0);
+const dxf0=await pg.evaluate(()=>buildFullDXF().length);if(dxf0!==10864374)fail('DXF 長度 '+dxf0);
 // B1 表格
 const t1=await pg.evaluate(()=>({rows:document.querySelectorAll('#xpStaTbl tbody tr').length,cs:JSON.stringify(state.customStations)}));if(t1.rows!==1)fail('加樁表列數 '+t1.rows);
 await pg.evaluate(()=>{state.dzSnap=false;setViewMode('2D');});

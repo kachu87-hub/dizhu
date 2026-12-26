@@ -1,3 +1,4 @@
+// v13.7：橫斷區帶 SEC_BAND＋縱斷岸頂線 PROF_BANK → u.tcproj 全圖 DXF 10600999→10864374
 // v13.3：C 類護岸（grav 等）預設加 PC 打底＋背填礫石、9 型式橫斷照標準圖 → u.tcproj 全圖 DXF 10186175→10252462
 // v13.0：縱斷面護岸頂線／基礎底線預設打開（舊專案載入也打開）、平面護岸細節圖層 REV_PLAN_DET → u.tcproj 全圖 DXF 9983161→10186175（兩者都關掉時仍為 9983161；v12.0 算法 9632183→9836173）；數量不變
 // v12.4：橫斷面拿掉斜交字、護岸頂寬改 cm（67）→ u.tcproj 全圖 DXF 9985995→10186175（v12.0 算法 9634793→9632183）；數量不變
@@ -50,6 +51,6 @@ await pg.evaluate(()=>v83DrClose());await pg.waitForTimeout(500);const h3=await 
 // 記住狀態
 await pg.evaluate(()=>v83DrOpen('ip'));const ls=await pg.evaluate(()=>JSON.parse(localStorage.getItem('tc_v83_dr')));if(!ls.open||ls.pg!=='ip')fail('記住 '+JSON.stringify(ls));
 await pg.evaluate(()=>v83DrClose());
-if(W===1366){await pg.screenshot({path:ENV.OUT+'p15_ui.png'});const L=await pg.evaluate(()=>buildFullDXF().length);if(L!==10600999)/* v13.5 */fail('DXF '+L);}
+if(W===1366){await pg.screenshot({path:ENV.OUT+'p15_ui.png'});const L=await pg.evaluate(()=>buildFullDXF().length);if(L!==10864374)/* v13.5 */fail('DXF '+L);}
 await pg.close();}
 console.log(errs.length?errs.join('\n'):'noerr');await b.close();})();
