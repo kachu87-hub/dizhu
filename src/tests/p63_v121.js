@@ -4,7 +4,7 @@ const fails = []; const fail = m => { fails.push(m); console.log('FAIL', m); }, 
 (async () => {
   const b = await chromium.launch(); const errs = [];
   const open = async (w) => { const pg = await b.newPage({ viewport: { width: w, height: 900 } }); pg.on('pageerror', e => errs.push(e.message)); pg.on('dialog', d => d.accept());
-    await pg.addInitScript(() => { try { localStorage.setItem('dizhu.demNet', JSON.stringify({ on: false })) } catch (e) { } }); await pg.goto(ENV.URL); await pg.waitForTimeout(1500); return pg; };
+    await pg.addInitScript(() => { try { localStorage.setItem('dizhu.demNet', JSON.stringify({ on: false })); localStorage.setItem('dizhu.v129fit', '0') } catch (e) { } }); await pg.goto(ENV.URL); await pg.waitForTimeout(1500); return pg; };
   /* ---- 62 截斷 ---- */
   let pg = await open(1400); const E = (f, a) => pg.evaluate(f, a), W = t => pg.waitForTimeout(t);
   await E(() => loadDemoTerrain()); await W(800);

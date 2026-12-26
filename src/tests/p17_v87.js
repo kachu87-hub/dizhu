@@ -3,7 +3,7 @@ const ENV=require('./env.cjs');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1600,height:1000}});pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());
 const fail=m=>errs.push('FAIL '+m);
-await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));}catch(e){}});
+await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.demNet',JSON.stringify({on:false}));localStorage.setItem('dizhu.v129fit','0');/*v13.8 102：換型式會依溪床寬，比對預設數量時關掉*/}catch(e){}});
 await pg.goto(ENV.URL);await pg.waitForTimeout(1200);
 await pg.evaluate(()=>{loadDemoTerrain()});await pg.waitForTimeout(800);
 const r=await pg.evaluate(()=>{const o={},near=(a,b,t)=>Math.abs(a-b)<=(t||0.01),R=x=>+(+x).toFixed(2),E=[];
