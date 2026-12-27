@@ -25,7 +25,7 @@ const ENV = require('./env.cjs'); const { chromium } = require('playwright'); co
       const d = state.profile.drops.find(q => q.sid === st.id);
       if (d && Math.abs(d.dz) > 1e-6) { const at = state.sections.filter(x => Math.abs(x.sta - d.sta) < 0.03); if (!at.some(x => x.side === 'pre') || !at.some(x => x.side === 'post')) out.push(`${k}@${S} 缺前／後斷面：${at.map(x => x.ptName).join('、')}`); }
       if (k === 'stf') { const pl = stPlace(st); if (Math.abs(pl.desUp - pl.zTop) > 0.02) out.push(`stf@${S} 壩軸設計 ${pl.desUp.toFixed(2)} ≠ 頂 ${pl.zTop.toFixed(2)}`); const z = getDesignZ(d ? (st.sta + d.sta) / 2 : st.sta); if (d && Math.abs(z - pl.zTop) > 0.02) out.push(`stf@${S} 趾到壩軸設計線沒拉平 ${z.toFixed(2)}`); }
-      if (['gro', 'sst', 'fst'].includes(k)) { const pl = stPlace(st); if (Math.abs(pl.zTop - pl.desUp) > 0.02) out.push(`${k}@${S} 頂 ${pl.zTop.toFixed(2)} 未貼設計河床 ${pl.desUp.toFixed(2)}`); }
+      if (['sst', 'fst'].includes(k))/* v14.1 108：丁壩壩底改接護岸基礎底，頂不再貼設計河床（p85 檢查） */ { const pl = stPlace(st); if (Math.abs(pl.zTop - pl.desUp) > 0.02) out.push(`${k}@${S} 頂 ${pl.zTop.toFixed(2)} 未貼設計河床 ${pl.desUp.toFixed(2)}`); }
       if (k === 'scd') { const V = sltViews(st), xs = []; V.sect.forEach(q => q.p.forEach(p => xs.push(p[0]))); const nPipe = V.sect.filter(q => q.c === V98.col.rock && q.p[2][1] - q.p[0][1] > 1).length;
         if (Math.abs(Math.min(...xs) + Math.max(...xs)) > 0.1) out.push('scd 縱斷沒有對齊樁號（中心）'); if (nPipe < 2) out.push('scd 縱斷面沒切到上下游主管 ' + nPipe); }
       state.structs.splice(state.structs.indexOf(st), 1); rebuildAlignmentAndSections();
