@@ -70,6 +70,11 @@ function v141Wing(st, J) {
   // 翼最高處（翼頂沿 r1 往上升到 zW）不可薄於 0.3 m：太薄時先減下游坡、再減上游坡
   let zW = h1; try { zW = Math.max(h1, stSide(p, stEff(st, 'L')).zW, stSide(p, stEff(st, 'R')).zW); } catch (e) { }
   if (zW > h1 + 1e-6 && T - (sU + sD) * (zW - h1) < 0.3) { const room = Math.max(0, (T - 0.3) / (zW - h1)); if (sU + sD > room) { sD = Math.max(0, Math.min(sD, room - Math.min(sU, room))); sU = Math.min(sU, room - sD); } }
+  // 翼在溢洪口高（z＝0）的寬度不可超出本體底寬（否則翼下游面倒懸）：先減下游坡、再減上游坡、最後減頂寬
+  if (B.bot) { const mx = B.bot[1] - B.aU0; let ex = T + (sU + sD) * h1 - mx;
+    if (ex > 1e-4 && h1 > 0) { const d = Math.min(sD, ex / h1); sD -= d; ex -= d * h1; }
+    if (ex > 1e-4 && h1 > 0) { const d = Math.min(sU, ex / h1); sU -= d; ex -= d * h1; }
+    if (ex > 1e-4) T = Math.max(0.1, T - ex); }
   const D1 = T + (sU + sD) * h1, c = B.aU0 + D1 / 2, zb = -(J.zbt || -1);
   let s3 = 0, s2 = 0; if (B.bot && zb > 0.05) { s3 = (B.aU0 - B.bot[0]) / zb; s2 = (B.bot[1] - (B.aU0 + D1)) / zb; }
   const r4 = v => Math.round(v * 1e4) / 1e4;
