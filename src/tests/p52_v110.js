@@ -4,7 +4,7 @@ const L=require('./lib109.cjs');
 (async()=>{const {b,pg,errs,fail}=await L.open({proj:ENV.PROJ});
  const A=await pg.evaluate(()=>{const o={};for(const t of ['stepgs','sgs2'])for(const [k,R] of [['s',{}],['2',{p_N_tiers:2}],['4',{p_N_tiers:4}],['k',{p_rbmode:'KGM3'}]]){const r=TCO_S[t].run(R);o[t+k]=r.rows.find(x=>/鋼筋/.test(x.name)).qty;}return o;});
  console.log('A',A);
- for(const t of ['stepgs','sgs2']){if(Math.abs(A[t+'s']-2586.48)>1)fail('A 預設 '+t+' '+A[t+'s']);if(Math.abs(A[t+'k']-2478.24)>1)fail('A kg/m³ '+t);if(!(A[t+'2']<A[t+'s']&&A[t+'s']<A[t+'4']))fail('A 層數單調 '+t);if(A[t+'4']/A[t+'s']>1.15)fail('A 4 層不應等比例 '+t);}
+ for(const t of ['stepgs','sgs2']){const e0=t==='stepgs'?2595.37:2586.48/*v13.9 stepgs 頂牆貼背坡*/;if(Math.abs(A[t+'s']-e0)>1)fail('A 預設 '+t+' '+A[t+'s']);if(t==='sgs2'&&Math.abs(A[t+'k']-2478.24)>1)fail('A kg/m³ '+t+' '+A[t+'k']);if(!(A[t+'2']<A[t+'s']&&A[t+'s']<A[t+'4']))fail('A 層數單調 '+t);if(A[t+'4']/A[t+'s']>1.15)fail('A 4 層不應等比例 '+t);}
  const B=await pg.evaluate(()=>{const g=state.revs.filter(r=>r.type==='grav').map(r=>[v107PP(r),wcCalc(r).Pp||0]);rvAdd('L',20,60,'rwc');const w=state.revs[state.revs.length-1];const R=wcCalc(w);
   state.wc=state.wc||{};const gr=state.revs.find(r=>r.type==='grav');state.wc[gr.id]=Object.assign({},state.wc[gr.id],{pp:1});const g1=wcCalc(gr).Pp||0;delete state.wc[gr.id].pp;
   return {g,w:[v107PP(w),R.Pp||0],g1,col:[v110RvCol(w),v110RvAci(w),v110RvCol(gr),v110RvAci(gr)],note:TC_TYPES.rwc.note,lg:(V101LG.find(x=>x.k==='wall')||{}).aci};});

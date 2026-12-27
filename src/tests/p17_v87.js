@@ -12,7 +12,7 @@ const r=await pg.evaluate(()=>{const o={},near=(a,b,t)=>Math.abs(a-b)<=(t||0.01)
  dnSet('type','gvrd');const d2=state.dns[state.dnSel],r2=dnRows(d2),tie=r2.find(x=>x.u==='塊');if(!tie||tie.v!==7||!near(r2[1].v,23.694,0.002))E.push('gvrd '+JSON.stringify(r2.slice(0,2))+(tie&&tie.v));
  if(!dn2StdPrims(d2).P.length)E.push('road std');
  // 二、橫向結構物
- const X={tgb:[4.37,28.22,116.48,4,9.09,2.44],rockc:[54.6,84.51,685.98,8370,278.11,30],steel:[172.2,110.06,62.22,10059.84,227.33]/* v11.4：壩翼改防砂壩式，原翼混凝土／模板扣除 */,stepgs:[83.87,80.83,82.81,2586.48,640,18.52,16.49]};
+ const X={tgb:[4.37,28.22,116.48,4,9.09,2.44],rockc:[54.6,84.51,685.98,8370,278.11,30],steel:[172.2,110.06,62.22,10059.84,227.33]/* v11.4：壩翼改防砂壩式，原翼混凝土／模板扣除 */,stepgs:[84.32,80.83,82.81,2595.37,640,18.52,16.49]/* v13.9：既有固床工畫到頂牆頂，背面貼背坡 */};
  Object.keys(X).forEach((k,i)=>{stAdd(40+i*30,'sill');sltSetType(k);const s=state.structs[state.structSel],q=stQty(s),v=q.rows.slice(0,X[k].length).map(r=>R(r.v));
   if(s.sty!==k||v.some((x,j)=>!near(x,X[k][j])))E.push(k+' '+JSON.stringify(v));const V=sltViews(s);if(!V||!V.plan.length||!V.sect.length)E.push(k+' views');if(!stStdPrims(s).P.length)E.push(k+' std');
   if(k==='tgb'&&q.rows.some(r=>/^結構物開挖/.test(r.it)))E.push('tgb ownEx');if(k!=='tgb'&&!q.rows.some(r=>/^結構物開挖/.test(r.it)))E.push(k+' terrain ex');});
