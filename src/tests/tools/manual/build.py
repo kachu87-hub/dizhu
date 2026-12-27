@@ -25,7 +25,7 @@ for n,sz,c in [('Normal',10.5,None),('Heading 1',18,'0F4C5C'),('Heading 2',14,'0
 # footer page number
 def pagenum(p):
   r=p.add_run();f=OxmlElement('w:fldSimple');f.set(qn('w:instr'),'PAGE');r._r.append(f)
-fp=sec.footer.paragraphs[0];fp.alignment=WD_ALIGN_PARAGRAPH.CENTER;fp.add_run('砥柱 DiZhu v13.9 操作說明書　－ ');pagenum(fp);fp.add_run(' －')
+fp=sec.footer.paragraphs[0];fp.alignment=WD_ALIGN_PARAGRAPH.CENTER;fp.add_run('砥柱 DiZhu v14.0 操作說明書　－ ');pagenum(fp);fp.add_run(' －')
 for r in fp.runs:r.font.size=Pt(8)
 def P(t,bold=False,size=None,color=None,align=None,space=4):
   p=d.add_paragraph();r=p.add_run(t);r.bold=bold
@@ -59,7 +59,7 @@ def IMG(path,maxw=17,maxh=21):
 # ---------- cover
 for _ in range(6):d.add_paragraph()
 P('砥柱 DiZhu',True,40,'0F4C5C',WD_ALIGN_PARAGRAPH.CENTER)
-P('v13.9 操作說明書',True,26,'0E7490',WD_ALIGN_PARAGRAPH.CENTER)
+P('v14.0 操作說明書',True,26,'0E7490',WD_ALIGN_PARAGRAPH.CENTER)
 P('逐步圖解　每個功能都有說明',False,14,'475569',WD_ALIGN_PARAGRAPH.CENTER,20)
 P('平面・縱斷面・橫斷面設計與 DXF 輸出\n水土保持與野溪治理工程用',False,12,'475569',WD_ALIGN_PARAGRAPH.CENTER,40)
 P('2026 年 12 月 20 日',False,12,None,WD_ALIGN_PARAGRAPH.CENTER)
@@ -84,7 +84,7 @@ TABLE(['順序','工作','本書章節'],[
 d.add_heading('0.3 使用環境',2)
 P('・建議 Chrome 或 Edge（最新版），螢幕寬 1366 以上。\n・不必安裝；檔案存在自己電腦。線上底圖、線上 DEM 需要網路，其餘離線可用。\n・專案存成 .tcproj（一個檔包含全部資料）。瀏覽器另有自動存檔，但換電腦或清除瀏覽資料會消失，請記得另存專案。')
 d.add_heading('0.4 本書的讀法',2)
-P('・第 1 章先認識畫面；第 2、3 章從空白專案示範匯入與畫中心線；第 4 章以後用虛擬範例專案（repo 內 demo.tcproj，非實際案場）逐項示範；第 16 章介紹 v11.6～v12.9 新功能。\n・每個「步驟」都附截圖：紅框＋編號標出要按的地方，說明文字的 ①②③ 對應紅框編號。\n・附錄 B 列出每張卡片的每個按鈕與欄位，查單一功能時用。')
+P('・第 1 章先認識畫面；第 2、3 章從空白專案示範匯入與畫中心線；第 4 章以後用虛擬範例專案（repo 內 demo.tcproj，非實際案場）逐項示範；第 16 章介紹 v11.6～v14.0 新功能。\n・每個「步驟」都附截圖：紅框＋編號標出要按的地方，說明文字的 ①②③ 對應紅框編號。\n・附錄 B 列出每張卡片的每個按鈕與欄位，查單一功能時用。')
 d.add_heading('0.5 v10.0 說明書之後新增的主要功能',2)
 TABLE(['版本','新增或改變'],[
 ['v10.1','設計條件卡、擋土牆穩定檢核、懸臂式擋土牆、型式圖卡選單、所有結構物可在圖上拖曳改尺寸'],
@@ -100,6 +100,7 @@ TABLE(['版本','新增或改變'],[
 ['v12.5','特徵線卡片改版（路面拉平、依圖層分組、合併線段）、橫斷面特徵線標記、平面詳圖沿中心線旋轉'],
  ['v12.6','地形分析：快速剖面、水滴路徑、特徵線投影到縱斷面、橫斷面設計後地形線、依特徵線放坡'],
  ['v12.7','左側面板兩層（點標題進入、← 回上層）、新卡預設摺疊、介面縮放後面板不跑出畫面＋重設介面大小、等高線略過不合理的線'],
+ ['v14.0','石樑固床工石塊原尺寸排滿；階梯式固床工兩端逐高程貼護岸、補結構物開挖；丁壩、魚道、砌石階梯、防汛階梯貼護岸前緣並自動跟著護岸、設於左右岸移到參數卡最上面；丁壩橫斷面畫實際切面、數量卡顯示主材料'],
  ['v13.9','固床工換型式／新放／依溪床寬後一律接到兩岸（引擎壩翼補到牆腳外 2 m、左右不同寬者自動置中、槽式／梯形砌塊石／攔石工／石樑修正、件數無條件進位）；預鑄拱型自動增加拱跨數；階梯式固床工既有固床工畫到胸牆頂、拿掉斜角線'],
  ['v13.8','固床工換型式依溪床寬（鋼構潛壩、中段缺口型、預鑄拱型一併修）；專頁三視圖一律回三窗、各窗以圖名記；梳子壩斜坡翼牆寬改由壩翼控制、翼牆段下游面 1:0.5 加厚到基礎、止滑齒牆可選上下游（預設下游）；特徵線交叉清單（逐點選高程、修剪過頭、CSV、列入檢核、只略過交叉段）'],
  ['v13.7','壩下游護坦、側牆、尾檻沿中心線彎（數量依內外岸修正）、護坦材料混凝土／拋石／乾砌石＋末端巨石；緩和曲線（A 值，TS/SC/CS/ST）；橫斷面資料區帶（偏距／地面高／設計高）、洪水位選重現期、表頭不重疊；平面游標樁號偏距；縱斷左右岸頂線'],

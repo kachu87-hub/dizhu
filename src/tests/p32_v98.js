@@ -38,7 +38,7 @@ if(!near(R.stillR16,26*6.93*2,0.05))fail('still w16 '+R.stillR16);
 // 魚道：第二階 40.708 m³、消能檻 19 座、植筋合計 6×19
 if(!near(row('fw',/第二階 280/),40.708,0.002))fail('fw conc');if(row('fw',/消能檻 座數/)!==19)fail('fw baf');if(row('fw',/消能檻 合計 植筋/)!==114)fail('fw dowel');if(R.st.find(x=>x.k==='fw').rows.some(r=>/^魚道本體/.test(r[0])))fail('fw dup');
 R.st.forEach(s=>{if(s.V.some(n=>n<1))fail('views '+s.k+' '+s.V);if(s.P<200)fail('std '+s.k+' '+s.P);if(s.S<5)fail('solids '+s.k+' '+s.S);if(!(s.e.w>0&&s.e.h3>0&&s.e.d1>0))fail('env '+s.k);
- s.rows.forEach(r=>{if(/^(支|片|個|孔|座)$/.test(r[1])&&!Number.isInteger(r[2]))fail('int '+s.k+' '+r[0]);if(/^結構物開挖/.test(r[0]))fail('envex '+s.k);});});
+ s.rows.forEach(r=>{if(/^(支|片|個|孔|座)$/.test(r[1])&&!Number.isInteger(r[2]))fail('int '+s.k+' '+r[0]);if(/^結構物開挖/.test(r[0])&&s.k!=='stf')fail('envex '+s.k);/* v14.0 105：stf 補結構物開挖 */});});
 if(!(R.cstW>18.652))fail('cst W');if(!(R.cstEnvW>10.2&&R.cstEnvW<10.9&&R.st[0].e.w>8.2&&R.st[0].e.w<8.9))fail('cst envW '+R.cstEnvW+' '+R.st[0].e.w);
 // 生態槽框 10 m：基礎板 4 片、魚巢 32、植生 16、蓋板 8；混凝土 1.4689 m³/m
 const fr=(t,re)=>{const d=R.fac.find(x=>x.t===t);const x=d&&d.rows.find(r=>re.test(r[0]));if(!x)fail('frow '+t+' '+re);return x?x[2]:NaN;};
