@@ -16,7 +16,7 @@ let B=await open();
 const dlg=await B.$$eval('#asvDlg .asv-row',a=>a.map(x=>x.textContent.replace(/\s+/g,' ')));
 if(dlg.length!==1)fail('重開應出現 1 筆復原 '+dlg);
 await B.screenshot({path:'/tmp/p6_asv.png'});
-await B.click('#asvDlg .asv-row button.green');await B.waitForTimeout(4500);
+await B.click('#asvDlg .asv-row button.green');/* v14.2：機器忙時還原後備份要較久，最多等 20 秒 */for(let i=0;i<40;i++){await B.waitForTimeout(500);if(i>=8&&await B.evaluate(async()=>(await asvAll()).length===1))break;}
 const b1=await B.evaluate(async()=>{const L=await asvAll();return {x:state.axisNodes[0].x,n:L.length,mine:L.length&&L[0].id===ASV.sid,dirty:asvDirty(),dlg:!!document.getElementById('asvDlg'),pn:projName}});
 if(Math.abs(b1.x-a1.x)>1e-9)fail('還原內容不符 '+JSON.stringify(b1));
 if(b1.n!==1||!b1.mine||!b1.dirty||b1.dlg)fail('還原後狀態 '+JSON.stringify(b1));

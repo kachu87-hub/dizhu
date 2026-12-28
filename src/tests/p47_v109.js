@@ -60,5 +60,5 @@ await pg.mouse.move(h.x,h.y);await pg.mouse.down();await pg.mouse.move(h.x+25,h.
 const c33=await pg.evaluate(()=>state.revs[state.rvSel].cps[0]);console.log('33 drag',c33);if(c33.e===13)fail('33 專頁樁號線上控制點拖不動');
 const n33=await pg.evaluate(()=>state.revs[state.rvSel].cps.length);const h2=await pg.evaluate(()=>{const rv=state.revs[state.rvSel];const hp=rvCpPt(rv,rv.cps[1]);const q=worldToScreen2D(hp.x,hp.y);const r=cadCanvas.getBoundingClientRect();return {x:r.left+q.x,y:r.top+q.y}});
 await pg.mouse.click(h2.x,h2.y,{button:'right'});await pg.waitForTimeout(600);const n33b=await pg.evaluate(()=>state.revs[state.rvSel].cps.length);if(n33b!==n33-1)fail('33 右鍵沒刪控制點 '+n33+'→'+n33b);
-await pg.mouse.dblclick(h2.x,h2.y);await pg.waitForTimeout(600);const n33c=await pg.evaluate(()=>state.revs[state.rvSel].cps.length);if(n33c!==n33b+1)fail('33 雙擊沒加控制點 '+n33b+'→'+n33c);
+await pg.mouse.dblclick(h2.x,h2.y);let n33c=n33b;for(let i=0;i<12&&n33c===n33b;i++){await pg.waitForTimeout(500);n33c=await pg.evaluate(()=>state.revs[state.rvSel].cps.length);}/* v14.2：機器忙時重畫較慢，最多等 6 秒 */if(n33c!==n33b+1)fail('33 雙擊沒加控制點 '+n33b+'→'+n33c);
 console.log(errs);console.log(errs.length?'FAIL':'noerr');await b.close();})();

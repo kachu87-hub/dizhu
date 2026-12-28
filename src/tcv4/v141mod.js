@@ -7,7 +7,7 @@
        翼頂寬／上下游坡預設＝本體（原圖翼段），翼底寬＝本體端部底寬（曲型副壩接弧端）；③ 卡加「翼頂寬、翼上／下游坡」
    111a 所有表格改數字不跳動：重建前記焦點欄、游標、各捲動容器位置，重建後放回；重建期間鎖住高度；Tab 到下一格
    ============================================================================ */
-var V141 = { WC: new Map(), busy: 0, K: ['s0603', 'cdam', 'n1', 'comb', 'gsp', 'steel', 'gcg', 'scd'] };   // K＝110/111b 套用的 8 種型式
+var V141 = { ZT: { gro: 'zf', fw: 'toe' }, WC: new Map(), busy: 0, K: ['s0603', 'cdam', 'n1', 'comb', 'gsp', 'steel', 'gcg', 'scd'] };   // K＝110/111b 套用的 8 種型式
 
 /* ======================= 110/111b 壩翼斷面接本體 ======================= */
 // 各型式原圖翼段斷面（cm 參數換 m；沒有的項目由本體斷面推算）。P＝含預設值的原圖參數
@@ -128,7 +128,7 @@ function v141RvZf(b, s) {
     if (!Number.isFinite(z) && Number.isFinite(G.zf)) z = G.zf; return Number.isFinite(z) ? { z, src: rvName(best.r) } : null; } catch (e) { return null; }
 }
 { const _a = v140AttApply; v140AttApply = function (st) {
-    if (!st || st.sty !== 'gro') return _a.apply(this, arguments);
+    if (!st || !V141.ZT[st.sty]) return _a.apply(this, arguments);   // v14.2：魚道也可高程貼齊（魚道底＝護岸基礎頂）
     if (!st.sp) st.sp = {};
     // 高程：自動貼齊時壩底＝護岸基礎底；使用者手改過高程（zB 與上次自動值不同）→ 只關高程貼齊
     const sp = st.sp; let zOn = +sp.__attZ !== 0;
@@ -137,32 +137,32 @@ function v141RvZf(b, s) {
     const d = st.dir < 0 ? -1 : 1, sEl = (X.x0 + X.x1) >= 0 ? 1 : -1, b = d * sEl > 0 ? 'R' : 'L', F = v140Face(b, st.sta), r3 = v => Math.round(v * 1000) / 1000;
     let ch = false, pl = stPlace(st); const Zf = v141RvZf(b, st.sta);
     if (zOn) {
-      const Zb = Zf ? Zf.z : (F.has ? F.toe[1] : null), cur = pl.zS + X.z0;
+      const Zb = V141.ZT[st.sty] === 'toe' ? (F.has ? F.toe[1] : null) : (Zf ? Zf.z : (F.has ? F.toe[1] : null)), cur = pl.zS + X.z0;
       if (Zb !== null && (Math.abs(Zb - cur) > 0.003 || st.link)) { st.link = false; st.dz = 0; st.zB = r3(pl.zB + (Zb - cur)); ch = true; pl = stPlace(st); }
       st._v141z = +st.zB;
     }
     const a = Math.round(F.amin(pl.zS + X.z0, pl.zS + X.z1) * 100) / 100;
     if (Math.abs((+st.sp.p_xb || 0) - a) > 0.004) { st.sp = Object.assign({}, st.sp, { p_xb: a }); ch = true; }
     if (Math.abs(+st.p.off || 0) > 1e-6) { st.p.off = 0; ch = true; }
-    st._v140 = { b, src: F.src, a, has: F.has, zOn, zf: Zf ? Zf.z : null };
+    st._v140 = { b, src: F.src, a, has: F.has, zOn, zf: V141.ZT[st.sty] === 'toe' ? (F.has ? F.toe[1] : null) : (Zf ? Zf.z : null) };
     return ch;
   };
 }
 { const _s = v140SetAtt; v140SetAtt = function (on) {
-    const st = state.structs[state.structSel]; if (st && st.sty === 'gro' && on) { st.sp = Object.assign({}, st.sp, { __attZ: 1 }); delete st._v141z; }
+    const st = state.structs[state.structSel]; if (st && V141.ZT[st.sty] && on) { st.sp = Object.assign({}, st.sp, { __attZ: 1 }); delete st._v141z; }
     return _s.apply(this, arguments);
   };
 }
 function v141SetAttZ(on) {
-  const st = state.structs[state.structSel]; if (!st || st.sty !== 'gro') return; pushUndoSnapshot();
+  const st = state.structs[state.structSel]; if (!st || !V141.ZT[st.sty]) return; pushUndoSnapshot();
   st.sp = Object.assign({}, st.sp, { __attZ: on ? 1 : 0 }); delete st._v141z; if (on && +st.sp.__att === 1) v140Apply(st); st._it = 0; ST_SIG = ''; rebuildAlignmentAndSections(); try { stRenderUI(); } catch (e) { }
-  updateStatus(on ? `${st.name}：壩底貼齊護岸基礎底（護岸改了會跟著）。` : `${st.name}：高程改為手動（可用頂／底 EL、▲▼、把手調整），靠岸位置仍貼護岸。`);
+  updateStatus(on ? `${st.name}：${V141.ZT[st.sty] === 'toe' ? '魚道底貼齊護岸基礎頂' : '壩底貼齊護岸基礎底'}（護岸改了會跟著）。` : `${st.name}：高程改為手動（可用頂／底 EL、▲▼、把手調整），靠岸位置仍貼護岸。`);
 }
 // 卡片：自動貼護岸框加「高程貼護岸基礎底」
 { const _h = sltParamHTML; sltParamHTML = function (st) {
-    let s = _h.apply(this, arguments); if (!st || st.sty !== 'gro' || !v140On(st)) return s;
+    let s = _h.apply(this, arguments); if (!st || !V141.ZT[st.sty] || !v140On(st)) return s;
     const on = st.sp && +st.sp.__att === 1, zOn = +((st.sp || {}).__attZ) !== 0, I = st._v140 || {};
-    const lab = `<br><label style="display:inline-flex;gap:4px;align-items:center;"${on ? '' : ' title="先開自動貼護岸"'}><input type="checkbox" id="v141AttZ"${zOn ? ' checked' : ''}${on ? '' : ' disabled'} onchange="v141SetAttZ(this.checked)">高程：壩底＝護岸基礎底${Number.isFinite(I.zf) ? ` EL ${(+I.zf).toFixed(2)}` : ''}</label><span style="color:var(--text-muted);">（手改頂／底高程即改手動）</span>`;
+    const lab = `<br><label style="display:inline-flex;gap:4px;align-items:center;"${on ? '' : ' title="先開自動貼護岸"'}><input type="checkbox" id="v141AttZ"${zOn ? ' checked' : ''}${on ? '' : ' disabled'} onchange="v141SetAttZ(this.checked)">${V141.ZT[st.sty] === 'toe' ? '高程：魚道底＝護岸基礎頂' : '高程：壩底＝護岸基礎底'}${Number.isFinite(I.zf) ? ` EL ${(+I.zf).toFixed(2)}` : ''}</label><span style="color:var(--text-muted);">（手改頂／底高程即改手動）</span>`;
     s = s.replace('，壩底＝護岸牆腳高', '').replace(/(<input type="checkbox" id="v140Att"[^>]*>自動貼護岸<\/label>)/, '$1' + lab);
     return s;
   };

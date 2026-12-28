@@ -48,7 +48,7 @@ const ENV = require('./env.cjs'); const { chromium } = require('playwright'); co
 
   // ---- 階梯式固床工 A-A：既有固床工畫到胸牆頂（背坡連續）、無斜角線；本體背面貼背坡 ----
   o = await E(() => {
-    const R = TCO_S.stepgs.run({}, { draw: true }), O = R.O || [], ex = O.find(q => q.ly === 'EXIST' && q.p && q.p.length >= 6), out = {};
+    const R = TCO_S.stepgs.run({ p_top_ovf: '0' }/* v14.2：預設改齊溢洪口，這裡驗 v13.9「依胸牆高」畫法 */, { draw: true }), O = R.O || [], ex = O.find(q => q.ly === 'EXIST' && q.p && q.p.length >= 6), out = {};
     out.ex = ex ? ex.p.slice(0, 4).map(p => p.map(v => Math.round(v * 10) / 10)) : null;
     out.bevel = O.filter(q => q.ly === 'CONC' && q.p).some(q => q.p.some((p, i) => i && Math.abs(p[0] - q.p[i - 1][0] - 35) < 0.5 && Math.abs(Math.abs(p[1] - q.p[i - 1][1]) - 50) < 0.5));
     const S = R.L.V.sect, zs = S[1].p.map(p => p[1]); out.exTop = Math.max(...zs); out.conc = R.rows[0].qty; return out;
