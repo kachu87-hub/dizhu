@@ -5,7 +5,7 @@ const ENV = require('./env.cjs'); const { chromium } = require('playwright'); co
   const b = await chromium.launch(); const errs = []; const fail = m => errs.push('FAIL ' + m);
   const pg = await b.newPage({ viewport: { width: 1600, height: 950 } });
   pg.on('pageerror', e => errs.push('PAGEERR ' + e.message)); pg.on('dialog', d => d.accept());
-  await pg.addInitScript(() => { try { localStorage.setItem('dizhu.demNet', JSON.stringify({ on: false })); } catch (e) { } });
+  await pg.addInitScript(() => { try { localStorage.setItem('dizhu.demNet', JSON.stringify({ on: false })); localStorage.setItem('dizhu.v144fw', '0'); /* v14.4：測舊的固床工式魚道 fw */ } catch (e) { } });
   await pg.goto(ENV.URL); await pg.waitForTimeout(1800);
   const ref = path.join(ENV.REF, '溪流.tcproj'), has = fs.existsSync(ref);
   await pg.evaluate(([t]) => applyProject(JSON.parse(t), 'p86.tcproj'), [fs.readFileSync(has ? ref : ENV.DEMO, 'utf8')]); await pg.waitForTimeout(3000);

@@ -25,7 +25,7 @@ for n,sz,c in [('Normal',10.5,None),('Heading 1',18,'0F4C5C'),('Heading 2',14,'0
 # footer page number
 def pagenum(p):
   r=p.add_run();f=OxmlElement('w:fldSimple');f.set(qn('w:instr'),'PAGE');r._r.append(f)
-fp=sec.footer.paragraphs[0];fp.alignment=WD_ALIGN_PARAGRAPH.CENTER;fp.add_run('砥柱 DiZhu v14.3 操作說明書　－ ');pagenum(fp);fp.add_run(' －')
+fp=sec.footer.paragraphs[0];fp.alignment=WD_ALIGN_PARAGRAPH.CENTER;fp.add_run('砥柱 DiZhu v14.4 操作說明書　－ ');pagenum(fp);fp.add_run(' －')
 for r in fp.runs:r.font.size=Pt(8)
 def P(t,bold=False,size=None,color=None,align=None,space=4):
   p=d.add_paragraph();r=p.add_run(t);r.bold=bold
@@ -59,7 +59,7 @@ def IMG(path,maxw=17,maxh=21):
 # ---------- cover
 for _ in range(6):d.add_paragraph()
 P('砥柱 DiZhu',True,40,'0F4C5C',WD_ALIGN_PARAGRAPH.CENTER)
-P('v14.3 操作說明書',True,26,'0E7490',WD_ALIGN_PARAGRAPH.CENTER)
+P('v14.4 操作說明書',True,26,'0E7490',WD_ALIGN_PARAGRAPH.CENTER)
 P('逐步圖解　每個功能都有說明',False,14,'475569',WD_ALIGN_PARAGRAPH.CENTER,20)
 P('平面・縱斷面・橫斷面設計與 DXF 輸出\n水土保持與野溪治理工程用',False,12,'475569',WD_ALIGN_PARAGRAPH.CENTER,40)
 P('2026 年 12 月 20 日',False,12,None,WD_ALIGN_PARAGRAPH.CENTER)
@@ -100,6 +100,7 @@ TABLE(['版本','新增或改變'],[
 ['v12.5','特徵線卡片改版（路面拉平、依圖層分組、合併線段）、橫斷面特徵線標記、平面詳圖沿中心線旋轉'],
  ['v12.6','地形分析：快速剖面、水滴路徑、特徵線投影到縱斷面、橫斷面設計後地形線、依特徵線放坡'],
  ['v12.7','左側面板兩層（點標題進入、← 回上層）、新卡預設摺疊、介面縮放後面板不跑出畫面＋重設介面大小、等高線略過不合理的線'],
+ ['v14.4','靜水池有護岸那岸不做自帶牆、塊石池鋪到護岸前緣；魚道改為護岸附屬設施（附掛工）；梳子壩翼牆上下游對稱 1:0.1 內縮；現地橫斷面主結構物上色、其他灰'],
  ['v14.3','階梯式、複式階梯式、槽式、梯形砌塊石固床工兩端逐高程貼護岸前緣（有縫補實、伸進護岸裁掉），數量加減端部貼護岸'],
  ['v14.2','階梯式固床工頂部胸牆頂齊溢洪口；魚道底＝護岸基礎頂並可改手動；丁壩數量加結構物開挖（埋入部分）'],
  ['v14.1','8 種防砂壩式壩翼翼根接壩身、③ 卡翼頂寬與上下游坡；丁壩壩底＝護岸基礎底、根部預留鋼筋、高程可下降；魚道／砌石階梯／防汛階梯依岸別鏡射；改數字時焦點與位置不跳'],

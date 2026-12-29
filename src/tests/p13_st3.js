@@ -27,8 +27,8 @@ for(const sty of ['comb','gsp']){
 const d=await pg.evaluate(()=>['comb','gsp'].map(k=>TCO_S[k].run({}).rows.map(r=>[r.name,r.qty])));
 console.log(JSON.stringify(d));
 const c0=d[0],g0=d[1];
-// v13.8：翼牆段下游面預設 1:0.5 加厚到基礎；選「照原圖」＝原工具數量
-if(Math.abs(c0[0][1]-6666.04)>0.05)fail('comb conc '+c0[0][1]);
+// v14.4：取消 v13.8 翼牆下游 1:0.5 加厚（118），預設＝原工具數量
+if(Math.abs(c0[0][1]-4984.77)>0.05)fail('comb conc '+c0[0][1]);
 {const c1=await pg.evaluate(()=>TCO_S.comb.run({p_wdn_on:'0'}).rows[0].qty);if(Math.abs(c1-4984.77)>0.05)fail('comb conc orig '+c1);}
 // v10.2：預設改依基礎寬自動排樁（34 支）；原圖 22 支清單中右端 1 支樁頭在基礎外被剔除（21 支）
 if(g0[3][1]!==34)fail('gsp piles '+g0[3][1]);{const nL=await pg.evaluate(()=>TCO_S.gsp.run({p_pmode:'LIST'}).P.piles.length);if(nL!==21)fail('gsp LIST piles '+nL);}

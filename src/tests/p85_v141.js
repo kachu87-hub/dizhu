@@ -6,7 +6,7 @@ const ENV = require('./env.cjs'); const { chromium } = require('playwright'); co
   const b = await chromium.launch(); const errs = []; const fail = m => errs.push('FAIL ' + m);
   const pg = await b.newPage({ viewport: { width: 1600, height: 950 } });
   pg.on('pageerror', e => errs.push('PAGEERR ' + e.message)); pg.on('dialog', d => d.accept());
-  await pg.addInitScript(() => { try { localStorage.setItem('dizhu.demNet', JSON.stringify({ on: false })); localStorage.removeItem('dizhu.v129fit'); localStorage.removeItem('dizhu.v141w'); } catch (e) { } });
+  await pg.addInitScript(() => { try { localStorage.setItem('dizhu.demNet', JSON.stringify({ on: false })); localStorage.setItem('dizhu.v144fw', '0'); /* v14.4：測舊的固床工式魚道 fw */ localStorage.removeItem('dizhu.v129fit'); localStorage.removeItem('dizhu.v141w'); } catch (e) { } });
   await pg.goto(ENV.URL); await pg.waitForTimeout(1800);
   const E = (f, a) => pg.evaluate(f, a), W = t => pg.waitForTimeout(t);
   const ref = path.join(ENV.REF, '溪流.tcproj'), has = fs.existsSync(ref);

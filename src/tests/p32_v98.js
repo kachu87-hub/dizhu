@@ -4,6 +4,7 @@ const {chromium}=require('playwright');const fs=require('fs');const OUT=ENV.OUT+
 (async()=>{const b=await chromium.launch();const errs=[];const pg=await b.newPage({viewport:{width:1600,height:950}});pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('dialog',d=>d.accept());
 pg.on('console',m=>{if(m.type()==='error')errs.push('console '+m.text().slice(0,200));});
 const fail=m=>errs.push('FAIL '+m);
+await pg.addInitScript(()=>{try{localStorage.setItem('dizhu.v144still','0');localStorage.setItem('dizhu.v144fw','0');}catch(e){}});/* v14.4：比對原工具數字，關掉 116 靜水池不做牆、117 魚道轉附掛工 */
 await pg.goto(ENV.URL);await pg.waitForTimeout(1200);
 await pg.evaluate(t=>{applyProject(JSON.parse(t),'u.tcproj')},fs.readFileSync(ENV.PROJ,'utf8'));await pg.waitForTimeout(3000);
 const K=['cst','gcg','dsr','still','fw','stf'],F=['eco','hp'];
@@ -47,7 +48,7 @@ if(fr('eco',/基礎板/)!==4||fr('eco',/魚巢/)!==32||fr('eco',/植生預鑄/)!
 if(!near(fr('hp',/乾砌石/),46.872,0.01))fail('hp stone '+fr('hp',/乾砌石/));if(!near(fr('hp',/蜂巢格框/),54.083,0.01))fail('hp cell');if(fr('hp',/^錨釘 ø/)!==109)fail('hp anc');
 R.fac.forEach(d=>{if(d.std<150)fail('fstd '+d.t);if(d.sec<2)fail('fsec '+d.t);if(d.chk!==0)fail('fchk '+d.t)/* v12.2 補：v11.9 起安定檢核只留壩與擋土牆（53 號），沿線護岸不再有檢核 */;if(!/\d$/.test(d.n)||/undefined/.test(d.n))fail('name '+d.n);});
 ['靜水池','魚道','防砂壩修復','護岸／護坡（沿線設施）'].forEach(c=>{if(!R.tt.includes(c))fail('tt '+c);});
-if(R.cat.length!==7)fail('cat '+R.cat);
+if(R.cat.length!==7)fail('cat '+R.cat);/* v14.4：本測試關掉 117（dizhu.v144fw=0），名冊仍有舊 sl:fw */
 if(R.rt.join()!==K.join())fail('rt '+R.rt);
 // 3D
 await pg.evaluate(()=>setViewMode('3D'));await pg.waitForTimeout(3000);
