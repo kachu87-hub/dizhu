@@ -13,7 +13,7 @@ const ENV = require('./env.cjs'); const { chromium } = require('playwright'); co
   // ---------- 122 魚道 ----------
   const f = await pg.evaluate(S0 => {
     const rv = state.revs.findIndex(r => { const L = rvLim(r); return S0 >= L.a && S0 <= L.b; }); if (rv < 0) return { none: 1 };
-    state.rvSel = rv; v144FishAdd(rv); const i = state.att.length - 1, a = state.att[i]; if (!a || a.kind !== 'fish') return { none: 2 };
+    state.rvSel = rv; v144FishAdd(rv); v145Set(state.att.length - 1, 'p_nS', { value: '2' }); const i = state.att.length - 1, a = state.att[i]; if (!a || a.kind !== 'fish') return { none: 2 };
     const sd = v99Sides(a)[0], R = v99Ranges(a), s0 = Math.min(...R.map(r => r[0])), s1 = Math.max(...R.map(r => r[1])), dn = v145Dn(a), secs = v145Secs(s0, s1);
     const G = () => secs.map(sec => v145Geo(sec, a, sd)).filter(Boolean), z = () => G().map(F => F.z0);
     const toeDn = v146Toe(dn.s, sd).z, init = { fix: a.sp.__zfix, Z0: a.sp.p_Z0, S: a.sp.p_S, toeDn, na: !!V145_NA.p_Z0 };

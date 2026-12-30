@@ -25,7 +25,7 @@ for n,sz,c in [('Normal',10.5,None),('Heading 1',18,'0F4C5C'),('Heading 2',14,'0
 # footer page number
 def pagenum(p):
   r=p.add_run();f=OxmlElement('w:fldSimple');f.set(qn('w:instr'),'PAGE');r._r.append(f)
-fp=sec.footer.paragraphs[0];fp.alignment=WD_ALIGN_PARAGRAPH.CENTER;fp.add_run('砥柱 DiZhu v14.6 操作說明書　－ ');pagenum(fp);fp.add_run(' －')
+fp=sec.footer.paragraphs[0];fp.alignment=WD_ALIGN_PARAGRAPH.CENTER;fp.add_run('砥柱 DiZhu v14.7 操作說明書　－ ');pagenum(fp);fp.add_run(' －')
 for r in fp.runs:r.font.size=Pt(8)
 def P(t,bold=False,size=None,color=None,align=None,space=4):
   p=d.add_paragraph();r=p.add_run(t);r.bold=bold
@@ -59,7 +59,7 @@ def IMG(path,maxw=17,maxh=21):
 # ---------- cover
 for _ in range(6):d.add_paragraph()
 P('砥柱 DiZhu',True,40,'0F4C5C',WD_ALIGN_PARAGRAPH.CENTER)
-P('v14.6 操作說明書',True,26,'0E7490',WD_ALIGN_PARAGRAPH.CENTER)
+P('v14.7 操作說明書',True,26,'0E7490',WD_ALIGN_PARAGRAPH.CENTER)
 P('逐步圖解　每個功能都有說明',False,14,'475569',WD_ALIGN_PARAGRAPH.CENTER,20)
 P('平面・縱斷面・橫斷面設計與 DXF 輸出\n水土保持與野溪治理工程用',False,12,'475569',WD_ALIGN_PARAGRAPH.CENTER,40)
 P('2026 年 12 月 20 日',False,12,None,WD_ALIGN_PARAGRAPH.CENTER)
@@ -101,6 +101,7 @@ TABLE(['版本','新增或改變'],[
  ['v12.6','地形分析：快速剖面、水滴路徑、特徵線投影到縱斷面、橫斷面設計後地形線、依特徵線放坡'],
  ['v12.7','左側面板兩層（點標題進入、← 回上層）、新卡預設摺疊、介面縮放後面板不跑出畫面＋重設介面大小、等高線略過不合理的線'],
  ['v14.6','魚道槽底改由入口底高程＋斜率 S 決定（預設取護岸基礎頂、可重設、懸空／過高警告）；結構物專頁內直接編輯附掛工、重複新增提示、掛點只列型式有的'],
+ ['v14.7','魚道改用完整原圖：多階迴轉、迴轉池、出口段（階數 2＝直槽），靠岸側牆可用護岸牆面，數量照原工具 28 列，專頁原圖視圖可選'],
  ['v14.5','魚道附掛工沿用原工具 54 欄參數（配筋算鋼筋、消能檻、靠岸植筋、側面封牆、排石深槽）並加魚道專頁三視圖＋標準圖；左右偏移 ◀ ▶ 跟橫斷面畫面方向；現地橫斷淡化時把手滑鼠移上去恢復原色'],
  ['v14.4','靜水池有護岸那岸不做自帶牆、塊石池鋪到護岸前緣；魚道改為護岸附屬設施（附掛工）；梳子壩翼牆上下游對稱 1:0.1 內縮；現地橫斷面主結構物上色、其他灰'],
  ['v14.3','階梯式、複式階梯式、槽式、梯形砌塊石固床工兩端逐高程貼護岸前緣（有縫補實、伸進護岸裁掉），數量加減端部貼護岸'],

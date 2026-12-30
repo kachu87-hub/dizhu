@@ -14,7 +14,7 @@ const ENV = require('./env.cjs'); const { chromium } = require('playwright'); co
   const f = await pg.evaluate(S0 => {
     const k = state.sections.findIndex(s => Math.abs(s.sta - S0) < 3); if (k >= 0) state.selectedStaIdx = k;
     const rv = state.revs.findIndex(r => { const L = rvLim(r); return S0 >= L.a && S0 <= L.b; }); if (rv < 0) return { none: 1 };
-    state.rvSel = rv; v144FishAdd(rv); const i = state.att.length - 1, a = state.att[i]; if (!a || a.kind !== 'fish') return { none: 2 };
+    state.rvSel = rv; v144FishAdd(rv); v145Set(state.att.length - 1, 'p_nS', { value: '2' }); const i = state.att.length - 1, a = state.att[i]; if (!a || a.kind !== 'fish') return { none: 2 };
     const nK = Object.keys(a.sp).length, q0 = v99Qty(a), rows = q0.rows.map(r => [r.it, r.u, r.v]);
     const secs = v145Secs(Math.min(a.s0, a.s1), Math.max(a.s0, a.s1)).map(sec => { const G = v99SecPolys(sec, a)[0]; if (!G) return null; const F = G.fish; return [F.slab[F.slab.length - 2][0] - F.aI(F.z0 - 1e-4), F.zw - F.zTop, F.aT - F.aW - a.sp.p_b / 100]; }).filter(Boolean);
     const C = q => q.rows.filter(r => r.u === 'm³' && /混凝土/.test(r.it)).reduce((x, r) => x + r.v, 0), nb = q => (q.rows.find(r => /消能檻$/.test(r.it)) || {}).v;

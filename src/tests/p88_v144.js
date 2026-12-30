@@ -40,7 +40,7 @@ const ENV = require('./env.cjs'); const { chromium } = require('playwright'); co
     await load();
     const f = await pg.evaluate(() => {
       state.structSel = -1; stAdd(213.5, 'sill', 1); sltSetType('fw'); rebuildAlignmentAndSections(); if (state.structs.some(s => s.sty === 'fw') !== true) return { none: 1, early: 1 }; v144FwConvertNow();
-      const a = (state.att || []).find(x => x.kind === 'fish'); if (!a) return { none: 1, sty: state.structs.map(s => s.sty) };
+      const a = (state.att || []).find(x => x.kind === 'fish'); if (!a) return { none: 1, sty: state.structs.map(s => s.sty) }; v145Set(state.att.indexOf(a), 'p_nS', { value: '2' });   // v14.7 起階數 ≥3 為原圖多階，本測試測直槽
       const secs = (state.sections || []).filter(x => x.sta >= Math.min(a.s0, a.s1) - 0.1 && x.sta <= Math.max(a.s0, a.s1) + 0.1).map(sec => {
         const G = v99SecPolys(sec, a)[0]; if (!G) return null; const F = G.fish;
         return [F.slab[F.slab.length - 2][0] - F.aI(F.z0 - 1e-4), F.zw - F.zTop]; }).filter(Boolean);
