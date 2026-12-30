@@ -20,7 +20,7 @@ const ENV = require('./env.cjs'); const { chromium } = require('playwright'); co
     const C = q => q.rows.filter(r => r.u === 'm³' && /混凝土/.test(r.it)).reduce((x, r) => x + r.v, 0), nb = q => (q.rows.find(r => /消能檻$/.test(r.it)) || {}).v;
     const el = { value: '150' }; v145Set(i, 'p_b', el); const q1 = v99Qty(a);
     v145Set(i, 'p_bs', { value: '400' }); const q2 = v99Qty(a);
-    const zBefore = a.sp.p_Z0; v145Set(i, 'p_Z0', { value: '700' }); const naKept = a.sp.p_Z0 === zBefore;
+    const zBefore = a.sp.p_xb; v145Set(i, 'p_xb', { value: '9' }); const naKept = a.sp.p_xb === zBefore;   // v14.6 起入口底高程解鎖（122），改測靠岸距離
     v145Set(i, 'p_b', { value: '100' }); v145Set(i, 'p_bs', { value: '200' });
     const legacy = v99Norm({ kind: 'fish', host: 'rv', p: { b: 1.2, t: 0.25, h: 1.5, s: 0.4, bs: 2.5, hb: 0.6, tb: 0.4, kg: 90 } }).sp;
     const card = (() => { V99_SEL = i; V99_OPEN = true; v99UI(true); const t = document.getElementById('v99Att').innerHTML; return { pgb: /v145pgb/.test(t), na: (t.match(/不適用：/g) || []).length, inputs: (document.getElementById('v99Att').querySelectorAll('[data-v145]') || []).length }; })();
@@ -41,7 +41,7 @@ const ENV = require('./env.cjs'); const { chromium } = require('playwright'); co
     f.secs.forEach(([g, t, w]) => { if (Math.abs(g) > 0.05) fail('底板與護岸前緣有縫 ' + g); if (t > 1e-6) fail('牆頂高過護岸頂 ' + t); if (Math.abs(w) > 1e-6) fail('通道內寬應＝b ' + w); });
     if (!(f.c1 > f.c0)) fail(`加寬通道 b 混凝土應增加 ${f.c0}→${f.c1}`);
     if (!(f.n2 < f.n0)) fail(`消能檻間距加大座數應減少 ${f.n0}→${f.n2}`);
-    if (!f.naKept) fail('不適用欄位（入口底高程）不應能改');
+    if (!f.naKept) fail('不適用欄位（靠岸側牆外緣距中心）不應能改');
     if (f.legacy[0] !== 120 || f.legacy[1] !== 25 || f.legacy[2] !== 150 || f.legacy[3] !== 250 || f.legacy[4] < f.pr) fail('v14.4 舊魚道 8 欄應轉成原工具參數 ' + f.legacy);
     if (!f.card.pgb || f.card.na < 10 || f.card.inputs < 30) fail('側欄魚道卡應有專頁鈕、原圖參數與灰欄 ' + JSON.stringify(f.card));
     if (!f.pgOn || !(f.px > 5 && f.pp > 5 && f.pz > 3 && f.ps > 50)) fail('魚道專頁三視圖／標準圖應有圖 ' + JSON.stringify([f.pgOn, f.px, f.pp, f.pz, f.ps]));
