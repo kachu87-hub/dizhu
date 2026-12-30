@@ -21,7 +21,7 @@ const ENV = require('./env.cjs'); const { chromium } = require('playwright'); co
     const q0 = v99Qty(a), warn0 = q0.chk.filter(c => !c.ok).length, z0 = z();
     v145Set(i, 'p_Z0', { value: String(+a.sp.p_Z0 + 0.5) }); const z1 = z(), q1 = v99Qty(a), warn1 = q1.chk.filter(c => !c.ok).map(c => c.text);
     const Lup = secs.map(s => Math.abs(s.sta - dn.s)); const S1 = +a.sp.p_S + 2; v145Set(i, 'p_S', { value: String(S1) }); const z2 = z();
-    v145Set(i, 'p_Z0', { value: '650' }); const z3 = z(), q3 = v99Qty(a), low = q3.chk.some(c => c.ok && /低於護岸基礎頂/.test(c.text));
+    v145Set(i, 'p_Z0', { value: String(+(a.sp.p_Z0 - 30).toFixed(2)) }); /* 比基礎頂低 30 m（原寫死 650，demo 基礎頂約 101 時反而偏高） */ const z3 = z(), q3 = v99Qty(a), low = q3.chk.some(c => c.ok && /低於護岸基礎頂/.test(c.text));
     v146ZReset(i); const z4 = z();
     const card = (() => { V99_SEL = i; V99_OPEN = true; v99UI(true); const e = document.querySelector('#v99Att [data-v145="p_Z0"]'), s = document.querySelector('#v99Att [data-v145="p_S"]'); return { z: !!e && !e.disabled, s: !!s && !s.disabled, rs: !!document.querySelector('#v99Att .v146zr') }; })();
     v145PgOpen(i); const pgRs = !!document.getElementById('v146Zr'), lbl = v145PrimsX(a).some(o => o.t && /入口/.test(o.s || '')); v145PgClose();
